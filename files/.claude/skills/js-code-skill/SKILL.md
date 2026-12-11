@@ -7,7 +7,7 @@ description: "JavaScript and TypeScript: functions over plain objects, an
 
 # js-code-skill
 
-<!-- generated 2026-12-10, origin commit 1cc0fe4 -->
+<!-- generated 2026-12-10, origin commit 02d3374 -->
 
 Read this file whole before you write or edit JavaScript or TypeScript. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and

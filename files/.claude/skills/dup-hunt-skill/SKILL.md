@@ -7,7 +7,7 @@ description: "The hunt for copies over a whole tree and its history: run it,
 
 # dup-hunt-skill
 
-<!-- generated 2026-12-10, origin commit 1cc0fe4 -->
+<!-- generated 2026-12-10, origin commit 02d3374 -->
 
 Read this file whole before you hunt the copies of a whole tree. The file is
 one skill of the discipline in `AGENT.md`. The file is generated, and its home
@@ -18,7 +18,7 @@ is `github.com/leok7v/code-buddy`. Do not edit the file here.
 These rules apply when you hunt the copies of a whole tree. `dup_lint.py`
 guards one commit. The hunt finds what the tree held before the gate.
 
-1. Make the directory `./tmp/hunt`, then run
+1. Make the directory hunt under the scratch of the repo, then run
    `python3 .soul/dup_hunt.py --root . > tmp/hunt/report.md`. Add
    `--suffix <.ext>` for one language and `--top <count>` for a longer
    table.
