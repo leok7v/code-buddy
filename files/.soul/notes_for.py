@@ -8,8 +8,9 @@ the source.
     notes_for.py --hook
 
 A concept names a source through a `sources:` entry under the
-`code_url` of notes.conf. The File concept of a source is printed whole.
-Every other concept is one line: its path, its type and its title.
+`code_url` of notes.conf. The File concept of a source gives its top
+part: the body up to its first `---` line, at most CAP lines. Every
+other concept is one line: its path, its type and its title.
 
 `--partners` adds the partners of each source and the paths of their
 concepts. A partner is a source of the repo that the file names by
@@ -19,11 +20,15 @@ beside the file is a partner too. The match is by word, so the list can
 hold a file that only shares a word. `--staged` takes the staged
 sources and implies `--partners`.
 
-`--hook` is the PostToolUse hook of the harness. The script reads the
-hook payload on stdin and takes the file of a `Read`, an `Edit` or a
-`Write`. An edit implies `--partners`. The print goes back to the
-session as context. With the partners comes one line that names the
-skills of the source: the code skill and the skill of its language.
+`--hook` serves two hooks of the harness, and the payload on stdin
+says which. Before a `Read`, an `Edit` or a `Write`, the script prints
+the notes of the file. So the notes are in the context before the
+source. After an `Edit` or a `Write`, the script prints the partners
+and one line that names the skills of the source. The print goes back
+to the session as context.
+
+A project whose settings have only the hook after the call gets the
+notes there, as before.
 
 The root is CLAUDE_PROJECT_DIR, else the cwd. The script prints nothing
 for a file that is not a source, and the exit status is 0 in every
@@ -54,6 +59,7 @@ SKILLS = {".c": "c-code", ".h": "c-code", ".m": "c-code",
           ".js": "js-code", ".ts": "js-code", ".jsx": "js-code",
           ".tsx": "js-code", ".go": "go-code", ".rs": "rust-code",
           ".sh": "shell"}
+BEFORE, AFTER = "PreToolUse", "PostToolUse"
 STEM = 3
 CAP = 40
 PARTNERS = 12
@@ -133,8 +139,11 @@ def concept(path):
     out = [f"  {path.relative_to(ROOT).as_posix()} ({kind}): "
            f"{front.get('title', '')}"]
     if kind == "File":
-        body = text.partition("\n---\n")[2].strip().splitlines()
-        out += [f"    {one}" for one in body[:CAP]]
+        body = text.partition("\n---\n")[2]
+        top = body.partition("\n---\n")[0].strip().splitlines()
+        out += [f"    {one}" for one in top[:CAP]]
+        out += [f"    ... {len(top) - CAP} more lines; read the "
+                "concept"] if len(top) > CAP else []
     return out
 
 
@@ -166,15 +175,18 @@ def skills(rel):
         if held else []
 
 
-def notes(rel, bound, deep):
-    """The lines for one source."""
+def notes(rel, bound, deep, plain=True):
+    """The lines for one source: its notes when `plain`, then its
+    partners and its skills when `deep`."""
     found = bound.get(rel, [])
-    out = [f"notes of {rel}; read each concept whole:"] if found \
+    out = [f"notes of {rel}; read them BEFORE the source, and each "
+           "concept whole:"] if found \
         else [f"no concept names {rel}; write its File concept in the "
               "same commit"]
     for path in found:
         out += concept(path)
-    return out + (near(rel, bound) + skills(rel) if deep else [])
+    return (out if plain else []) \
+        + (near(rel, bound) + skills(rel) if deep else [])
 
 
 def relative(name):
@@ -184,12 +196,33 @@ def relative(name):
         else ""
 
 
+def before_wired():
+    """Whether the settings of the project run this script before a
+    tool call. The hook after the call then leaves the notes out."""
+    text = ""
+    path = ROOT / ".claude" / "settings.json"
+    try:
+        held = json.loads(path.read_text()).get("hooks", {})
+        text = json.dumps(held.get(BEFORE, []))
+    except (OSError, ValueError, AttributeError):
+        pass
+    return "notes_for" in text
+
+
 def hooked():
-    """(relative path, deep) from the hook payload on stdin. The path is
-    empty for a file outside the root and for a payload with no file."""
+    """(relative path, plain, deep, event) from the hook payload on
+    stdin. The path is empty for a file outside the root and for a
+    payload with no file. Before a call the notes are owed. After a
+    call the partners of an edit are owed, and the notes too when no
+    hook ran before."""
     payload = okfconf.payload()
     name = (payload.get("tool_input") or {}).get("file_path", "")
-    return relative(name) if name else "", payload.get("tool_name") in EDITS
+    event = payload.get("hook_event_name") or AFTER
+    edit = payload.get("tool_name") in EDITS
+    plain = event == BEFORE or not before_wired()
+    deep = edit and event != BEFORE
+    rel = relative(name) if name and (plain or deep) else ""
+    return rel, plain, deep, event
 
 
 def staged():
@@ -203,8 +236,9 @@ def staged():
 def main(argv):
     bound = bindings()
     deep = "--partners" in argv or "--staged" in argv
+    plain, event = True, AFTER
     if "--hook" in argv:
-        rel, deep = hooked()
+        rel, plain, deep, event = hooked()
         rels = [rel]
     elif "--staged" in argv:
         rels = staged()
@@ -212,11 +246,11 @@ def main(argv):
         rels = [relative(a) for a in argv[1:] if not a.startswith("--")
                 and argv[argv.index(a) - 1] != "--root"]
     lines = [line for rel in rels if source(rel, bound)
-             for line in notes(rel, bound, deep)]
+             for line in notes(rel, bound, deep, plain)]
     text = "\n".join(lines)
     if lines and "--hook" in argv:
         print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PostToolUse", "additionalContext": text}}))
+            "hookEventName": event, "additionalContext": text}}))
     elif lines:
         print(text)
     return 0

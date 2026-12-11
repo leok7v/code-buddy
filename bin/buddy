@@ -51,6 +51,7 @@ ORIGINS = ["agentic.devs", "code-buddy.devs"]
 URL = "https://github.com/leok7v/{}/blob/main/"
 TAKEN = ["notes", "okf", "CLAUDE.md"]
 PACKED = "STANDALONE-INSTALL.md"
+SOUL_SCRIPT = re.compile(r"\.soul/(\w+)\.py")
 
 
 def manifest():
@@ -93,9 +94,24 @@ def soul_block(project, text):
     return out
 
 
+def scripts(entry):
+    """The scripts of `.soul/` that one hook entry runs."""
+    return set(SOUL_SCRIPT.findall(json.dumps(entry)))
+
+
+def merged(wanted, held):
+    """The entries of one hook event after the stub is laid over them.
+    An entry of the file that runs a script of `.soul/` belongs to the
+    install. The entry of the stub for that script replaces it. An
+    entry that runs anything else belongs to the project and stays."""
+    owned = scripts(wanted)
+    kept_ones = [entry for entry in held if not scripts(entry) & owned]
+    return kept_ones + wanted
+
+
 def hooked(project, rel, text):
-    """Add to a settings file each hook event of the stub that the file
-    lacks. An event the file has is left as it is."""
+    """Lay the hook entries of the stub over a settings file. The entries
+    of the install are replaced, and every other entry stays."""
     target = project / rel
     try:
         mine = json.loads(target.read_text())
@@ -103,14 +119,16 @@ def hooked(project, rel, text):
         mine = None
     wanted = json.loads(text).get("hooks", {})
     held = mine.get("hooks", {}) if isinstance(mine, dict) else {}
-    added = [event for event in wanted if event not in held]
+    fresh = {event: merged(entries, held.get(event, []))
+             for event, entries in wanted.items()}
+    changed = sorted(event for event in fresh
+                     if fresh[event] != held.get(event))
     if mine is None or not isinstance(mine, dict):
         out = f"{rel} (kept; not a JSON object, add the hooks by hand)"
-    elif added:
-        mine.setdefault("hooks", {}).update(
-            {event: wanted[event] for event in added})
+    elif changed:
+        mine.setdefault("hooks", {}).update(fresh)
         target.write_text(json.dumps(mine, indent=2) + "\n")
-        out = f"{rel} (hooks added: {' '.join(added)})"
+        out = f"{rel} (hooks written: {' '.join(changed)})"
     else:
         out = f"{rel} (kept)"
     return out

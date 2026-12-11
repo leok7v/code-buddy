@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .soul/session_start.py 2>/dev/null || python .soul/session_start.py"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/session_start.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\"; else exec python \"$f\"; fi'"
           }
         ]
       }
@@ -16,18 +16,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'f=.soul/wait_guard.py; if command -v python3 >/dev/null 2>&1; then exec python3 $f --hook; else exec python $f --hook; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/wait_guard.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/notes_for.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Read|Edit|Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .soul/notes_for.py --hook 2>/dev/null || python .soul/notes_for.py --hook"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/notes_for.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
           }
         ]
       }
@@ -37,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .soul/transcript_save.py --hook 2>/dev/null || python .soul/transcript_save.py --hook"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/transcript_save.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
           }
         ]
       }
@@ -47,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .soul/transcript_save.py --hook 2>/dev/null || python .soul/transcript_save.py --hook"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/transcript_save.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
           }
         ]
       }

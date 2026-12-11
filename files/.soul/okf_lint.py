@@ -33,6 +33,7 @@ NAME = re.compile(r"^[a-z0-9]+([-.][a-z0-9]+)*\.md$")
 SPEC = ["type"]                                    # OKF v0.2 requires this
 POLICY = ["title", "generated"]                    # ours, stricter
 CLAIM = 40    # a title this long may stand in for `description:`
+TOP = 40
 
 def frontmatter(text):
     """The leading --- block: flat strings, one-line lists, and the
@@ -136,6 +137,18 @@ def shaped(bundle, path, front, types):
                 faults.append("a File concept's source is a URL into the "
                               f"code repo, `{CODE_URL}<path>`, not `{one}`")
     return faults
+
+def topped(text, kind):
+    """The fault of a File concept whose top part is too long. The top
+    part is the body up to its first `---` line. A session reads that
+    part before the source."""
+    body = text.partition("\n---\n")[2]
+    count = len(body.partition("\n---\n")[0].strip().splitlines())
+    return [f"the part above the first `---` line of the body is {count} "
+            f"lines, limit {TOP}. A session reads that part before the "
+            "source. Keep the contracts, the invariants and the traps "
+            "there, and move the history below a `---` line"] \
+        if kind == "File" and count > TOP else []
 
 def bound(bundle, path, text):
     """References out of one concept that land nowhere."""
@@ -241,7 +254,9 @@ def main(argv):
             reported += 1
         for path in found:
             text = path.read_text()
-            faults = (shaped(bundle, path, frontmatter(text), types)
+            front = frontmatter(text)
+            faults = (shaped(bundle, path, front, types)
+                      + topped(text, front.get("type", ""))
                       + bound(bundle, path, text))
             for fault in faults:
                 print(f"  {path.relative_to(bundle)}: {fault}")

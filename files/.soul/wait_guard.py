@@ -19,6 +19,9 @@ The check reads the text of the command, not its meaning. A loop inside
 a quoted string or a here-document is refused too. Put such text in a
 file and run the file. A `pgrep` counts only where a command can
 start, so the word in a commit message is not refused.
+
+The same hook asks `source_guard.py`, which refuses a shell read and a
+shell edit of a covered source.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ import re
 import sys
 
 import okfconf
+import source_guard
 
 LOOP = re.compile(r"\b(?:while|until)\b.*?\bdo\b.*?\bsleep\b.*?\bdone\b",
                   re.S)
@@ -67,16 +71,19 @@ def faults(text):
 
 
 def command(argv):
-    """The command text: from the hook payload on stdin, or from argv."""
-    out = " ".join(argv[1:])
+    """(command text, its directory): from the hook payload on stdin, or
+    from argv and the cwd."""
+    out = " ".join(argv[1:]), "."
     if "--hook" in argv:
-        tool = okfconf.payload().get("tool_input") or {}
-        out = tool.get("command") or ""
+        payload = okfconf.payload()
+        tool = payload.get("tool_input") or {}
+        out = tool.get("command") or "", payload.get("cwd") or "."
     return out
 
 
 def main(argv):
-    found = faults(command(argv))
+    text, base = command(argv)
+    found = faults(text) + source_guard.faults(text, base)
     for line in found:
         print(line, file=sys.stderr)
     return 2 if found else 0

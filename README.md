@@ -154,13 +154,15 @@ The clone path works on Windows too, with the same result:
   episodes and the concepts they touched. A later session searches
   them. The directory stays on your disk: it is in `.gitignore`, and
   the hook refuses to commit it.
-- `.claude/settings.json` with five hooks. The `SessionStart` hook
-  prints the open tasks. The `PreToolUse` hook refuses a shell command
-  that waits with a `sleep` loop or a `pgrep -f`. The `PostToolUse`
-  hook prints the notes of a source after the agent reads or edits
-  it. The `PreCompact` and
-  `SessionEnd` hooks save the transcript. A repo that ignores
-  `.claude/` loses all five.
+- `.claude/settings.json` with six hooks. The `SessionStart` hook
+  prints the open tasks. One `PreToolUse` hook refuses a shell command
+  that waits with a `sleep` loop or a `pgrep -f`, or that reads or
+  changes a source. A second one prints the notes of a source before
+  the agent reads it.
+
+  The `PostToolUse` hook prints the partners of a source after an
+  edit. The `PreCompact` and `SessionEnd` hooks save the transcript. A
+  repo that ignores `.claude/` loses all six.
 
   A hook in `~/.claude/settings.json` does the first job for such a
   repo. The hook runs `.soul/session_start.py` when the project has

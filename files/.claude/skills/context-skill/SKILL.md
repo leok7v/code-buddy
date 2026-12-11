@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-11, origin commit 1626a0d -->
+<!-- generated 2026-12-11, origin commit 97632b1 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -302,17 +302,32 @@ over the cap of one call gets the run of ranges, and nothing less. Start
 the watcher first. Before a new field or flag, name the state that
 already carries the fact.
 
-## The notes of a source are read with the source, and checked with every
+## The notes of a source are read before the source, and checked with every
 change to it or to its partners
 
-HARD. The notes of a source are its concepts under `notes/`. Read them
-with the source, each time the source enters the context. A search
-that returns their paths is not a read.
+HARD. The notes of a source are its concepts under `notes/`. They hold
+the comments that did not go into the source. Read them BEFORE the
+source, each time the source enters the context. A search that returns
+their paths is not a read.
 
-After a `Read` of a source, read every concept that names it, whole, in
-the same turn. `python3 .soul/notes_for.py --root . <source>` prints
-them. The `File` concept is printed in full. Every other concept is one
-line, and you read its file.
+Read a source with the `Read` tool, whole, and change it with the
+`Edit` tool. NEVER read or change a source through the shell. Do not
+run `cat`, `sed`, `head` or `tail` on it. Do not run `sed -i` on it or
+redirect into it.
+
+A shell read brings no notes and in most cases a part of the file. The
+hook refuses it. `grep -n` may locate a symbol.
+
+Before a `Read` of a source the hook prints the top part of its `File`
+concept, and one line per other concept that names it. Read each of
+those concepts whole, in the same turn. By hand,
+`python3 .soul/notes_for.py --root . <source>` prints the same.
+
+The top part of a `File` concept is its body up to the first `---`
+line, at most 40 lines. Write there what a reader needs before the
+source: the contracts, the invariants and the traps. Dated history and
+measurements go below the `---` line. `okf_lint.py` fails on a longer
+top part.
 
 After a change to a source, check the concepts of that source and of
 each partner. A partner calls into the changed source, is called by it,
@@ -330,11 +345,16 @@ Name in the report the concepts you read and the concepts you changed.
 ## The hook
 
 The seeded `.claude/settings.json` of a project registers
-`.soul/notes_for.py --hook` after every `Read`, `Edit` and `Write`. The
-hook prints the notes of the file into the context. After an edit the
-hook adds the partners. The pre-commit hook prints the same list for
-the staged sources and fails nothing. The rule stands when no hook
-runs: run the script by hand.
+`.soul/notes_for.py --hook` twice. Before every `Read`, `Edit` and
+`Write` the hook prints the notes of the file into the context. After
+an `Edit` or a `Write` the hook prints the partners and the skills of
+the source. The pre-commit hook prints the same list for the staged
+sources and fails nothing. The rule stands when no hook runs: run the
+script by hand.
+
+A second hook, `.soul/wait_guard.py`, runs before every `Bash` call and
+asks `source_guard.py`. That guard refuses a shell command that reads
+or changes a covered source.
 
 ## How a partner is found
 
@@ -350,18 +370,29 @@ pointer or a protocol. State that two
 files share and no name shows is found only by the whole-file read of
 both.
 
-**Why:** a search returns paths, and a path in a list is not a concept
+**Why:** a session read 126 sources in one day. For 0 of them the note
+of the file came before the first read. The note came after it for 51,
+and never for 75. About 9 of 10 source reads went through the shell, where no
+hook saw them, and half of the reads with the tool were partial. Some
+notes held 200 lines of dated paragraphs, too long to read before each
+source.
+
+A search returns paths, and a path in a list is not a concept
 in the context. The commit rule covers the concept of the file that
 changed. A contract between two files lives in the concept of the
 other file, which no diff touches. Every seam bug was a contract of
 that kind: two files that both looked right alone.
 
-**How to apply:** read the source, then its notes, before you form a
+**How to apply:** read the notes, then the source, before you form a
 plan. After the edit, run the script with `--partners` and read each
 concept it lists against the diff. A concept you cannot check without
 its source means you read that source whole too.
 
-- [ ] Every concept of each source you loaded, read whole?
+- [ ] Every concept of each source you loaded, read whole, before the
+      source?
+- [ ] No source read or changed through the shell?
+- [ ] The top part of each `File` concept you wrote at most 40 lines,
+      with the history below the `---` line?
 - [ ] After the edit, the concepts of the source and of each partner
       checked sentence by sentence?
 - [ ] Each stale sentence changed or deleted in the same commit?

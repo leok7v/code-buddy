@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-11, origin commit 1626a0d -->
+<!-- generated 2026-12-11, origin commit 97632b1 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -117,8 +117,11 @@ subject. `.soul/skills.md` lists every skill and what it holds.
 - Read every file you edit whole, before you edit it:
   `context-skill`.
 
-- Read the notes of a source with the source. After an edit, check the
-  notes of the source and of its partners: `context-skill`.
+- Read the notes of a source BEFORE the source. After an edit, check
+  the notes of the source and of its partners: `context-skill`.
+
+- Read a source with the `Read` tool and change it with the `Edit`
+  tool, never through the shell: `context-skill`.
 
 - Knowledge the source cannot tell you goes to a concept under
   `notes/`, in the same commit as the code: `notes-skill`.
