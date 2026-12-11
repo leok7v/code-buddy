@@ -1,13 +1,13 @@
 ---
 name: measure-skill
-description: "The eight rules a number passes before it is cited: Release
+description: "The nine rules a number passes before it is cited: Release
   builds, interleaved arms, a control, and the conditions beside the number.
   Use before you cite, compare or record a number."
 ---
 
 # measure-skill
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 Read this file whole before you cite, compare or record a number. The file is
 one skill of the discipline in `AGENT.md`. The file is generated, and its home
@@ -17,7 +17,7 @@ is `github.com/leok7v/code-buddy`. Do not edit the file here.
 
 HARD. A number that breaks one of these rules is not cited, not compared
 and not written into a concept. Before you type a number into a reply or
-a concept, ask which of the eight it could fail. If it could fail one,
+a concept, ask which of the nine it could fail. If it could fail one,
 then you owe the run again, not the sentence.
 
 1. NEVER cite a Debug number. `swift build`, `swift test` and an Xcode
@@ -64,9 +64,30 @@ then you owe the run again, not the sentence.
    length, cooling, reps, which arm is which. A number without them
    cannot be reproduced and cannot be retracted, only believed.
 
+9. Run nothing heavy beside an arm: no build, no test, no other model
+   process, no other session on the GPU. Check for such a process before each
+   arm, by the name of its command. Run an arm again when one started
+   inside it.
+
+A gain smaller than the spread of two runs of one arm is not a gain.
+Write "no difference measured", and do not write the two numbers as a
+win.
+
 **Why:** the findings of one performance engine carry seven retractions
 in five weeks, through 2026-09-12, and each traces to one rule above. A
 Debug binary was read as a hang. A 2.5x gap was a recorded column
 against a live one. A kernel win was an uncooled pass. In a performance
 engine the measurement is the product, and a wrong one costs a week in
 the wrong kernel.
+
+A session started a Release build while its own timing arms ran on the
+GPU, and the load of the build moved the arms. The same session cited
+17.0 ms against 16.7 ms as a gain, from warm runs in turn, with no idle
+and no control arm. The rules stood in a skill, and the one line of
+`AGENT.md` named only the Debug build and the conditions.
+
+- [ ] Release build, arms interleaved, an idle before each arm?
+- [ ] A control arm that did not move?
+- [ ] Two runs of one arm that agree, and the gain above their spread?
+- [ ] No build and no other heavy job beside an arm?
+- [ ] The conditions beside the number?

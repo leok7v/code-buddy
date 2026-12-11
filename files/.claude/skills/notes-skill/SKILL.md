@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -201,6 +201,7 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
 | `PostToolUse`, `additionalContext` | the hook event that runs after a tool call, and the field of its answer that reaches the context |
 | `/etc/os-release`, `rg`, `pipx` | the file that names a Linux distribution, the command of ripgrep, and the installer of a Python tool |
+| `.soul/lexicon.md` | the lexicon of the origin as a project carries it, for a checkout with no skills |
 | `files/AGENT.md`, `seed/SOUL.md`, `files/.claude/skills/`, `files/.soul/skills.md` | paths of the tree: a carried file sits under its area at its project path |
 | `STANDALONE-INSTALL.md`, `MANIFEST`, `VERSION`, `files/`, `seed/`, `buddy` | the packed installer, the list of the tree, its origin commit, its two areas, and the installer command |
 | `PreCompact`, `SessionEnd` | the hook events that run before a compaction and at the end of a session |

@@ -7,7 +7,7 @@ description: "How to search .transcripts/ for what an earlier session said or
 
 # transcripts-search-skill
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 Read this file whole before you ask Human what an earlier session said or
 decided. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -80,23 +80,21 @@ session saw the commit with that diff applied, as of the save.
 A transcript is not a concept. No gate reads it, no `sources:` binds
 it, and its prose is not held to the writing rules.
 
-## Which repo tracks its transcripts
+## No repo tracks its transcripts
 
-A transcript holds paths of one machine and whatever a tool printed.
-So the name of the repo decides. A repo whose directory name ends in
-`.devs` is private by convention, and git tracks its `.transcripts/`.
-Commit a segment with the work it records. The save masked its
-secrets, and the hook checks every staged line again.
+`.transcripts/` is in `.gitignore` of every repo, and the pre-commit
+hook refuses a staged file under it. The directory stays on the disk
+of one checkout, as a record for Human and for the next session there.
+A second checkout and a second machine do not have it.
 
-Every other repo has
-`.transcripts/` in `.gitignore`, and its pre-commit hook refuses a
-staged file under it. The public mirror of a `.devs` repo never
-carries the directory.
+Human decided so on 2026-12-11. Before that day a repo whose name
+ends in `.devs` tracked the directory. A raw transcript is about 1 MB
+a segment.
 
-The suffix is the test because a session can read it offline. The
-visibility of a remote needs a network, a login and one command per
-host. When the suffix and the remote disagree, a `.devs` repo with a
-public remote, report it to Human before the next commit.
+One segment held 309 lines with paths of a home directory,
+and every tool output word for word. No prose gate reads it. In one
+day two sessions saved 19 times and read a summary 3 times. No session
+searched a transcript.
 
 **Why:** what an earlier session said was on record in one place: a
 file of megabytes under the home directory of one machine. No session

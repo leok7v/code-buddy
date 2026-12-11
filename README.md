@@ -152,8 +152,8 @@ The clone path works on Windows too, with the same result:
 - `.transcripts/`, once a session is long. Near the end of its context
   the agent saves what was said: a slim transcript, a summary, the
   episodes and the concepts they touched. A later session searches
-  them. The directory is in `.gitignore`, and the hook refuses to
-  commit it, unless the name of the repo ends in `.devs`.
+  them. The directory stays on your disk: it is in `.gitignore`, and
+  the hook refuses to commit it.
 - `.claude/settings.json` with four hooks. The `SessionStart` hook
   prints the open tasks. The `PostToolUse` hook prints the notes of a
   source after the agent reads or edits it. The `PreCompact` and
@@ -175,7 +175,8 @@ Then every commit runs the gates, and a commit is refused on:
 - a bundle that is not well formed
 - a token, a key or a password in a staged line
 - a prose fault in the commit message, its subject exempt from the
-  word limit.
+  word limit
+- a `Co-Authored-By` or a `Claude-Session` line in the commit message.
 
 Rationale and measurements go into `notes/`, not into comments.
 

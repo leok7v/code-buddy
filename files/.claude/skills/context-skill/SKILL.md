@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -458,10 +458,9 @@ show a stranger. `tmp/redact.txt` holds its findings, one literal per
 line, and the script masks each. The file is under `./tmp`, so git
 never sees it.
 
-Before `.transcripts/` goes to a remote for the first time, Human can
-ask for a second reader. An adviser then reads the summaries and the
-tool results of the staged segments. The adviser lists what a stranger
-must not see, and the list goes into `tmp/redact.txt` the same way.
+No repo tracks `.transcripts/`, so a saved transcript leaves the
+machine only when Human copies it. The masks are for that copy, and
+for a reader at the same machine who is not Human.
 
 ## The shape of an episode
 

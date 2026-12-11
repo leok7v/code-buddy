@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-10, origin commit 1cc0fe4 -->
+<!-- generated 2026-12-11, origin commit 144700f -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
@@ -100,10 +100,9 @@ in a gate is a gate that does not hold. Copy from the block.
    these markers, replace the lines between them. Change no other line.
    Human's text stays.
 
-6. Add the lines `tmp/` and `__pycache__/` to `.gitignore` when they
-   are absent. Add `.transcripts/` too, unless the name of the repo's
-   directory ends in `.devs`. A `.devs` repo is private and tracks its
-   saved transcripts.
+6. Add the lines `tmp/`, `__pycache__/` and `.transcripts/` to
+   `.gitignore` when they are absent. No repo tracks its saved
+   transcripts.
 
 7. Run `git config core.hooksPath .githooks`. Skip this step when
    there is no `.git`, and say so in the report.

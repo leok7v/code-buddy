@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -15,6 +15,13 @@ Do so again after a compaction, before the next edit in that subject.
 
 Do not wait for the harness to offer a skill. The table says when each
 one is owed. Do not edit a skill in a project. The origin generates it.
+
+The harness and its plugins bring skills of their own, for a review, a
+debug session or a document. Use one when Human asks for it. Where such
+a skill and this discipline both speak, this discipline wins. The
+discipline wins on the code rules, zero added comments, the reply
+rules, the task list and the bundle. Take the method of the other
+skill, and not its output format.
 
 | skill | what it holds | read it whole |
 |---|---|---|
@@ -32,11 +39,11 @@ one is owed. Do not edit a skill in a project. The origin generates it.
 | `legacy-code-skill` | The eight steps that convert a function with early exits or flags, and the bugs the conversion breeds | before you convert a function that has an early exit or a flag |
 | `shell-skill` | Shell scripts and command lines: the exit status behind a pipe, buffers and the pty, waits without sleep, rg and grep, tool installs, and where a clone lives | before you write a shell script, a pipeline or a wait, or clone a repo |
 | `debug-skill` | How to find a defect: read the log first, one gated diag sink, flush, transcripts, knobs on argv, and a UI app driven by a script | when a behaviour differs from the intent, and before you add a log line |
-| `measure-skill` | The eight rules a number passes before it is cited: Release builds, interleaved arms, a control, and the conditions beside the number | before you cite, compare or record a number |
+| `measure-skill` | The nine rules a number passes before it is cited: Release builds, interleaved arms, a control, and the conditions beside the number | before you cite, compare or record a number |
 | `build-skill` | The build: one recorded command, the chain with the test, no pipe on the build, long runs under a log, and dependencies | before you build, and before you run anything against a build |
 | `ci-skill` | Gates and CI: what the hooks run, the secret gate, how a gate is proven, and what to do when a job fails | before you write a gate, a test or a CI job, and when one fails |
 | `transcripts-search-skill` | How to search .transcripts/ for what an earlier session said or decided: summaries, episodes, concepts, then records | before you ask Human what an earlier session said or decided |
-| `work-skill` | Work with Human in full: when to ask, commits, bug hunts, advisers, and the judge of an unattended run | before you ask Human a question, commit, call a bug fixed, or run unattended |
+| `work-skill` | Work with Human in full: when to ask, commits, standing orders, bug hunts, advisers, the judge of an unattended run, and a second session of one repo | before you ask Human a question, commit, call a bug fixed, or run unattended |
 | `context-skill` | The context: reading by tier, whole-file reads, the watcher, notes read with the source, and how to save a transcript | on the first trigger in a repo, and when the watcher writes a mark |
 
 A language with no row takes `code-skill` and a skill that you write
@@ -84,7 +91,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 236 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 696 lines:
+- `notes-skill`, 697 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -115,7 +122,7 @@ Swift skill is nearest for code with types and protocols.
   - "Debug from what the product wrote, with a log that is gated, flushed and
     driven from argv"
 
-- `measure-skill`, 72 lines:
+- `measure-skill`, 93 lines:
   - "A number is a measurement only under the conditions that produced it"
 
 - `build-skill`, 217 lines:
@@ -124,26 +131,30 @@ Swift skill is nearest for code with types and protocols.
     loop"
   - "No new dependency without a report to Human first"
 
-- `ci-skill`, 199 lines:
+- `ci-skill`, 215 lines:
   - "A CI job runs the gates of the hook, sees only the tree, and is never made
     to pass"
   - "A gate that cannot fail has not passed"
   - "A long command runs under a pty with a log and a monitor, never a sleep
     loop"
 
-- `transcripts-search-skill`, 109 lines:
+- `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 389 lines:
+- `work-skill`, 480 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"
+  - "An order of Human that outlives the task goes to a tracked concept in the
+    same turn"
   - "One bug of a kind means hunt for the rest, then prove each hit"
   - "An adviser over the same files catches what the author cannot"
   - "In an unattended run a judge answers the question Human would get, and
     never gives the consent Human would give"
+  - "Two sessions of one repo share a machine, a history and a Human, and
+    nothing else"
 
-- `context-skill`, 526 lines:
+- `context-skill`, 525 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read every file you change whole, and watch your own context"

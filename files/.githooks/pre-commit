@@ -26,14 +26,12 @@ fi
 if [ -f .soul/notes_for.py ]; then
     $P .soul/notes_for.py --root . --staged
 fi
-case "$(basename "$PWD")" in
-    *.devs) ;;
-    *) if git diff --staged --name-only | grep -q '^\.transcripts/'; then
-           echo "pre-commit: .transcripts/ is staged in a repo whose name" \
-                "does not end in .devs; unstage it" >&2
-           exit 1
-       fi ;;
-esac
+if git diff --staged --name-only --diff-filter=AM |
+        grep -q '^\.transcripts/'; then
+    echo "pre-commit: a file under .transcripts/ is staged. The saved" \
+         "transcripts stay on disk; unstage it" >&2
+    exit 1
+fi
 if [ -f template/AGENT.md ]; then
     $P .soul/soul.py --root . --check || exit 1
 fi

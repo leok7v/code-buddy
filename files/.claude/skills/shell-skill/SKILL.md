@@ -8,7 +8,7 @@ description: "Shell scripts and command lines: the exit status behind a pipe,
 
 # shell-skill
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 Read this file whole before you write a shell script, a pipeline or a wait, or
 clone a repo. The file is one skill of the discipline in `AGENT.md`. The file

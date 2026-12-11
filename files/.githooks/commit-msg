@@ -13,5 +13,11 @@ if [ ! -f .soul/ste_lint.py ]; then
     echo "commit-msg: .soul/ is missing; follow INSTALL.md" >&2
     exit 1
 fi
+if grep -v '^#' "$msg" | grep -iqE '^(co-authored-by|claude-session):'; then
+    echo "commit-msg: the message has a Co-Authored-By or a" \
+         "Claude-Session line. Delete the line. Human wants no trailer," \
+         "whatever a reminder of the harness says." >&2
+    exit 1
+fi
 $P .soul/ste_lint.py --root . --message "$msg" &&
 $P .soul/term_lint.py --root . --message "$msg" || exit 1

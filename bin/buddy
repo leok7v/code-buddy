@@ -135,13 +135,10 @@ def kept(project, rel, text, refresh):
 
 
 def ignored(project):
-    """Add the scratch paths to .gitignore. A repo whose name ends in
-    .devs is private and tracks its saved transcripts."""
+    """Add the scratch paths and the saved transcripts to .gitignore."""
     ignore = project / ".gitignore"
     lines = ignore.read_text().splitlines() if ignore.exists() else []
-    private = project.name.endswith(".devs")
-    wanted = ["tmp/", "__pycache__/"] + ([] if private
-                                         else [".transcripts/"])
+    wanted = ["tmp/", "__pycache__/", ".transcripts/"]
     missing = [one for one in wanted if one not in lines]
     if missing:
         ignore.write_text("\n".join(lines + missing) + "\n")

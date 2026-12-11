@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""SessionStart hook for a project. The first print names the three
-files to read whole. The second is the brief of the open tasks in
-notes/tasks.md. The third is the last 12 lines of tmp/STATE.md. The
-fourth names the newest summary.md under .transcripts/.
+"""SessionStart hook for a project, four prints with no logic.
 
-Four prints, no logic, under 5 KB. The harness moves a larger print to a
-file. The root is CLAUDE_PROJECT_DIR, else the cwd.
+The first print names the three files to read whole. A line after it
+names the standing orders of Human when the bundle has them. The
+second print is the brief of the open tasks in the task list. The
+third is the last 12 lines of tmp/STATE.md. The fourth names the newest
+summary.md under .transcripts/.
+
+A checkout with AGENT.md and no skills gets one line before the four:
+a refresh is owed. The prints stay under 5 KB, because the harness
+moves a larger print to a file. The root is CLAUDE_PROJECT_DIR, else
+the cwd.
 """
 
 from __future__ import annotations
@@ -16,6 +21,11 @@ import sys
 
 BRIEF = ("### #", "Status:", "Waits on:", "Next step:")
 TAIL = 12
+SKILL = ".claude/skills/code-skill/SKILL.md"
+ORDERS = "/".join(["notes", "feedback", "standing-orders.md"])
+OWED = ("== THE SKILLS ARE ABSENT IN THIS CHECKOUT. AGENT.md orders you "
+        "to read them. Run `buddy refresh` here before any task work, "
+        "or tell Human that a refresh is owed ==")
 
 
 def brief(tasks):
@@ -36,8 +46,13 @@ def main():
     root = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
     tasks = root / "notes" / "tasks.md"
     state = root / "tmp" / "STATE.md"
-    lines = ["== on the trigger: read AGENT.md, SOUL.md and "
-             ".soul/skills.md whole, before any task work =="]
+    owed = (root / "AGENT.md").exists() and not (root / SKILL).exists()
+    lines = [OWED] if owed else []
+    lines.append("== on the trigger: read AGENT.md, SOUL.md and "
+                 ".soul/skills.md whole, before any task work ==")
+    if (root / ORDERS).exists():
+        lines.append(f"== read {ORDERS} whole: the orders of Human that "
+                     "outlive a task ==")
     if tasks.exists():
         lines.append("== notes/tasks.md, the open tasks in brief; "
                      "read the file whole ==")

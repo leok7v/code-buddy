@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -80,7 +80,9 @@ Human says "compacted".
 
 3. Do the rest of the tier 1 read, whole, one file per `Read`. The
    rest is `notes/index.md` and the seam files that
-   `notes/procedures/read-by-tier.md` lists. Then read every concept
+   `notes/procedures/read-by-tier.md` lists. Read
+   `notes/feedback/standing-orders.md` whole, the orders of Human that
+   outlive a task. Then read every concept
    that `grep -rl <basename> notes/` returns for the files the task
    names. On the first trigger in a repo, read `context-skill`
    first.
@@ -125,6 +127,9 @@ subject. `.soul/skills.md` lists every skill and what it holds.
   Technical English. ASCII only, no semicolon, no dash glyph:
   `notes-skill`.
 
+- An order of Human that outlives the task goes to
+  `notes/feedback/standing-orders.md` in the same turn: `work-skill`.
+
 - All scratch goes in `./tmp` at the project root, never in `/tmp`:
   `shell-skill`.
 
@@ -138,8 +143,14 @@ subject. `.soul/skills.md` lists every skill and what it holds.
 - Prove that a gate can fail before a pass settles anything:
   `ci-skill`.
 
-- NEVER cite a Debug number, or a number without its conditions:
-  `measure-skill`.
+- Run the gate of the repo, the tracked command that `CLAUDE.md`
+  names, after a change to shared code. No gate script lives in
+  `./tmp`: `ci-skill`.
+
+- NEVER cite a Debug number, or a number without its conditions. A
+  gain needs interleaved arms, a control arm that did not move, and two
+  runs of one arm that agree. No build and no other heavy job runs
+  beside an arm: `measure-skill`.
 
 - Read the log and the transcript that exist before the first
   hypothesis about a defect: `debug-skill`.

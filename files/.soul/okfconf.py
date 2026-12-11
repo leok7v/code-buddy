@@ -45,11 +45,14 @@ def committed(root):
     return run.returncode == 0
 
 
-def tracked(root):
+def tracked(root, new=False):
     """The paths git tracks at the root, the index included, or None
-    outside git. Scratch, a build and an ignored file are not in it."""
-    run = subprocess.run(["git", "ls-files", "-z"], capture_output=True,
-                         cwd=root)
+    outside git. Scratch, a build and an ignored file are not in it.
+    With `new`, a file that git does not track and does not ignore
+    counts too."""
+    extra = ["-co", "--exclude-standard"] if new else []
+    run = subprocess.run(["git", "ls-files", "-z"] + extra,
+                         capture_output=True, cwd=root)
     return set(run.stdout.decode(errors="replace").split("\0")) - {""} \
         if run.returncode == 0 else None
 

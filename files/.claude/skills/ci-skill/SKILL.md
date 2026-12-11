@@ -7,7 +7,7 @@ description: "Gates and CI: what the hooks run, the secret gate, how a gate
 
 # ci-skill
 
-<!-- generated 2026-12-10, origin commit 02d3374 -->
+<!-- generated 2026-12-11, origin commit 36a8600 -->
 
 Read this file whole before you write a gate, a test or a CI job, and when one
 fails. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -30,7 +30,7 @@ The pre-commit hook runs `okf_lint.py`, then `comment_lint.py`,
 `dup_lint.py`, `ste_lint.py`, `term_lint.py` and `secret_lint.py`
 over the staged
 files. The commit-msg hook runs `ste_lint.py` and `term_lint.py` over
-the message.
+the message, and refuses a `Co-Authored-By` or a `Claude-Session` line.
 
 No secret reaches a commit. The pre-commit hook runs
 `secret_lint.py --staged`, which fails on a token, a key block or an
@@ -41,6 +41,14 @@ A job sees only the tree. A job MUST NOT need a file outside the repo
 or a variable of one shell. A job MUST NOT need a tool that only one
 machine has. A gate
 behind an environment variable never runs.
+
+The regression gate of a repo is one tracked command, named in the
+`## Gate` section of the project `CLAUDE.md` with what it covers. Run
+it after every change to code that more than one product shares, before
+the commit. NEVER keep a gate script in `./tmp`. Scratch does not reach
+a second checkout, and the next session then writes a smaller gate.
+When you change a gate, write what it covers and what it no longer
+covers into that section in the same commit.
 
 Prove a new gate before you trust it. Break it once on purpose and
 watch the job fail. Read the skip count before the pass count.
@@ -91,12 +99,20 @@ request, the fix waits in the tree and the report says so.
 - `xcodebuild test` forwards no shell environment. Behind two
   variables, 23 gates did not run, indefinitely.
 
+- A gate that compared six models on seven kinds of turn lived in
+  the scratch of one checkout. A session in a second checkout wrote
+  one probe per model in its place. About 20 commits then changed
+  shared kernels under that probe only, and a review found that the
+  gate did not reach the newest engine.
+
 - A gate's message once offered a way to raise its limit. An overnight
   run stalled at 3am on that offer, not on the experiment.
 
 - [ ] Does the job run the commands of the hook, and only files of the
       tree?
 - [ ] Was each new gate broken once on purpose, and the failure seen?
+- [ ] Is the gate of the repo tracked, and named in `CLAUDE.md` with
+      what it covers? Did a change to shared code run it?
 - [ ] Was the failure reproduced here before the fix?
 - [ ] No skip, no retry, no raised limit? Nothing pushed without the
       request?

@@ -15,6 +15,11 @@ discipline. The file names `SOUL.md`, the persona, and
 
 <!-- Build and test commands, where the products are written. -->
 
+## Gate
+
+<!-- The regression gate of this repo: the one tracked command, what it
+     covers, and which changes must run it. -->
+
 ## Layout
 
 <!-- The top-level directories, one line each. -->
@@ -24,7 +29,7 @@ discipline. The file names `SOUL.md`, the persona, and
     .soul/         the gates, the skills and their catalog
     .githooks/     the pre-commit and commit-msg hooks
     notes/         what the source cannot tell you, OKF v0.2
-    .transcripts/   the saved transcripts; tracked in a .devs repo only
+    .transcripts/   the saved transcripts; local, gitignored
     tmp/           scratch and the resume thread; gitignored
 
 ## Conventions

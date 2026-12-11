@@ -28,7 +28,8 @@ origin owns the first, the agent the second, and the hook writes the
 last.
 
 One line per changed file. The last lines name every tracked file that
-still holds `okf/`, for a fix by hand. A second run changes nothing.
+still holds `okf/`, for a fix by hand. A kept name at any depth and a
+path of `vendored` are not named. A second run changes nothing.
 When the directory already moved, the script rewrites the paths only.
 When okf/ and notes/ both exist, the script changes nothing and exits
 1.
@@ -109,9 +110,13 @@ def rename(old, new):
 
 
 def left():
-    """The tracked files that still hold an `okf/` path."""
+    """The tracked files that still hold an `okf/` path. A kept name is
+    left out at any depth, and so is each path of `vendored`."""
+    vendored = okfconf.many(okfconf.read(ROOT), "vendored")
     run = subprocess.run(["git", "grep", "-lE", r"(^|[^[:alnum:]_-])okf/",
-                          "--", ".", *(f":!{one}" for one in sorted(KEPT)),
+                          "--", ".",
+                          *(f":(exclude,glob)**/{one}" for one in sorted(KEPT)),
+                          *(f":(exclude){one}" for one in vendored),
                           ":!.soul", ":!.githooks"],
                          cwd=ROOT, capture_output=True, text=True)
     return [one for one in run.stdout.split()

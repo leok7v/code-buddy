@@ -7,9 +7,12 @@ an identifier that is nowhere.
 
 A lexicon is a markdown table with a `term` or `name` column. notes.conf
 `lexicon` lists the files, default the lexicon rule. The lexicon of the
-origin counts too. A project carries it in the notes skill,
-`.claude/skills/notes-skill/SKILL.md`. A table in AGENT.md counts when one
-exists. The keys of notes.conf are known names too.
+origin counts too. A project carries it as `.soul/lexicon.md`, and in
+the notes skill, `.claude/skills/notes-skill/SKILL.md`. A project that
+ignores `.claude/` has only the first.
+
+A table in AGENT.md counts when one exists. The keys of notes.conf are
+known names too.
 
 Every phrase of a row's `not` column found in prose is a fault that
 names the term. A quoted word is a mention and is not checked. A link,
@@ -18,7 +21,8 @@ its title and its target, is a reference and is not checked. A
 happened in.
 
 A backticked token shaped like an identifier or a path must resolve.
-It may be a path under the project, its bundle or this checkout. A
+It may be a path of the project or of its bundle that git does not
+ignore, or a path of this checkout. A
 token with no `/` may be a file name in either. It may be a lexicon
 term, name or code entry. It may be text found in a covered source or
 in a fenced block of any prose file. A path under `tmp/` or `../` is
@@ -44,6 +48,7 @@ HERE = pathlib.Path(__file__).resolve().parent.parent
 CONF = ste_lint.CONF
 LEXICON = okfconf.many(CONF, "lexicon", ("notes/rules/" + "lexicon.md",))
 SKILL_LEXICON = ".claude/skills/notes-skill/SKILL.md"
+SOUL_LEXICON = ".soul/" + "lexicon.md"
 COVERED = okfconf.many(CONF, "covered")
 SUFFIX = set(okfconf.many(CONF, "source_suffix"))
 SHAPED = re.compile(r"^[A-Za-z_][\w.-]*(\(\))?$|^[\w~.-]*/[\w./~-]+$")
@@ -54,6 +59,7 @@ KEYWORDS = set("""
     false self int str list dict set print open path text line file name
     key value sub run main args argv sys get add all any one two""".split())
 HOST_LOCAL = ("tmp/", "../")
+HELD = okfconf.tracked(ROOT, new=True)
 SPAN = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 CELL = re.compile(r"`([^`]+)`")
@@ -87,7 +93,8 @@ def lexicon():
     rejected = []
     known = set(CONF)
     files = [ROOT / one for one in LEXICON] + [ROOT / "AGENT.md",
-                                               ROOT / SKILL_LEXICON]
+                                               ROOT / SKILL_LEXICON,
+                                               ROOT / SOUL_LEXICON]
     for path in (p for p in files if p.exists()):
         for row in tables(path.read_text()):
             term = row.get("term") or row.get("name") or ""
@@ -121,6 +128,15 @@ def corpus():
     return "\n".join(text), names
 
 
+def held(rel):
+    """Whether git holds a path of the project, or a path under it. A
+    path that git ignores is on one checkout only. Outside git, whether
+    the path exists."""
+    rel = rel.rstrip("/")
+    return (ROOT / rel).exists() if HELD is None else \
+        rel in HELD or any(one.startswith(rel + "/") for one in HELD)
+
+
 def resolves(token, text, names, known, fenced):
     """Whether a backticked token names something that exists."""
     plain = token.rstrip(":").removeprefix("~/.claude/").removeprefix("./")
@@ -128,9 +144,9 @@ def resolves(token, text, names, known, fenced):
     inside = plain.lstrip("/")
     named = "/" not in plain and plain in names
     on_disk = not plain.startswith(HOST_LOCAL) and (
-        (ROOT / plain).exists() or (HERE / plain).exists()
-        or (ROOT / "notes" / inside).exists()
-        or (HERE / "notes" / inside).exists())
+        held(plain) or held("notes/" + inside)
+        or (HERE != ROOT and ((HERE / plain).exists()
+                              or (HERE / "notes" / inside).exists())))
     return (plain in known or token in known or named or on_disk
             or bare in text or bare in fenced)
 
