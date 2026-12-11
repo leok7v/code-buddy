@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import subprocess
+import sys
 
 
 def root(argv):
@@ -55,6 +57,16 @@ def tracked(root, new=False):
                          capture_output=True, cwd=root)
     return set(run.stdout.decode(errors="replace").split("\0")) - {""} \
         if run.returncode == 0 else None
+
+
+def payload():
+    """The payload the harness gives a hook on stdin, as a dict. An
+    empty or a broken payload is an empty dict."""
+    try:
+        out = json.load(sys.stdin)
+    except ValueError:
+        out = {}
+    return out if isinstance(out, dict) else {}
 
 
 def one(conf, key, default=""):

@@ -122,6 +122,7 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `SessionStart` | the hook event that runs on startup, clear, resume and compact |
 | `.soul/`, `.githooks/`, `core.hooksPath` | the gates and the two hooks in a project, `pre-commit` and `commit-msg`, and the git config key that points git at them |
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
+| `PreToolUse` | the hook event that runs before a tool call; exit 2 refuses the call and shows the reason to the agent |
 | `PostToolUse`, `additionalContext` | the hook event that runs after a tool call, and the field of its answer that reaches the context |
 | `/etc/os-release`, `rg`, `pipx` | the file that names a Linux distribution, the command of ripgrep, and the installer of a Python tool |
 | `.soul/lexicon.md` | the lexicon of the origin as a project carries it, for a checkout with no skills |

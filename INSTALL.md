@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-11, origin commit 144700f -->
+<!-- generated 2026-12-11, origin commit 35ea249 -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
@@ -203,7 +203,8 @@ config. The writer also keeps the old rules file as the persona.
    instead, from `.soul/skills.md`.
 
 9. Add the hook entries that `.claude/settings.json` lacks, when the
-   file was kept: `PostToolUse`, `PreCompact` and `SessionEnd`. Copy
+   file was kept: `PreToolUse`, `PostToolUse`, `PreCompact` and
+   `SessionEnd`. Copy
    them from the block of that file under "Files". `buddy refresh` adds
    them itself.
 

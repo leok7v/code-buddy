@@ -187,10 +187,7 @@ def relative(name):
 def hooked():
     """(relative path, deep) from the hook payload on stdin. The path is
     empty for a file outside the root and for a payload with no file."""
-    try:
-        payload = json.load(sys.stdin)
-    except ValueError:
-        payload = {}
+    payload = okfconf.payload()
     name = (payload.get("tool_input") or {}).get("file_path", "")
     return relative(name) if name else "", payload.get("tool_name") in EDITS
 

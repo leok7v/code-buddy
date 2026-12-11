@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-11, origin commit 36a8600 -->
+<!-- generated 2026-12-11, origin commit 58f4426 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -91,7 +91,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 236 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 697 lines:
+- `notes-skill`, 698 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -110,7 +110,7 @@ Swift skill is nearest for code with types and protocols.
 - `legacy-code-skill`, 238 lines:
   - "Converting legacy code to the discipline without a change in behaviour"
 
-- `shell-skill`, 343 lines:
+- `shell-skill`, 379 lines:
   - "A shell command keeps its exit status, its output and its end in view"
   - "A long command runs under a pty with a log and a monitor, never a sleep
     loop"

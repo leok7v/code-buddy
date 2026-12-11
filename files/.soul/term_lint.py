@@ -130,11 +130,15 @@ def corpus():
 
 def held(rel):
     """Whether git holds a path of the project, or a path under it. A
-    path that git ignores is on one checkout only. Outside git, whether
-    the path exists."""
+    path that git ignores is on one checkout only. A path through a
+    link counts by its target. Outside git, whether the path exists."""
     rel = rel.rstrip("/")
+    real = (ROOT / rel).resolve()
+    names = {rel, real.relative_to(ROOT.resolve()).as_posix()
+             if real.is_relative_to(ROOT.resolve()) else rel}
     return (ROOT / rel).exists() if HELD is None else \
-        rel in HELD or any(one.startswith(rel + "/") for one in HELD)
+        any(name in HELD or any(one.startswith(name + "/") for one in HELD)
+            for name in names)
 
 
 def resolves(token, text, names, known, fenced):

@@ -8,7 +8,7 @@ description: "Shell scripts and command lines: the exit status behind a pipe,
 
 # shell-skill
 
-<!-- generated 2026-12-11, origin commit 36a8600 -->
+<!-- generated 2026-12-11, origin commit 58f4426 -->
 
 Read this file whole before you write a shell script, a pipeline or a wait, or
 clone a repo. The file is one skill of the discipline in `AGENT.md`. The file
@@ -40,10 +40,21 @@ Output into a pipe or a file is block-buffered and shows nothing until
 the end. A pty makes it line-buffered: `script -q <log> <cmd>`. In a
 `tail -f <log> | grep` wait, give `grep` the flag `--line-buffered`.
 
-NEVER wait with `sleep`, `timeout` or an `until` loop. `pgrep -f`
-matches the whole command line, so a waiter that names the pattern
-matches itself and never exits. Wait on a marker line, a pidfile or the
-completion notice of the harness.
+NEVER wait with `sleep`, `timeout` or an `until` loop. Wait on a
+marker line, a pidfile or the completion notice of the harness.
+
+NEVER write `pgrep -f <word>`. `pgrep -f` matches the whole command
+line of every process. The harness passes your whole command to a
+shell as one argument, so the word stands in the command line of that
+shell. The check then finds the shell that waits, and it is always
+true. For a job you started, wait on its marker, or on its pid with
+`wait $pid`. For a process you did not start, write
+`pgrep -x <name>`, or a bracket in the pattern, `pgrep -f '[n]ame'`.
+
+The gate is `.soul/wait_guard.py`, a hook that the harness runs before
+every `Bash` call. The hook refuses a loop with a `sleep` in its body,
+and a `pgrep -f` with no bracket. A refusal is yours to clear: wait on
+the marker.
 
 Never edit a script while it runs. Find a process that lingers by the
 distinctive path of its command, and end it with `pkill -f <path>`.
@@ -58,6 +69,25 @@ machines that lack it.
 When a tool is absent, do the work with what the machine has, and give
 Human the install line for the platform. Install it yourself only when
 Human says so.
+
+## The wait that finds itself
+
+```sh
+until grep -q '^exit' tmp/build.log && ! pgrep -f xcodebuild >/dev/null
+do sleep 5; done                                 # WRONG: never ends
+```
+
+The harness runs the line as `zsh -c "<the whole line>"`. That shell
+has the word `xcodebuild` in its own command line. `pgrep` leaves out
+itself and not its parent, so it finds one process for as long as the
+loop runs. The first clause was the marker, and it was enough alone:
+
+```sh
+swift build -c release > tmp/build.log 2>&1; echo "exit $?" >> tmp/build.log
+```
+
+Start that line with `run_in_background`, and the harness tells you
+when it ends. Or wait for the line `exit` with the `Monitor` tool.
 
 ## The status a pipe hides
 
@@ -138,6 +168,11 @@ first failure stops the hook. A hook prints the remedy with the fault.
 - `cli ... > run.log 2>&1 &` left the log empty for five minutes and
   looked hung. The same run under `script -q` showed each turn live.
 
+- A session wrote the loop above twice in one day. Each loop found
+  its own shell and ran until Human saw it. The rule against a `sleep`
+  loop was in force and no gate held it. Human counted the cost in
+  months of sessions.
+
 - Five `until ! pgrep -f 'my-bench'` waiters sat 351 minutes after
   the benches ended. Each matched its own command line.
 
@@ -154,6 +189,7 @@ first failure stops the hook. A hook prints the remedy with the fault.
 - [ ] `#!/bin/sh`, `set -eu`, every expansion quoted, `sh -n` passed?
 - [ ] No pipe and no wrapper on a command whose status decides the
       next step?
+- [ ] No `pgrep -f` without a bracket, anywhere?
 - [ ] No `sleep` loop, no `pgrep -f` waiter, a marker or a pidfile
       instead?
 - [ ] Only POSIX flags, or the step moved to Python?

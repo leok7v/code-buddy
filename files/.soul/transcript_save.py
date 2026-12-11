@@ -254,11 +254,7 @@ def source(argv):
     """The path of the transcript: from the hook payload on stdin, else
     the first argument that is no flag."""
     if "--hook" in argv:
-        try:
-            payload = json.load(sys.stdin)
-        except ValueError:
-            payload = {}
-        out = payload.get("transcript_path", "")
+        out = okfconf.payload().get("transcript_path", "")
     else:
         named = [a for a in argv[1:] if not a.startswith("--")
                  and argv[argv.index(a) - 1] != "--root"]
