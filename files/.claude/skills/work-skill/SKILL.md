@@ -7,7 +7,7 @@ description: "Work with Human in full: when to ask, commits, bug hunts,
 
 # work-skill
 
-<!-- generated 2026-12-10, origin commit c66e031 -->
+<!-- generated 2026-12-10, origin commit 3da269c -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The

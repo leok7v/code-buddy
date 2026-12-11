@@ -18,10 +18,11 @@ its title and its target, is a reference and is not checked. A
 happened in.
 
 A backticked token shaped like an identifier or a path must resolve.
-It may be a path under the project, its bundle or this checkout, or a
-file name in either. It may be a lexicon term, name or code entry. It
-may be text found in a covered source or in a fenced block of any
-prose file.
+It may be a path under the project, its bundle or this checkout. A
+token with no `/` may be a file name in either. It may be a lexicon
+term, name or code entry. It may be text found in a covered source or
+in a fenced block of any prose file. A path under `tmp/` or `../` is
+on one host only, so the disk never resolves it.
 
 `seed` splits the identifiers of the covered sources on case and
 underscore. `seed` prints the words that no lexicon row names, ranked
@@ -52,6 +53,7 @@ KEYWORDS = set("""
     and for the def else import not out return from len with none true
     false self int str list dict set print open path text line file name
     key value sub run main args argv sys get add all any one two""".split())
+HOST_LOCAL = ("tmp/", "../")
 SPAN = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 CELL = re.compile(r"`([^`]+)`")
@@ -122,13 +124,14 @@ def corpus():
 def resolves(token, text, names, known, fenced):
     """Whether a backticked token names something that exists."""
     plain = token.rstrip(":").removeprefix("~/.claude/").removeprefix("./")
-    base = plain.split("/")[-1]
     bare = plain.removesuffix("()")
     inside = plain.lstrip("/")
-    return (plain in known or token in known or base in names
-            or (ROOT / plain).exists() or (HERE / plain).exists()
-            or (ROOT / "notes" / inside).exists()
-            or (HERE / "notes" / inside).exists()
+    named = "/" not in plain and plain in names
+    on_disk = not plain.startswith(HOST_LOCAL) and (
+        (ROOT / plain).exists() or (HERE / plain).exists()
+        or (ROOT / "notes" / inside).exists()
+        or (HERE / "notes" / inside).exists())
+    return (plain in known or token in known or named or on_disk
             or bare in text or bare in fenced)
 
 
