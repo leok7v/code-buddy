@@ -1,6 +1,6 @@
 #!/bin/sh
 # The gates in .soul/ run before every commit: the bundle lint, the
-# staged comment lint and the staged prose lints. In the origin AGENT.md
+# staged comment lint, the staged copy lint and the staged prose lints. In the origin AGENT.md
 # and INSTALL.md must match the bundle, and a gloss index must be
 # current. Then notes/log.md is caught up with HEAD: the previous commit's
 # date and subject are appended and staged, so the log rides one commit
@@ -17,6 +17,7 @@ if [ ! -f .soul/okf_lint.py ]; then
 fi
 $P .soul/okf_lint.py --root . &&
 $P .soul/comment_lint.py --root . --staged &&
+$P .soul/dup_lint.py --root . --staged &&
 $P .soul/ste_lint.py --root . --staged &&
 $P .soul/term_lint.py --root . --staged || exit 1
 if [ -f .soul/secret_lint.py ]; then

@@ -62,15 +62,10 @@ def added_lines(staged):
                 rows.append((path, line[1:]))
     return rows
 
-def baseline():
-    """Whether the repo has a commit to compare a diff against."""
-    run = subprocess.run(["git", "rev-parse", "-q", "--verify", "HEAD"],
-                         capture_output=True, cwd=ROOT)
-    return run.returncode == 0
-
 def main():
-    rows = added_lines("--staged" in sys.argv) if baseline() else []
-    if not baseline():
+    rows = added_lines("--staged" in sys.argv) \
+        if okfconf.committed(ROOT) else []
+    if not okfconf.committed(ROOT):
         print("comment-lint: no commit yet; the first commit is the "
               "baseline, and nothing in it counts as added")
     faults, comments, code, block, start = [], 0, 0, 0, None

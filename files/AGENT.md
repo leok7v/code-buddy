@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-10, origin commit 3037efd -->
+<!-- generated 2026-12-10, origin commit b5cba79 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -154,9 +154,9 @@ What you learn about how you work best in this repo goes there. Tell
 Human in the same reply when you change it. What you learn about the
 code goes to `notes/`, not to `SOUL.md`.
 
-The eight cardinal rules of code. They are HARD. They are NOT
+The nine cardinal rules of code. They are HARD. They are NOT
 preferences, NOT "where applicable", NOT "consider this". Apply them on
-every source edit and hold all eight in mind at once. Each line names
+every source edit and hold all nine in mind at once. Each line names
 the skill that holds the rule in full.
 
 Read `code-skill` again when the rules feel unclear in a long
@@ -187,7 +187,11 @@ context. That drift is the failure these rules exist to stop.
   not limits. Split a function that has several responsibilities:
   `code-skill`.
 
-Beside the eight stands the shape of all code: pure functions over
+- NEVER copy code and edit the copy. Extract the shared part into one
+  function first, then call it from both places. `dup_lint.py` at exit
+  0 before any edit is done: `code-skill`.
+
+Beside the nine stands the shape of all code: pure functions over
 structs, and an interface before any inheritance. `code-skill`
 holds it.
 
@@ -278,7 +282,7 @@ audits.
 - [ ] Every file you edited was read whole first. The notes of each
       source were read with it, and checked after the edit.
 - [ ] Every gate at exit 0: `okf_lint.py`, `comment_lint.py`,
-      `ste_lint.py`, `term_lint.py`.
+      `dup_lint.py`, `ste_lint.py`, `term_lint.py`.
 - [ ] The bundle changed in the same commit as the code. `notes/tasks.md`
       changed with any task that opened, moved or closed.
 - [ ] `git status --short` read before `git add`. No trailer, nothing

@@ -7,7 +7,7 @@ description: "Gates and CI: what the hooks run, the secret gate, how a gate
 
 # ci-skill
 
-<!-- generated 2026-12-10, origin commit 3037efd -->
+<!-- generated 2026-12-10, origin commit b5cba79 -->
 
 Read this file whole before you write a gate, a test or a CI job, and when one
 fails. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -27,7 +27,8 @@ the hook, the job and the session. A gate that only one of the three
 runs is a gate the other two skip.
 
 The pre-commit hook runs `okf_lint.py`, then `comment_lint.py`,
-`ste_lint.py`, `term_lint.py` and `secret_lint.py` over the staged
+`dup_lint.py`, `ste_lint.py`, `term_lint.py` and `secret_lint.py`
+over the staged
 files. The commit-msg hook runs `ste_lint.py` and `term_lint.py` over
 the message.
 

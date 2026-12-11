@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-10, origin commit 3037efd -->
+<!-- generated 2026-12-10, origin commit b5cba79 -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -103,6 +103,9 @@ FIX IT before you save. Do not save first and patch later.
 
 - [ ] `lizard` run over the change, and every warning either decomposed
       or kept on purpose?
+
+- [ ] No body that copies another one, under the same names or new
+      ones? `dup_lint.py` at exit 0?
 
 ## Single entry, single exit, and no flag that shadows state in scope
 
@@ -261,6 +264,88 @@ Simple functions deserve hard thought too.
 - [ ] No `bool ok` / `int rc` / `done` flag whose only reader is the
       exit?
 - [ ] Every helper named for the sub-result it produces?
+
+## NEVER copy code and edit the copy; extract the shared part, then call it
+from both places
+
+HARD. NEVER copy a function, a block or a body and then edit the copy.
+A copy is two bodies where one belongs. The two bodies drift, and a
+fix in one never reaches the other.
+
+These rules apply before you write code modeled on code that exists.
+Examples are a new engine beside an old one, a second kernel, a second
+test, and a second branch that does what the first does.
+
+1. Find the model first. Grep for the names of the calls the model
+   makes, in every file, before you write a line.
+2. Extract the shared part into one function, named for the result it
+   produces. Use a protocol, a pure interface or a struct of function
+   pointers when the two places differ in their types.
+3. Convert the model to call it, in its own commit, with the tests of
+   the model before and after.
+4. Write the new code as a call of the shared function. Only what
+   differs stays in the new place.
+
+The second copy is the trigger, not the third. "Match the neighbours"
+is about style. The rule never permits a copy of a neighbour's body.
+
+The gate is `python3 .soul/dup_lint.py --root .`. The pre-commit hook
+runs it with `--staged`. The gate fails when 5 added lines repeat 5
+lines in another place. The gate also fails when 8 added lines repeat
+8 lines with only the names and the numbers changed.
+
+A fault is yours to clear: extract, then rerun. Do not reword, reorder
+or rename the copy to pass the gate. A reworded copy is the copy
+still, and the next reader pays for it.
+
+A cut from one place and a paste into another is a move, and the gate
+passes it. Code in the tree that repeated before your edit does not
+fail your commit. When your edit touches such a pair, extract it in
+its own commit first.
+
+## What the gate counts
+
+A line counts when it holds a word or a number and is not a comment,
+an import or a preprocessor line. A line that ends in a comma, an item
+of a list, counts for the same text and not for the same shape. A run
+needs 3 line shapes or more, so a list of fields of one type is data,
+not a copy. Every line of the run must be an added line.
+
+## The shapes that extract well
+
+- Several engines with one park, one save, one bookmark: a protocol
+  for what differs, and the frame written once over it.
+- Two kernels with one prologue: one inline function that both call.
+- Two wrappers that bind buffers and dispatch: one function over a
+  list of the buffers.
+- Two tests with one arrange block: one helper that builds the
+  subject.
+
+**Why:**
+
+- A session wrote the park of a new engine as a copy of the park of
+  another engine, with the fields renamed. The copy repeated the write
+  and the read of the live ring slot, the pool lengths and the attach
+  loop. Human caught it in review. The same session held three more
+  sibling copies of earlier code.
+
+- No rule and no gate looked across files. `lizard` measures one
+  function, and "match the neighbours" pushed toward the copy.
+
+- A replay of the gate over the last 30 commits of that project found
+  copies in 5 of them. The copies were an engine block in 4 files,
+  kernel bodies and test blocks of 9 lines. A plant of the park copy
+  gave 3 faults, and the tree without it gave 0.
+
+**How to apply:** before the first line of a new function, ask which
+existing function it resembles. If one does, the first commit is the
+extraction, and the new function is the second commit.
+
+- [ ] Was the model found by a grep before the new code?
+- [ ] Is the shared part one function, called from both places?
+- [ ] Was the model converted in its own commit, with its tests before
+      and after?
+- [ ] `dup_lint.py` at exit 0, with no copy reworded to pass?
 
 ## Pure functions over structs, and an interface before any inheritance
 

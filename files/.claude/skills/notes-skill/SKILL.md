@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-10, origin commit 3037efd -->
+<!-- generated 2026-12-10, origin commit b5cba79 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -161,6 +161,7 @@ word with other meanings does not go there.
 | piggyback | read the post-condition off state already in scope | none | step 6 of the conversion procedure |
 | dispatch | a body that is one `if/else-if/else` or `switch` whose each arm returns | none | none |
 | decompose | extract a helper named for the sub-result it produces | factor out | none |
+| copy | a run of source lines that repeats a run in another place, as the same text or the same shape under new names | copy-paste | `dup_lint.py` |
 | neighbour | the code within 30 lines of your edit | none | none |
 | greenfield | a new file in a repo with no established style | none | none |
 | narration | comment text about how the code got here | dev process | `NARRATION` in `comment_lint.py` |

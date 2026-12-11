@@ -169,6 +169,7 @@ The clone path works on Windows too, with the same result:
 Then every commit runs the gates, and a commit is refused on:
 
 - an added comment line in a covered source
+- added source lines that repeat a run of lines in another place
 - a prose fault
 - a term the lexicon rejects
 - a bundle that is not well formed

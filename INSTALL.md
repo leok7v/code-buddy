@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-10, origin commit 787f6a3 -->
+<!-- generated 2026-12-10, origin commit ee72845 -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
@@ -115,7 +115,8 @@ in a gate is a gate that does not hold. Copy from the block.
    Python tree when the docstrings are ready for the prose gate.
 
 9. Run every gate with `--root .` and get exit 0: `okf_lint.py`,
-   `comment_lint.py`, `ste_lint.py`, `term_lint.py`, each as
+   `comment_lint.py`, `dup_lint.py`, `ste_lint.py`, `term_lint.py`,
+   each as
    `python3 .soul/<gate> --root .`. A fault is yours to clear. The
    remedy is in the fault line. A source with no `File` entry gets
    one: a `File` concept in `notes/files/`, one paragraph, bound to the

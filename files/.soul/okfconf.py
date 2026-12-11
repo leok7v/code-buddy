@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import subprocess
 
 
 def root(argv):
@@ -34,6 +35,14 @@ def walk(path):
     path = pathlib.Path(path)
     return sorted(path.rglob("*")) if path.is_dir() \
         else [path] if path.exists() else []
+
+
+def committed(root):
+    """Whether the repo at the root has a commit to compare a diff
+    against."""
+    run = subprocess.run(["git", "rev-parse", "-q", "--verify", "HEAD"],
+                         capture_output=True, cwd=root)
+    return run.returncode == 0
 
 
 def one(conf, key, default=""):
