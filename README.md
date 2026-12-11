@@ -154,14 +154,17 @@ The clone path works on Windows too, with the same result:
   episodes and the concepts they touched. A later session searches
   them. The directory is in `.gitignore`, and the hook refuses to
   commit it, unless the name of the repo ends in `.devs`.
-- `.claude/settings.json` with two hooks. The `SessionStart` hook
+- `.claude/settings.json` with four hooks. The `SessionStart` hook
   prints the open tasks. The `PostToolUse` hook prints the notes of a
-  source after the agent reads or edits it. A repo that ignores
-  `.claude/` loses both. A hook in `~/.claude/settings.json` that runs
-  `.soul/session_start.py` when the project has one does the first job
-  for every repo:
+  source after the agent reads or edits it. The `PreCompact` and
+  `SessionEnd` hooks save the transcript. A repo that ignores
+  `.claude/` loses all four.
 
-      sh -c 'f="${CLAUDE_PROJECT_DIR:-.}/.soul/session_start.py"; [ -f "$f" ] && exec python3 "$f"; exit 0'
+  A hook in `~/.claude/settings.json` does the first job for such a
+  repo. The hook runs `.soul/session_start.py` when the project has
+  one and its own settings do not:
+
+      sh -c 'd="${CLAUDE_PROJECT_DIR:-.}"; f="$d/.soul/session_start.py"; if [ -f "$f" ] && ! grep -qs session_start.py "$d/.claude/settings.json"; then exec python3 "$f"; fi; exit 0'
 
 Then every commit runs the gates, and a commit is refused on:
 
