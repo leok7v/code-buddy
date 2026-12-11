@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-10, origin commit b5cba79 -->
+<!-- generated 2026-12-10, origin commit 1cc0fe4 -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -308,8 +308,10 @@ its own commit first.
 A line counts when it holds a word or a number and is not a comment,
 an import or a preprocessor line. A line that ends in a comma, an item
 of a list, counts for the same text and not for the same shape. A run
-needs 3 line shapes or more, so a list of fields of one type is data,
-not a copy. Every line of the run must be an added line.
+needs 3 different lines or more in its mode. So a list of fields of
+one type is data, not a copy of shapes. Every line of the run must be an
+added line. Only a source that git tracks counts, so `./tmp` never
+does.
 
 ## The shapes that extract well
 

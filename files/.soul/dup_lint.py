@@ -8,12 +8,16 @@ gate reads the lines that the diff adds to the sources of `covered`
 and `source_suffix` in notes.conf. A path that `vendored` or
 `generated` names is not read.
 
+A source counts when git tracks it, so the scratch of `./tmp` and a
+build never count.
+
 A line counts when it holds a word or a number and is not a comment,
 an import or a preprocessor line. A run of SAME counted lines that
 equals a run in another place is a fault. A run of SHAPE counted lines
 is a fault when the two runs differ only in their names and numbers.
-Every line of the run must be an added line. A run needs VARIED line
-shapes or more, so a list of fields of one shape is not a run.
+Every line of the run must be an added line. A run needs VARIED
+different lines or more in its mode. So a list of fields of one shape
+is not a run of shapes.
 
 A run cut from one place and put in another is a move. The old place
 no longer holds the run, so the gate finds one copy and passes. A repo
@@ -73,21 +77,24 @@ def counted(lines):
 
 def runs(rows, size):
     """[(index, key)] for each run of `size` counted rows that holds
-    VARIED shapes or more. A list of fields of one shape is data."""
+    VARIED different lines or more. A list of fields of one shape is
+    data."""
     keys = ((i, tuple(row[1] for row in rows[i:i + size]))
             for i in range(len(rows) - size + 1))
-    return [(i, key) for i, key in keys
-            if len({shaped(line) for line in key}) >= VARIED]
+    return [(i, key) for i, key in keys if len(set(key)) >= VARIED]
 
 
 def sources():
-    """Every covered source, as a path relative to the root."""
+    """Every covered source that git tracks, as a path relative to the
+    root. Outside git, every covered source on disk."""
+    held = okfconf.tracked(ROOT)
     found = (p for area in COVERED for p in okfconf.walk(ROOT / area)
              if p.is_file() and p.name.endswith(SUFFIX))
     rels = (p.relative_to(ROOT).as_posix() for p in found)
     return sorted(r for r in rels
                   if not any(part.startswith(".") for part in r.split("/"))
-                  and not r.startswith(SKIPPED))
+                  and not r.startswith(SKIPPED)
+                  and (held is None or r in held))
 
 
 def table(paths):

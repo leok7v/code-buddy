@@ -45,6 +45,15 @@ def committed(root):
     return run.returncode == 0
 
 
+def tracked(root):
+    """The paths git tracks at the root, the index included, or None
+    outside git. Scratch, a build and an ignored file are not in it."""
+    run = subprocess.run(["git", "ls-files", "-z"], capture_output=True,
+                         cwd=root)
+    return set(run.stdout.decode(errors="replace").split("\0")) - {""} \
+        if run.returncode == 0 else None
+
+
 def one(conf, key, default=""):
     values = conf.get(key) or []
     return values[0] if values else default

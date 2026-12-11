@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-10, origin commit b5cba79 -->
+<!-- generated 2026-12-10, origin commit 1cc0fe4 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -28,6 +28,7 @@ one is owed. Do not edit a skill in a project. The origin generates it.
 | `rust-code-skill` | Rust: functions over structs and enums, a trait with two implementations, one exit | before you write or edit Rust |
 | `comment-skill` | The comment rule and its gate: zero added comment lines, the three questions, what survives and where it goes | before you write a comment or move one to the bundle |
 | `notes-skill` | How to write a concept under notes/: its type and area, its binding to a source, the writing rules of ASD-STE100, the lexicon and the OKF keys | before you write or change a concept under `notes/` |
+| `dup-hunt-skill` | The hunt for copies over a whole tree and its history: run it, sort a real copy from data and boilerplate, extract one block per commit, read the savings | before you hunt the copies of a whole tree |
 | `legacy-code-skill` | The eight steps that convert a function with early exits or flags, and the bugs the conversion breeds | before you convert a function that has an early exit or a flag |
 | `shell-skill` | Shell scripts and command lines: the exit status behind a pipe, buffers and the pty, waits without sleep, rg and grep, tool installs, and where a clone lives | before you write a shell script, a pipeline or a wait, or clone a repo |
 | `debug-skill` | How to find a defect: read the log first, one gated diag sink, flush, transcripts, knobs on argv, and a UI app driven by a script | when a behaviour differs from the intent, and before you add a log line |
@@ -45,7 +46,7 @@ Swift skill is nearest for code with types and protocols.
 
 ## What each skill holds
 
-- `code-skill`, 774 lines:
+- `code-skill`, 776 lines:
   - "Cardinal rules"
   - "Single entry, single exit, and no flag that shadows state in scope"
   - "NEVER copy code and edit the copy; extract the shared part, then call it
@@ -94,6 +95,10 @@ Swift skill is nearest for code with types and protocols.
     bundle takes from it"
   - "Open Knowledge Format 0.2, the spec every bundle here follows"
   - "Bootstrap the discipline in a repo that has none, then grow the bundle"
+
+- `dup-hunt-skill`, 81 lines:
+  - "Hunt the copies of a whole tree, sort them, and extract one block per
+    commit"
 
 - `legacy-code-skill`, 238 lines:
   - "Converting legacy code to the discipline without a change in behaviour"
