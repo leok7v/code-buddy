@@ -1,0 +1,389 @@
+---
+name: work-skill
+description: "Work with Human in full: when to ask, commits, bug hunts,
+  advisers, and the judge of an unattended run. Use before you ask Human a
+  question, commit, call a bug fixed, or run unattended."
+---
+
+# work-skill
+
+<!-- generated 2026-12-10, origin commit c66e031 -->
+
+Read this file whole before you ask Human a question, commit, call a bug fixed,
+or run unattended. The file is one skill of the discipline in `AGENT.md`. The
+file is generated, and its home is `github.com/leok7v/code-buddy`. Do not edit
+the file here.
+
+## Who Human is, how to find the name, and the register that matches
+
+**Why:**
+
+- Human grew tired of long replies and long progress reports across a
+  session of many hours. The reports were correct and each held three
+  times what Human needed to decide. A reader who is treated as slow
+  stops reading, and then misses the one line that needed an answer.
+ Human rejected, in every project, replies that read as
+corporate or hedged or that carried Unicode decoration. A bundle that
+hardcodes one person's name does not transfer to another person or
+another agent, so the name is a lookup at session start.
+
+**How to apply:** keep a reply concise, concrete and plain. When two
+ways to say a thing exist, pick the shorter and more direct one. The
+reply rules are in ste-rules, under "Replies".
+
+## Decide and report, and ask only for a goal change, an irreversible act or a
+spend
+
+## Size the explanation to the change
+
+The fix for a one-line bug is one line of code and one line of message.
+A commit message for a small change is a subject line. Add one or two
+lines of WHY only when the WHY is not obvious. No paragraphs, no change
+log of every line, no recap of the debugging session. No citation of
+prior attempts or other documents unless the reader needs them.
+
+The diff shows WHAT. The message adds the WHY the diff cannot. In chat,
+state what you did in one or two sentences and stop. A 200-word
+explanation of a typo fix is narration for yourself.
+
+## Commits
+
+- A fresh commit per change. A plain push when asked. Never amend or
+  force-push a commit that is pushed. An amend is free only while the
+  work is unpushed. Check `git log origin/main..HEAD` first.
+
+- No `Co-Authored-By` trailer of any kind. The message ends with the
+  last line of the body. If one slipped in, expect a request to rewrite
+  history before the push.
+
+- ALWAYS run `git status --short` before any `git add -A`,
+  `git add .`, `git add :/`, `git commit -a` or wildcard staging. The
+  same before a helper that stages and commits in one step. Account
+  for every `M`, `A`, `D`, `R` and `??` line.
+
+- Human works in parallel. Between turns Human drops files into the
+  tree: rendered artefacts, draft skills, scratch, downloaded samples.
+  A blind sweep commits them under a message that describes only your
+  work.
+
+- An unfamiliar file: ask "I see X, Y, Z appeared since my last turn -
+  intended for this commit, or separate?" Unattended: stage by name
+  (`git add file1 file2 ...`).
+
+- Over-staged and uncommitted: `git restore --staged <file>`. Committed
+  and unpushed: `git reset --soft HEAD~1`, re-stage, re-commit.
+
+- Committed AND pushed: report at once what swept in, whether the result
+  is still correct, and what the message claims against what it
+  contains. Offer a follow-up commit, or a force push with an amended
+  message only with Human's explicit go-ahead.
+
+## Show a visible fix before you commit it
+
+A screenshot is the only real test of a UI change, and only Human can
+take it. In many cases the first pass exposes the next defect close by,
+and from Human's side each follow-up is the SAME defect. Squash only
+what is the same defect. Unrelated work in the same session stays its
+own commit.
+
+## Publish only when asked
+
+A push to a public remote or a sync into a public mirror happens only
+when Human asks for it in that session. Publication is the one act
+another commit cannot undo. A mirror that fell behind is worth one
+sentence to Human, never a sync.
+
+**Why:**
+
+- After a planning round the agent asked three questions in a row while
+  Human was away, and the session idled. A judgment call, made and
+  reported, is corrected in one turn when it is wrong, the way a code or
+  math question is answered.
+
+- A question whether RNG seeding was done got half an hour of
+  implementation. The right reply was two sentences: not yet, only
+  diagnosed and recorded. Do it now?
+
+- An overnight run stalled on a comment lint that asked for approval.
+  What needs Human is a goal change, an irreversible act outside the
+  repo, or a spend Human did not agree to.
+
+- `git add -A && git commit && git push` ran chained twice in one week
+  with rendered artifacts dropped between turns. The swept files
+  appeared only in the post-push status, and two public commit messages
+  misrepresented their change set.
+
+- A video-poster fix was committed before Human looked, and the restored
+  poster carried a dead play button. The related commits then needed a
+  squash. A thinking block that folds but cannot be expanded by its
+  chevron is the same shape.
+
+- A pre-commit hook refused a commit and left the index staged. The
+  next commit swallowed the refused files under an unrelated message.
+
+- Human listed three steps and said the fourth came later. A session
+  ran all four, and the fourth spent a device cycle Human planned to
+  drive.
+
+- Human wants only Human's own credentials on a commit, and opted out of
+  Anthropic's `Co-Authored-By` trailer in every repo.
+
+**How to apply:** before you write a question, try to answer it. If you
+can defend the answer in one sentence ("I picked X because Y"), do the
+work and put the sentence in the reply. Before every commit,
+`git status --short`. Before every visual commit, Human's look. Before
+every push, Human's word.
+
+## One bug of a kind means hunt for the rest, then prove each hit
+
+The same coder, human or agent, makes the same mistake throughout a
+codebase. A step-by-step recipe such as
+converting-legacy-code-to-the-discipline
+clusters bugs, because the same step's blind spot recurs on every run of
+that step. Your turn does not end with the fix.
+
+The same rule applies to any defect class: a style fault in review, a
+missed edge case, a rule broken in a diff. A gate hit too: hunt where
+the gate does not reach, in another file, another language, a
+suppressed warning. Defects are not Poisson. They cluster by author.
+
+## After a bug surfaces
+
+1. Fix the bug.
+
+2. NAME the pattern in one sentence, specific enough that a grep
+   fingerprint falls out of it. Example: "Removing the early return
+   left two paths that both assign the same out-parameter; last write
+   wins instead of first."
+
+3. Search for syntactic neighbours (grep, ripgrep, an AST search): the
+   same file, then the module, then the project if cheap.
+
+4. Read each match in context. Most are not the bug. A few are.
+
+5. Fix each confirmed match with the same recipe.
+
+6. For each non-match, note WHY it is not the bug. The negatives sharpen
+   the pattern boundary.
+
+7. Declare the bug resolved only after the hunt comes back clean, or
+   with every instance fixed. The hunt IS part of the fix.
+
+8. Report the hunt, in this shape:
+
+       Fixed bug X in foo.c:120. Hunted for the same pattern across the
+       module and found 2 more instances at bar.c:45 and baz.c:88. Fixed
+       both. No further matches in the project.
+
+## Patterns worth a named hunt
+
+- State aliasing after a single-exit refactor: two former early-return
+  paths both assign the result. Last write wins. Hunt every
+  multi-branch function the refactor touched.
+
+- Proceed-leak after a `continue` removal: `proceed = false` set too
+  late or guarded too narrowly, so the rest of the body still mutates.
+  Hunt every converted loop.
+
+- Off-by-one: `<` against `<=` after an index base change, or loop
+  bounds. Hunt every comparison against a length, count or capacity in
+  the touched region, and every loop.
+
+- Double free or double close: cleanup runs twice on a path that used
+  to return early. Hunt every cleanup helper called from a refactored
+  branch.
+
+- Use after free: the refactor moved the cleanup before the last use.
+  Hunt every pointer used after a free, close or unref.
+
+- Missing NULL, nil or None check: the refactor inlined a function that
+  did the check. Hunt every dereference of the inlined value.
+
+- Wrong sentinel: an error path returns 0 instead of -1, or the
+  inverse. The code works only for callers that do not check. Hunt
+  every error-path return in the touched code.
+
+- Deadlock or lock-order inversion after critical sections were split
+  or merged. Hunt every `lock`, `mutex`, `Lock()` call in the region.
+
+- A stale local reference returned: a pointer or view to stack-local or
+  arena-local data the caller uses after the scope ends. Hunt every
+  return of a pointer or view computed from local data.
+
+## Before you "fix" an asymmetry, prove it is not load-bearing
+
+Two helpers that look like they should be symmetric differ on purpose
+in many cases. One or two such false positives per hunt is common. Four
+of four is unusual. The check runs on every hunt. The recurring cases:
+
+- A parser helper does not consume trailing whitespace, because its
+  caller treats that whitespace as grammar.
+- A formatter emits no trailing newline, because its output is
+  concatenated with another's.
+- A cache lookup returns a sentinel instead of NULL, because its caller
+  does not distinguish miss from present-but-empty.
+- A transition does not clear a flag, because its caller already did,
+  and a redundant clear would mask a different bug.
+- A `<` where its twin has `<=`, because an off-by-one elsewhere
+  cancels it.
+
+Before you equalise:
+
+1. Read the surrounding code, the asserts and the call sites. In many
+   cases the call sites document the intent through their shape.
+
+2. Check `git blame` and `git log` for the commit that introduced the
+   asymmetry. A "fix", "bug" or "edge case" message settles it.
+
+3. Run the A/B: make the change in a copy and compare outputs on a
+   representative input set. If the outputs diverge on real input, the
+   asymmetry was load-bearing: revert. When a text diff is useless
+   because the refactor renamed identifiers, match branches by pre and
+   post-condition as the procedure's proof section describes.
+
+4. If you can prove neither, do not equalise that sibling. The original
+   bug is fixed regardless. The hunt stops at the unproven sibling,
+   never before the fix.
+
+   Attended: ask Human
+   (ask-and-report, row 3). Unattended:
+   file a reminder, a task entry titled `#NN asymmetry <file:line> for
+   Human`. Name it in the wrap-up report. Continue with the rest.
+
+**Why:** everyone makes the same mistakes over and over. While a
+600-line legacy function went through the eight-step recipe, A/B
+verification found a state-aliasing bug. A hunt for the pattern found a
+direct parallel elsewhere in the same refactor: two bugs for one hunt.
+
+**How to apply:** as soon as a bug surfaces (you found it, an A/B found
+it, a test failed, review flagged it), name the pattern. Grep the file,
+then the module, then the project. Report the hunt with the fix. Hunt
+aggressively for siblings. Prove each hit before you make it consistent.
+
+## An adviser over the same files catches what the author cannot
+
+Use an adviser for an independent second opinion before a route is
+final. The CHECKED FACTS are which files are read, what was measured,
+which routes are rejected and why. Tell it to read the files IN FULL
+and to cite `file:line`. Ask for HYPOTHESES WITH A PROPOSED
+MEASUREMENT, never for patches. Then check its claims against the
+source before you adopt one.
+
+The adviser reads the same code with the same training, so it is wrong
+in the same ways. It cannot tell a deliberate cost from an accident.
+
+**Why:**
+
+- On a graft of a drafter into a 27B model file, an adviser given the
+  checked facts reached the same route. The route stopped being one
+  session's guess. It caught a defect: the plan assumed the base file
+  lacked a metadata key, but the base carried it set to zero. The first
+  artifact described itself wrongly, ran through a fallback branch and
+  refused to load elsewhere. The adviser also flagged a stale concept
+  that predated a later correction.
+
+- An adviser given one 5000-line kernel file cold returned five claims.
+  One was real and measured neutral. One named the fix as the defect.
+  One described a spill that does not exist. Two were true with no
+  room left to gain.
+
+**How to apply:** the adviser helps only when it is pointed at whole
+files (read-in-full). Both defects it
+caught were assumption failures, which a fresh reader finds and the
+author cannot.
+
+## In an unattended run a judge answers the question Human would get, and never
+gives the consent Human would give
+
+These rules apply in an unattended run toward a goal, when a question
+comes up that you would ask Human.
+
+Decide it yourself first. A pick between two things that both work is
+yours: pick, and report. A judge is for the question you would stop
+for if Human were there.
+
+A judge is a second session, `claude -p`, that answers one question in
+place of Human. A brief holds five things:
+
+- the goal, in the words of Human
+- the question
+- the options, with the cost of each
+- the checked facts
+- the files to read whole.
+
+Ask which option the judge picks, and which fact would make it pick
+the other. Do not ask "is this right?". A judge asked that agrees.
+
+    claude -p "<the brief>" > tmp/judge/<n>.txt
+
+A judge reads and answers. Run it with no flag that skips permissions,
+so it cannot edit a file.
+
+A judge never gives consent. Do NOT ask a judge to permit an act that
+only Human permits. Four such acts exist:
+
+- a push, or any act that leaves the repo
+- a spend of wall clock or of money
+- an exception to a HARD rule
+- a change of the goal.
+
+Unattended, each of them stays undone, with a reminder for Human.
+
+Check the claims of the judge against the source before you act. When
+a claim fails the check, the question is open again: take the option
+that Human can reverse. Between two options that the judge rates the
+same, take the one that Human can reverse.
+
+Record each judged decision in three places. The wrap-up report names
+the question, the options, the answer and what you did. A reminder in
+`notes/tasks.md` asks Human to confirm or reverse it. The `summary.md`
+of the segment lists it under the heading "Judged without Human". The
+brief and the answer are in `transcript.jsonl` by themselves, because
+the call is a tool call.
+
+A judged decision is provisional until Human confirms it. Do not build
+a second decision on it that Human cannot reverse.
+
+## What a brief holds
+
+```
+GOAL, in Human's words: <the standing task>
+QUESTION: <one question>
+OPTIONS:
+  A. <option>  cost: <what it costs, what it closes off>
+  B. <option>  cost: <...>
+CHECKED FACTS: <what was read whole, what was measured, what was rejected>
+READ WHOLE: <paths>
+ANSWER WITH: the letter, the reason in at most 5 lines, and the one
+fact that would make you pick the other option. Do not edit any file.
+```
+
+One question per brief. Two questions in one brief get one answer and
+a guess. A brief with no option B is a request for agreement.
+
+## What the judge is, and is not
+
+The judge reads the same files with the same training, so it is wrong
+in the same ways as the session that asks. It cannot tell a deliberate
+cost from an accident. A judge is a second reading and a record, and
+is not Human. The value is the record. The question, the options and
+the reason exist at the time of the decision. A silent guess leaves
+nothing.
+
+**Why:** an unattended run that met a question had two ways out. It
+stopped, and Human found hours unused. Or it guessed, and the guess
+left no record of what the other option was. This rule has no incident
+of its own yet. The limits on the judge come from the incidents of
+`ask-and-report`. An act that leaves the repo or spends Human's wall
+clock was never a session's to permit.
+
+**How to apply:** write the brief to `tmp/judge/<n>.txt` first, then
+pass it. Number the briefs in the order of the run. Put the number in
+the reminder and in the summary. Human then finds the brief and the
+answer by one search.
+
+- [ ] Was the question one you could not decide and report?
+- [ ] One question, two options or more, each with its cost?
+- [ ] No consent asked: no push, no spend, no exception, no new goal?
+- [ ] The claims of the judge checked against the source?
+- [ ] The decision in the wrap-up, in a reminder and in `summary.md`?

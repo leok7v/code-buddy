@@ -1,0 +1,54 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the tree against its manifest
+        run: |
+          set -eu
+          while IFS="$(printf '\t')" read -r kind lines sha path; do
+            case "$kind" in
+              verbatim)
+                got=$(sha256sum "files/$path" | cut -d' ' -f1)
+                [ "$got" = "$sha" ] || { echo "FAIL: files/$path"; exit 1; } ;;
+              seed-once)
+                [ -f "seed/$path" ] || { echo "FAIL: seed/$path"; exit 1; } ;;
+              *) echo "FAIL: kind $kind"; exit 1 ;;
+            esac
+          done < MANIFEST
+
+      - name: Pack, install into a scratch repo, and run the gates
+        run: |
+          set -eu
+          python3 bin/buddy pack STANDALONE-INSTALL.md
+          mkdir -p /tmp/scratch && cd /tmp/scratch && git init -q .
+          python3 "$GITHUB_WORKSPACE/files/.soul/soul_blocks.py" \
+              "$GITHUB_WORKSPACE/STANDALONE-INSTALL.md" . > blocks.txt
+          ! grep -q "HASH MISS" blocks.txt
+          rm blocks.txt
+          python3 .soul/ste_lint.py --root . AGENT.md
+          python3 .soul/secret_lint.py --root . AGENT.md .soul/skills.md
+
+      - name: Publish the assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          tag="$GITHUB_REF_NAME"
+          git archive --format=tar.gz --prefix="code-buddy-${tag#v}/" \
+              -o code-buddy.tar.gz "$tag"
+          sha256sum code-buddy.tar.gz > code-buddy.tar.gz.sha256
+          sha256sum STANDALONE-INSTALL.md > STANDALONE-INSTALL.md.sha256
+          gh release create "$tag" --title "$tag" --generate-notes \
+              STANDALONE-INSTALL.md STANDALONE-INSTALL.md.sha256 \
+              code-buddy.tar.gz code-buddy.tar.gz.sha256

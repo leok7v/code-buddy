@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Install the discipline of AGENT.md into a repo, from this tree.
+
+    buddy install [<project>]   write every file; refuses a project that
+                                has notes/, okf/ or CLAUDE.md
+    buddy refresh [<project>]   write the verbatim files again, seed the
+                                stubs the project lacks, replace the soul
+                                block of CLAUDE.md, upgrade an older
+                                layout first
+    buddy check [<directory>]   name every repo under the directory whose
+                                AGENT.md or .soul/ file differs from
+                                this tree
+    buddy pack [<file>]         write STANDALONE-INSTALL.md: INSTALL.md
+                                with every file as a block
+    buddy --version
+
+The tree is the parent of this script's directory. MANIFEST there lists
+every file in the order of the install: its kind, its line count, its
+SHA-256 and its path. A verbatim file is under files/ and is written
+byte for byte. A seed-once file is under seed/ and is written only
+where its path is absent, with `<project>` replaced by the name of the
+project.
+
+The project is the current directory when none is named. `refresh`
+runs the upgrade script of the tree first, so a bundle at okf/ moves to
+notes/ before a stub is seeded. A SOUL.md that carries a generated line
+is the rules file of an older install, and the persona replaces it. A
+.claude/settings.json that exists gets each hook event it lacks.
+
+`pack` writes the one file an agent can install from with no clone and
+no network. The block writer of the tree reads that file. The bytes it
+writes are the bytes of this tree.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import re
+import stat
+import subprocess
+import sys
+
+TREE = pathlib.Path(__file__).resolve().parent.parent
+KINDS = {"verbatim": "files", "seed-once": "seed"}
+FENCE = "````"
+BLOCK = re.compile(r"<!-- soul -->\n.*?<!-- /soul -->\n", re.S)
+OLD_SOUL = "<!-- generated "
+ORIGINS = ["agentic.devs", "code-buddy.devs"]
+URL = "https://github.com/leok7v/{}/blob/main/"
+TAKEN = ["notes", "okf", "CLAUDE.md"]
+PACKED = "STANDALONE-INSTALL.md"
+
+
+def manifest():
+    """[(path, kind, text)] in the order of the install."""
+    out = []
+    for line in (TREE / "MANIFEST").read_text().splitlines():
+        kind, _, _, path = line.split("\t")
+        out.append((path, kind, (TREE / KINDS[kind] / path).read_text()))
+    return out
+
+
+def write(project, rel, text):
+    """Write one file. A hook is made executable."""
+    target = project / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text)
+    if rel.startswith(".githooks/"):
+        target.chmod(target.stat().st_mode | stat.S_IXUSR)
+
+
+def soul_block(project, text):
+    """The block between the soul markers of an existing CLAUDE.md is
+    replaced with the stub's. A file without the markers gets it under
+    its title, or on top when the first line is no title."""
+    target = project / "CLAUDE.md"
+    current = target.read_text()
+    fresh = BLOCK.search(text).group(0)
+    found = BLOCK.search(current)
+    if found and found.group(0) == fresh:
+        out = "CLAUDE.md (kept)"
+    elif found:
+        target.write_text(current.replace(found.group(0), fresh))
+        out = "CLAUDE.md (soul block replaced)"
+    else:
+        title, _, rest = current.partition("\n")
+        titled = title.startswith("# ")
+        target.write_text(f"{title}\n\n{fresh}{rest}" if titled
+                          else fresh + "\n" + current)
+        out = "CLAUDE.md (soul block added)"
+    return out
+
+
+def hooked(project, rel, text):
+    """Add to a settings file each hook event of the stub that the file
+    lacks. An event the file has is left as it is."""
+    target = project / rel
+    try:
+        mine = json.loads(target.read_text())
+    except ValueError:
+        mine = None
+    wanted = json.loads(text).get("hooks", {})
+    held = mine.get("hooks", {}) if isinstance(mine, dict) else {}
+    added = [event for event in wanted if event not in held]
+    if mine is None or not isinstance(mine, dict):
+        out = f"{rel} (kept; not a JSON object, add the hooks by hand)"
+    elif added:
+        mine.setdefault("hooks", {}).update(
+            {event: wanted[event] for event in added})
+        target.write_text(json.dumps(mine, indent=2) + "\n")
+        out = f"{rel} (hooks added: {' '.join(added)})"
+    else:
+        out = f"{rel} (kept)"
+    return out
+
+
+def kept(project, rel, text, refresh):
+    """What happens to a seed-once file that exists: one line for the
+    report."""
+    target = project / rel
+    current = target.read_text()
+    if rel == "SOUL.md" and OLD_SOUL in current[:200]:
+        write(project, rel, text)
+        out = f"{rel} (the rules file of an older install, replaced by " \
+              "the persona)"
+    elif rel == "CLAUDE.md" and refresh:
+        out = soul_block(project, text)
+    elif rel.endswith("settings.json"):
+        out = hooked(project, rel, text)
+    else:
+        out = f"{rel} (kept)"
+    return out
+
+
+def ignored(project):
+    """Add the scratch paths to .gitignore. A repo whose name ends in
+    .devs is private and tracks its saved transcripts."""
+    ignore = project / ".gitignore"
+    lines = ignore.read_text().splitlines() if ignore.exists() else []
+    private = project.name.endswith(".devs")
+    wanted = ["tmp/", "__pycache__/"] + ([] if private
+                                         else [".transcripts/"])
+    missing = [one for one in wanted if one not in lines]
+    if missing:
+        ignore.write_text("\n".join(lines + missing) + "\n")
+    return [f".gitignore ({' '.join(missing)} added)"] if missing else []
+
+
+def files(project, refresh):
+    """Write the tree into a project. One line per file for the
+    report."""
+    written = []
+    for rel, kind, text in manifest():
+        target = project / rel
+        if kind == "seed-once":
+            text = text.replace("<project>", project.name)
+        if kind == "verbatim" and (not target.exists()
+                                   or target.read_text() != text):
+            write(project, rel, text)
+            written.append(rel)
+        elif kind == "verbatim":
+            written.append(f"{rel} (current)")
+        elif not target.exists():
+            write(project, rel, text)
+            written.append(rel)
+        else:
+            written.append(kept(project, rel, text, refresh))
+    return written + ignored(project)
+
+
+def hooks(project):
+    """Point git at .githooks, and remove the hook an older install put
+    under .git/hooks."""
+    written = []
+    if (project / ".git").exists():
+        subprocess.run(["git", "config", "core.hooksPath", ".githooks"],
+                       cwd=project, check=True)
+        written.append("git config core.hooksPath .githooks")
+        old = project / ".git" / "hooks" / "pre-commit"
+        if old.is_file() and any(one in old.read_text()
+                                 for one in ORIGINS):
+            old.unlink()
+            written.append(".git/hooks/pre-commit (removed, older install)")
+    return written
+
+
+def retired(project):
+    """Remove the per-concept copies that an older install bound to the
+    origin."""
+    markers = [f"- resource: {URL.format(origin)}{bundle}/"
+               for origin in ORIGINS for bundle in ("notes", "okf")]
+    bundle = project / "notes"
+    found = []
+    for path in sorted(bundle.rglob("*.md")) if bundle.is_dir() else []:
+        head = path.read_text().partition("\n---\n")[0]
+        if any(marker in head for marker in markers):
+            path.unlink()
+            found.append(f"{path.relative_to(project)} (removed)")
+    return found
+
+
+def upgraded(project):
+    """Run the upgrade script of the tree over a project. The exit
+    status."""
+    script = TREE / "files" / ".soul" / "okf_to_notes.py"
+    run = subprocess.run([sys.executable, str(script), "--root",
+                          str(project)], capture_output=True, text=True)
+    print(run.stdout, end="")
+    return run.returncode
+
+
+def install(project, refresh):
+    """Install or refresh one project. The exit status."""
+    status = 0
+    taken = [one for one in TAKEN if (project / one).exists()]
+    if taken and not refresh:
+        print(f"buddy: {project} already has {', '.join(taken)}; "
+              "use refresh to write the files again")
+        status = 1
+    elif refresh and upgraded(project):
+        print(f"buddy: {project} was not refreshed")
+        status = 1
+    else:
+        written = files(project, refresh) + hooks(project)
+        written += retired(project) if refresh else []
+        for line in written:
+            print(f"  {line}")
+        print(f"buddy: {len(written)} item(s) in {project}")
+        if not refresh:
+            print("next: INSTALL.md steps 8 to 12: fill in notes.conf "
+                  "and the project sections of CLAUDE.md, run every "
+                  "gate, break one on purpose, report")
+    return status
+
+
+def check(where):
+    """Name every repo under a directory whose copy differs from this
+    tree. The count of the faults."""
+    verbatim = [(rel, text) for rel, kind, text in manifest()
+                if kind == "verbatim"]
+    faults = []
+    for project in sorted(p for p in where.iterdir()
+                          if (p / "AGENT.md").is_file()):
+        for rel, text in verbatim:
+            copy = project / rel
+            if not copy.is_file():
+                faults.append(f"{copy}: absent")
+            elif copy.read_text() != text:
+                faults.append(f"{copy}: differs; buddy refresh {project}")
+    for fault in faults:
+        print(f"  {fault}")
+    print(f"buddy: {len(faults)} fault(s) under {where}")
+    return len(faults)
+
+
+def block(path, kind, text):
+    """One marked block of the installer, as the block writer reads it."""
+    marker = f"<!-- file: {path} | {kind}"
+    if kind == "verbatim":
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        marker += f" | {len(text.splitlines())} lines | sha256 {digest}"
+    marker += " -->"
+    body = text[:-1] if text.endswith("\n") else text
+    return "\n".join([marker, FENCE, body, FENCE]) if body \
+        else "\n".join([marker, FENCE, FENCE])
+
+
+def pack(target):
+    """Write the standalone installer: INSTALL.md, which ends with the
+    first block, then every other block."""
+    head = (TREE / "INSTALL.md").read_text().rstrip("\n")
+    rest = [block(*one) for one in manifest()[1:]]
+    text = "\n\n".join([head] + rest) + "\n"
+    target.write_text(text)
+    print(f"buddy: {target} written, {len(text.splitlines())} lines, "
+          f"{len(rest) + 1} blocks")
+    return 0
+
+
+def main(argv):
+    verb = argv[1] if len(argv) > 1 else ""
+    named = pathlib.Path(argv[2]).resolve() if len(argv) > 2 else None
+    here = pathlib.Path.cwd()
+    if verb in ("install", "refresh"):
+        status = install(named or here, verb == "refresh")
+    elif verb == "check":
+        status = 1 if check(named or here.parent) else 0
+    elif verb == "pack":
+        status = pack(named or here / PACKED)
+    elif verb == "--version":
+        print((TREE / "VERSION").read_text().strip())
+        status = 0
+    else:
+        print(__doc__.split("\n\n")[1])
+        status = 2
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

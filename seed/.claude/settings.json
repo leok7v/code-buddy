@@ -1,0 +1,45 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .soul/session_start.py 2>/dev/null || python .soul/session_start.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .soul/notes_for.py --hook 2>/dev/null || python .soul/notes_for.py --hook"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .soul/transcript_save.py --hook 2>/dev/null || python .soul/transcript_save.py --hook"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .soul/transcript_save.py --hook 2>/dev/null || python .soul/transcript_save.py --hook"
+          }
+        ]
+      }
+    ]
+  }
+}

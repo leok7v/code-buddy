@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Move the bundle of an older install from okf/ to notes/.
+
+    okf_to_notes.py [--root <project>]
+
+The script renames the directory, with `git mv` when git tracks it. Then
+the script rewrites every `okf/` path to `notes/` in a fixed set of
+files. The set is notes.conf, CLAUDE.md, CLAUDE.local.md, .gitignore and
+.git/info/exclude. The set also holds every markdown file that the
+`prose` key of notes.conf names. The `prose` key itself changes with
+them, and names AGENT.md where it named SOUL.md.
+
+The config file of an older install moves with the directory, from the
+name of the format to notes.conf. The run that moves the config also
+changes the names of the old layout in the same files. The names are
+the config, the installer, the URL of the old public repo, and the
+rules file that was SOUL.md and is AGENT.md.
+
+A line that names a numbered section of the old rules file is printed,
+for a fix by hand. The soul block of CLAUDE.md is not searched, because
+the install replaces it. A later run changes no name, because SOUL.md
+is then the persona.
+
+Three things stay. The format keeps its name in okf_lint.py and in
+`okf_version`. The URL of the OKF spec keeps its
+path. AGENT.md, SOUL.md, INSTALL.md and log.md are not rewritten. The
+origin owns the first, the agent the second, and the hook writes the
+last.
+
+One line per changed file. The last lines name every tracked file that
+still holds `okf/`, for a fix by hand. A second run changes nothing.
+When the directory already moved, the script rewrites the paths only.
+When okf/ and notes/ both exist, the script changes nothing and exits
+1.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import subprocess
+import sys
+
+import okfconf
+
+ROOT = okfconf.root(sys.argv)
+OLD, NEW = "okf", "notes"
+OLD_CONF, CONF = "okf" + ".conf", "notes.conf"
+NAMES = [(OLD_CONF, CONF), ("SOUL-INSTALL.md", "INSTALL.md"),
+         ("SOUL.md", "AGENT.md"),
+         ("github.com/leok7v/agentic.devs", "github.com/leok7v/code-buddy"),
+         ("github.com/leok7v/agentic.soul", "github.com/leok7v/code-buddy")]
+BLOCK = re.compile(r"<!-- soul -->\n.*?<!-- /soul -->\n", re.S)
+SECTION = re.compile(r"AGENT\.md`?,? section \d+")
+SPEC = "knowledge-catalog/blob/main/okf/"
+HELD = "\0spec\0"
+PATH = re.compile(r"(?<![\w-])okf/")
+PROSE = re.compile(r"^prose\s.*$", re.M)
+BARE = re.compile(r"(?<![\w/.-])okf(?![\w/.-])")
+FIXED = [CONF, "CLAUDE.md", "CLAUDE.local.md", ".gitignore",
+         ".git/info/exclude"]
+KEPT = {"AGENT.md", "SOUL.md", "INSTALL.md", "SOUL-INSTALL.md", "log.md"}
+
+
+def renamed(text):
+    """The text with the names of the old layout replaced: the config,
+    the installer, the rules file and the URL of the old public repo."""
+    out = text
+    for old, new in NAMES:
+        out = out.replace(old, new)
+    return out
+
+
+def moved(text, conf, names):
+    """The text with every bundle path renamed. In notes.conf the bare
+    word is a path too, and the `prose` key names AGENT.md where it
+    named the generated SOUL.md. With `names`, the names of the old
+    layout change too."""
+    out = renamed(text) if names else text
+    out = PATH.sub(f"{NEW}/", out.replace(SPEC, HELD))
+    out = BARE.sub(NEW, out) if conf else out
+    out = PROSE.sub(lambda line: line.group(0).replace("SOUL.md",
+                                                       "AGENT.md"), out) \
+        if conf else out
+    return out.replace(HELD, SPEC)
+
+
+def targets():
+    """The files to rewrite, after the move: the fixed ones, then every
+    markdown file under the prose entries of notes.conf."""
+    out = [ROOT / one for one in FIXED]
+    prose = okfconf.many(okfconf.read(ROOT), "prose", (NEW, "CLAUDE.md"))
+    for one in (ROOT / (NEW if p == OLD else p) for p in prose):
+        out += sorted(one.rglob("*.md")) if one.is_dir() else [one]
+    seen = dict.fromkeys(p for p in out if p.is_file()
+                         and p.name not in KEPT)
+    return list(seen)
+
+
+def rename(old, new):
+    """Move a directory or a file, with git when git tracks it."""
+    run = subprocess.run(["git", "ls-files", old], cwd=ROOT,
+                         capture_output=True, text=True)
+    if run.returncode == 0 and run.stdout.strip():
+        subprocess.run(["git", "mv", old, new], cwd=ROOT, check=True)
+    else:
+        (ROOT / old).rename(ROOT / new)
+    print(f"  {old} -> {new}")
+
+
+def left():
+    """The tracked files that still hold an `okf/` path."""
+    run = subprocess.run(["git", "grep", "-lE", r"(^|[^[:alnum:]_-])okf/",
+                          "--", ".", *(f":!{one}" for one in sorted(KEPT)),
+                          ":!.soul", ":!.githooks"],
+                         cwd=ROOT, capture_output=True, text=True)
+    return [one for one in run.stdout.split()
+            if PATH.search((ROOT / one).read_text(errors="replace")
+                           .replace(SPEC, ""))]
+
+
+def main():
+    status = 0
+    old, new = (ROOT / OLD).is_dir(), (ROOT / NEW).exists()
+    if old and new:
+        print(f"okf_to_notes: {OLD}/ and {NEW}/ both exist in {ROOT}; "
+              "merge them by hand")
+        status = 1
+    else:
+        names = (ROOT / OLD_CONF).is_file() and not (ROOT / CONF).exists()
+        if old:
+            rename(OLD, NEW)
+        if names:
+            rename(OLD_CONF, CONF)
+        for path in targets():
+            text = path.read_text()
+            fresh = moved(text, path.name == CONF, names)
+            rel = path.relative_to(ROOT).as_posix()
+            if fresh != text:
+                path.write_text(fresh)
+                print(f"  {rel}")
+            body = BLOCK.sub(lambda found: "\n" * found.group(0).count("\n"),
+                             fresh)
+            for number, line in enumerate(body.splitlines(), 1):
+                if names and SECTION.search(line):
+                    print(f"  names a section of the old rules file, fix "
+                          f"by hand: {rel}:{number}")
+        for one in left():
+            print(f"  still names {OLD}/, fix by hand: {one}")
+        print("okf_to_notes: done; run .soul/okf_lint.py --root .")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

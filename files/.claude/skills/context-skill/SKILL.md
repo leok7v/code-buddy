@@ -1,0 +1,526 @@
+---
+name: context-skill
+description: "The context: reading by tier, whole-file reads, the watcher,
+  notes read with the source, and how to save a transcript. Use on the first
+  trigger in a repo, and when the watcher writes a mark."
+---
+
+# context-skill
+
+<!-- generated 2026-12-10, origin commit c66e031 -->
+
+Read this file whole on the first trigger in a repo, and when the watcher
+writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
+is generated, and its home is `github.com/leok7v/code-buddy`. Do not edit the
+file here.
+
+## What a session does on the trigger, and what the hook prints
+
+## The watcher's lines
+
+The watcher writes a line once each past 90, 95 and 99 percent, and
+once on a compaction, which it reads from `isCompactSummary`. A line
+with nothing to do gets no prose. The harness compacts on its own near
+967K of a 1M window. The 95 percent mark is the last chance to choose
+what to read.
+
+## Why the newest summary, and only that one
+
+The summary the harness writes at a compaction is made in one pass
+over a full window, and keeps conclusions. The `summary.md` of the
+segment was written by the session itself, with the whole context, for
+the reader who comes next. That file is at most 60 lines. The summary
+before it describes work that the notes and the task list hold by now,
+so `transcripts-search-skill` reaches it when a question needs it.
+
+## The SessionStart hook
+
+The project's `.claude/settings.json`, a seed-once stub of the
+installer, registers a SessionStart hook with no matcher, so it runs on
+startup, clear, resume and compact. The hook runs
+`.soul/session_start.py`: four prints, no logic.
+
+The first is one line that names the three files to read whole:
+`AGENT.md`, `SOUL.md` and `.soul/skills.md`. The second is the brief of
+`notes/tasks.md`: per open task the heading, the `Status:`, `Waits on:`
+and `Next step:` lines. The third is the last 12 lines of
+`tmp/STATE.md`, or one line that says the file is absent on this host.
+The fourth names the newest `summary.md` under `.transcripts/`, when
+one exists.
+
+WARNING: the harness moves a hook print over about 10 KB to a file and
+shows a 2 KB preview. A 17.6 KB print showed one and a half tasks
+(measured 2026-10-21). Keep the print under 5 KB.
+
+The rule stands when the hook does not run: steps 2 to 6 are the
+session's duty, hook or no hook. The hook `bin/suggest` in
+`~/.claude/settings.json` (matcher startup) keeps its role. Both run.
+
+**Why:** a headless run did its work in one minute and then sat for
+half an hour. Its watcher was a `Monitor`, and the run could not end
+while the watcher ran. A session in a fresh install found that the
+tool has no option that keeps a monitor for good. The watcher ends at
+its timeout and needs a new start.
+
+A `/clear` emptied 32 tasks that lived only in one machine's
+session store, and the bundle named them by number and nothing else.
+
+## Read by tier on the trigger, against a tokens-per-file table
+
+TIER 1, on the trigger, whole, one file per `Read`, before any task
+work: `AGENT.md`, `.soul/skills.md`, `notes/index.md`, and the seam
+files this file lists.
+Then every concept `grep -rl <basename> notes/` returns for the files the
+task names. The cost is about a tenth of the window. Do not trim it or
+sample it. Do not delegate it to a subagent that returns a summary.
+
+TIER 2, whole, the moment the task enters a layer: that layer's files
+and every `Constraint` whose `sources:` names one of them. TIER 3,
+whole, when a call site or an edit lands in a heavy module. Read that
+file, then its area as the seam demands, and the test that gates it.
+
+## Tier 1: the project's seam files
+
+Source, the project's seam files: <!-- the project lists them here -->.
+The test that a file belongs has two parts. Every task crosses it, and
+a bug in it lived in a contract between two files that both looked
+right alone. Read each file with the Read tool, one file per call,
+whole, in sequence. A parallel batch is not measured (see below).
+
+Then read `notes/tasks.md`, and `tmp/STATE.md` when it exists. Re-create
+every open task in the harness task list, the number first in the
+subject (`AGENT.md`, the trigger).
+
+## Tier 2: read whole when the task enters the layer
+
+Must-know detail, by layer. The moment a task names a file in a layer,
+read that file and its layer-mates, whole, before you edit. The
+project's layers: <!-- the project lists its layers and their files
+here -->. Every `notes/constraints/` concept whose `sources:` names a
+file in the layer belongs to that layer.
+
+## Tier 3: read whole when a call site or an edit lands in the file
+
+The heavy self-contained modules behind stable seams, each gated by its
+own tests. Nothing here is read on the trigger. When an edit, a debug
+session or a line of reasoning reaches a call into one of them, read
+that file whole. Then read the rest of its module as the seam demands,
+and the test file that gates it. The seam rule holds inside a module.
+Never take a partial read of it.
+
+`notes/findings/`, `notes/decisions/`, `notes/references/` and `notes/files/`
+are tier 3. Read only what `grep -rl` returns for a file in hand, or a
+link followed from a concept already read.
+
+## Measure, then update the table
+
+The tokens a Read costs are the context growth it caused, not its byte
+size. Swift and Metal run 2.4 to 2.6 chars of Read output per token,
+under the 3.5 that prose gets. The Read tool's cap of 25K tokens per
+call refuses a 1100-line Metal chunk. After the tier 1 reads, while the
+transcript still holds them one per turn:
+
+    python3 .soul/ctx_cost.py --root . measure <transcript.jsonl>
+    python3 .soul/ctx_cost.py --root . update <transcript.jsonl>
+
+`measure` prints every whole-file Read that was the sole tool call of
+its turn, with its delta and chars per token. `update` rewrites the
+block below, or the file `tokens_doc` in `notes.conf` names. A measured
+count wins over an estimate, and the tier column is preserved by path.
+A file the table has never seen lands in tier 3 marked `?` until
+someone places it. A Read issued in a parallel batch shares one usage
+record with its siblings and is not attributed. Read tier 1 in sequence
+and the measurement comes free.
+
+The transcript path is `~/.claude/projects/<cwd with / and . as
+->/<session>.jsonl`, the same file the context watcher reads.
+
+**Why:** the whole-read discipline is not repealed. What changed is
+WHICH files are read on the trigger. A flat "read the core source"
+list, written when the directories were a third of their size, read
+809K into a 1M window on 2026-09-04. The task then ran in the 19
+percent that was left, the state the tier 1 read exists to prevent. A
+tier 2 or 3 file is still read whole, and still before the edit. The
+read happens when the task reaches the file, which is when its
+invariants are the ones in play.
+
+## Tokens per file
+
+<!-- tokens-per-file: generated by scripts/ctx_cost.py -->
+
+Run `ctx_cost.py --root . update` against the project to fill this in.
+
+<!-- /tokens-per-file -->
+
+## Read every file you change whole, and watch your own context
+
+READ EVERY FILE YOU EDIT WHOLE, BEFORE YOU EDIT IT, and the file on the
+other side of any seam the edit touches. No exception for a file you
+grepped a moment ago, for a file the summary describes, for a one-line
+change. `grep` and `sed` locate a symbol. They never justify an edit. A
+partial read answers the question asked and hides the question not
+asked. Every seam bug got out this way.
+
+Some files are too large for one `Read` call. Read such a file as a
+run of `Read` calls with `offset` and `limit`. The ranges follow each
+other with no gap, from the first line to the last. Make all the calls
+in one turn, with no other work between them. No other set of partial
+reads is a whole-file read. Lines from a `grep`, from an
+earlier turn or from your own `Write` do not count as read.
+
+Before you add a field, a struct or a flag, name the existing state.
+Ask what would have to be wrong with it for the new state to be needed.
+If the file was too long to hold, that is the whole-file rule skipped,
+not a reason for new state.
+
+The marks are a budget. At 90 percent of a 1M window there is room for
+one whole-file read. The budget decides which file you read and whether
+you edit now. The budget never permits a partial read. If the file does
+not fit, do not edit it. Report the state and let the compaction and
+the tier 1 read come first.
+
+## Never patch from a partial read
+
+State that shadows state in scope needs a hand-written update at every
+site. The site nobody grepped is the one that drifts. The whole-file
+read makes the existing carrier visible.
+single-exit says the same for flags.
+
+The rule applies on the trigger and in the MIDDLE of a session. A
+compaction empties the context as thoroughly as a fresh start. The
+work in flight then continues with only the summary's account of files
+that are no longer loaded. The trigger starts the tier 1 read of
+read-by-tier.
+
+## Watch your own context
+
+Before task work, check that the watcher runs. The command that starts
+it is step 1 of the trigger in `AGENT.md`.
+
+The transcript path is `~/.claude/projects/<cwd with / and . as
+->/<session>.jsonl`. The file reaches hundreds of MB, so
+`ctx-watch.py` reads the LAST usage record in its tail. The record's
+`input_tokens + cache_read + cache_creation` is the count. The third
+argument, `5`, is unused by the script and stays for the shape of the
+command.
+
+The watcher writes these lines, and nothing else:
+
+- `ctx NNNk NN% (watching for 90%)`, once at start, below 90 percent.
+  No action.
+
+- `ctx NNNk NN% -- past 90%`, `past 95%`, `past 99%`, once each. The
+  95 percent line also says to save the transcript. Each
+  mark re-arms after a compaction. Choose the one or two files that earn
+  a whole-file read while the choice exists (the budget, below).
+
+- `ctx compact summary written: COMPACTED -- re-read per CLAUDE.md
+  before further work`, once per compaction. The watcher reads it from
+  `isCompactSummary` in the transcript, not from the token count. A
+  count that drops below 10 percent after a mark writes the same line,
+  as a backstop. Do the tier 1 read now.
+
+- `ctx unreadable for N polls: <path>`, at 10 and at 60 polls. At 60,
+  check the transcript path.
+
+When a line arrives and no read is owed and no compaction occurred,
+reply with at most one sentence, or with nothing. A paragraph on why no
+action follows is the narration the one-line-per-mark design exists to
+prevent. `~/.claude/statusline.py` answers the same question on demand:
+pipe it a JSON object with `transcript_path` and read the `ctx NNNk NN%`
+field.
+
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the session environment is the
+count at which the harness compacts without a question. It read 967000
+on 2026-09-03. The watcher measures against the 1M window it was started
+with, so its 95 percent mark (950K) lands BEFORE the auto-compaction.
+That mark is the last chance to choose what to read.
+
+## The reading budget
+
+Swift and Metal cost 2.5 chars of Read output per token, so a 150 KB
+kernel file is near 60K tokens. The Read tool's 25K cap per call is
+approximately 1000 lines of it. At 90 percent of a 1M window there is
+room for ONE whole-file read, not four. The rule earned its keep the
+day a whole-file read turned up a 73-line dead kernel that nothing
+dispatched in months.
+
+**Why:**
+
+- A session read lines 280 to 300 of a file with `sed -n`, a file it
+  was about to edit, after a compaction. Every seam bug one project
+  released came in through a partial read.
+
+- A hardcoded group count was right for four models and wrong for the
+  fifth. A normalisation term the file already baked in was added again
+  by the code. A rollback disagreed with the graph's own arithmetic.
+  Each was a contract between two files that both looked right alone.
+  A grep finds text, not contracts.
+
+- A list of models through a 20-line window shows the line to add.
+  Whole, the file also shows that three entries gate on the memory of
+  the machine. The order of the list IS the order of the picker. The
+  whole file shows that the start function prefers one family whatever
+  is appended.
+
+- An edit from a grep and tail view of a callsite balloons state and
+  breeds more bugs than it fixes. The meta-turn append needed three
+  facts about the end of the last answer. Those facts were the KV
+  position, the tokens committed past the turn's feed, and the token
+  that stopped it. The first draft added a new struct, a field, and
+  eleven lines that cleared it at every KV move.
+
+- A metrics struct of the last turn already held the position and the
+  reason, and was already reset, restored and overwritten at exactly
+  those places. The fix put the two missing facts into that struct and
+  deleted the new struct and every clearing line. The bug avoided: one
+  KV-moving path without a clear, and a meta turn appended onto the
+  wrong tail.
+
+- A session read a file of 1900 lines in three ranges, because one
+  call refused it. The rule had no word for that read, so the session
+  could not obey it. The session then edited other files from what it
+  wrote hours before, and a later review found seven defects.
+
+- The re-read instruction had no sensor. A session learned of a
+  compaction when a summary happened to appear above. The first
+  watcher wrote a line per 5-point band and spent a whole session on
+  moves nobody acts on. Such noise trains the reader to skip the line
+  that matters. A watch on the token count alone writes its line only after
+  the work it exists to interrupt begins. That delay was measured at
+  7.5 minutes on 2026-08-31, because an assistant turn writes the count
+  and a compaction writes none.
+
+- This concept names no watcher file in `sources:`. The key is an
+  existence-checked binding, and the watcher lives under `~/.claude/`,
+  not in the tree. A file only a few machines have broke this bundle's
+  CI on every push until someone noticed.
+
+**How to apply:** on the trigger, and before you edit ANY file, Read it
+whole with one Read call, not the region the summary points at. A file
+over the cap of one call gets the run of ranges, and nothing less. Start
+the watcher first. Before a new field or flag, name the state that
+already carries the fact.
+
+## The notes of a source are read with the source, and checked with every
+change to it or to its partners
+
+HARD. The notes of a source are its concepts under `notes/`. Read them
+with the source, each time the source enters the context. A search
+that returns their paths is not a read.
+
+After a `Read` of a source, read every concept that names it, whole, in
+the same turn. `python3 .soul/notes_for.py --root . <source>` prints
+them. The `File` concept is printed in full. Every other concept is one
+line, and you read its file.
+
+After a change to a source, check the concepts of that source and of
+each partner. A partner calls into the changed source, is called by it,
+or uses the same state. `python3 .soul/notes_for.py --root . --partners
+<source>` prints the partners and their concepts.
+
+Check each sentence of each concept against the edit. A sentence that
+is no longer true changes in the same commit. Delete a sentence that
+describes behaviour the edit removed. Write the `File` concept of a new
+source in the same commit.
+
+Name in the report the concepts you read and the concepts you changed.
+"No concept changed" is a result only after the read.
+
+## The hook
+
+The seeded `.claude/settings.json` of a project registers
+`.soul/notes_for.py --hook` after every `Read`, `Edit` and `Write`. The
+hook prints the notes of the file into the context. After an edit the
+hook adds the partners. The pre-commit hook prints the same list for
+the staged sources and fails nothing. The rule stands when no hook
+runs: run the script by hand.
+
+## How a partner is found
+
+`notes_for.py` finds a partner three ways. The changed source names the
+stem of another source of the repo as a whole word. Such a word is an
+include, an import, or a type named for its file. Another source
+names the stem of the changed one. One concept binds both files
+in its `sources:`.
+
+The match is by word and not by call graph. The list can hold a source
+that only shares a word, and can miss a call through a function
+pointer or a protocol. Where a project has a gloss, its `index.tsv`
+holds the callers per function and is the better list. State that two
+files share and no name shows is found only by the whole-file read of
+both.
+
+**Why:** a search returns paths, and a path in a list is not a concept
+in the context. The commit rule covers the concept of the file that
+changed. A contract between two files lives in the concept of the
+other file, which no diff touches. Every seam bug was a contract of
+that kind: two files that both looked right alone.
+
+**How to apply:** read the source, then its notes, before you form a
+plan. After the edit, run the script with `--partners` and read each
+concept it lists against the diff. A concept you cannot check without
+its source means you read that source whole too.
+
+- [ ] Every concept of each source you loaded, read whole?
+- [ ] After the edit, the concepts of the source and of each partner
+      checked sentence by sentence?
+- [ ] Each stale sentence changed or deleted in the same commit?
+- [ ] The concepts read and changed named in the report?
+
+## Save the transcript at the 95 percent mark, as four files per segment
+
+Save the transcript when the watcher writes its 95 percent line, before
+any other work. A compaction keeps a summary and drops what was said.
+The saved transcript keeps what was said, in `.transcripts/`, where a
+later session can search it. Save also when Human asks, and before a
+`/clear`.
+
+A segment is the run of the session between two compactions. Each
+segment is one directory, `.transcripts/<YYMMDD-HHMM>/`, named for the
+local time of its first exchange. The directory holds four files.
+
+1. Run `python3 .soul/transcript_save.py --root . <transcript.jsonl>`.
+   The script writes `transcript.jsonl` and names the directory of the
+   open segment and the files that are owed there.
+
+2. Write `summary.md` there: what was discussed, what was done and
+   why, what was decided, and what is open. A decision that a judge
+   made goes under the heading "Judged without Human". At most 60 lines. Start
+   with one line that states the subject of the segment. The next
+   session reads this one file on its trigger, so write it for a
+   reader who lost the context.
+
+   A list that the segment produced, of
+   findings or of seams, is too long for the summary. Say that the
+   list exists, how many items it has, and which episode holds it.
+   Give each item you do name its file and line.
+
+3. Write `episodes.jsonl` there, one line per episode. An episode is
+   a run of exchanges on one topic.
+
+4. Write `concepts.json` there. The file names every concept that the
+   segment read, wrote, changed or deleted. It also names every idea
+   that no concept holds yet.
+
+5. Judge the segment for secrets. The script masked each secret that
+   has a shape. You hold the context, so name what has no shape: a
+   password in a sentence, a private host, the name of a customer.
+   Write each as one line of `tmp/redact.txt` and run the script again.
+   Keep them out of the three files you wrote.
+
+6. Write the in-flight detail to `tmp/STATE.md`, as before every long
+   wait.
+
+Write the three files from the context, not from memory of a summary.
+Never edit `transcript.jsonl`. The script owns it. A fact that is still
+true and that the source cannot tell goes to a concept under `notes/`,
+in this same step. The transcript is the record. The notes are the
+knowledge.
+
+## What the script keeps
+
+The transcript of the harness holds every byte the session read, and
+runs to megabytes. The script keeps each user text, each reply and
+each tool call with its input. The result of a `Read` becomes the
+`file://` URL of the file. The result of a web fetch becomes its URL.
+Any other result is cut to 4000 characters, head and tail.
+
+A subagent leaves two records: its brief, as the input of the call,
+and its report, whole. The thread of the subagent is not kept. The
+session acted on the report alone, and the brief says what was asked.
+A judge leaves the same two: the command with its brief, and the
+answer.
+
+The first line is a header. The header names the session, the number
+of the segment, its first and last time, and each file the segment
+read or wrote. A file that git tracks carries its last commit, and its
+diff against HEAD when it differs. The commit and the diff are those
+of the time of the save.
+
+The hooks `PreCompact` and `SessionEnd` of the seeded
+`.claude/settings.json` run the script too. So `transcript.jsonl` is
+written even when the session did not reach step 1. The three other
+files are the agent's, and no hook writes them.
+
+## Secrets, in two layers
+
+The first layer is patterns. `transcript_save.py` passes every text
+through the patterns of `secret_lint.py`, and a token, a key block or
+an assigned password becomes the name of its kind. The pre-commit hook
+runs the same patterns over every staged line, in every repo.
+
+The second layer is judgment, and no hook runs it. A model in a commit
+hook is slow, needs a network, and can pass a line once and fail it
+the next time. The session that saves the transcript is the judge,
+because it saw what a tool printed and knows what Human would not
+show a stranger. `tmp/redact.txt` holds its findings, one literal per
+line, and the script masks each. The file is under `./tmp`, so git
+never sees it.
+
+Before `.transcripts/` goes to a remote for the first time, Human can
+ask for a second reader. An adviser then reads the summaries and the
+tool results of the staged segments. The adviser lists what a stranger
+must not see, and the list goes into `tmp/redact.txt` the same way.
+
+## The shape of an episode
+
+One JSON object per line of `episodes.jsonl`:
+
+```json
+{"n": 3, "from": "2026-12-10T21:40:00Z", "to": "2026-12-10T22:05:00Z",
+ "topic": "the okf/ directory moves to notes/",
+ "asked": "rename the directory, keep OKF as the format",
+ "done": "moved the bundle, rewrote the paths, wrote the mover script",
+ "why": "the name said the format and not the content",
+ "files": ["scripts/okf_to_notes.py"],
+ "concepts": ["notes/procedures/upgrade-an-older-install.md"],
+ "open": "the siblings are not refreshed"}
+```
+
+`from` and `to` are the times of the first and the last record of the
+episode, copied from `transcript.jsonl`. A search finds the episode by
+a word of its topic, and the two times lead to the records.
+
+## The shape of concepts.json
+
+```json
+{"concepts": [
+  {"path": "notes/rules/shell.md", "act": "written", "episodes": [5],
+   "claim": "a pipe hides the exit status of the build"}],
+ "ideas": [
+  {"text": "a PreToolUse hook could refuse an edit before the skill is read",
+   "episodes": [9], "state": "offered, not built"}]}
+```
+
+`act` is one of `read`, `written`, `changed`, `deleted`. An idea is a
+thing the segment learned or proposed that no concept holds. An idea
+that is true and settled does not stay an idea: write the concept.
+
+## A segment whose files are owed
+
+A session that ended without the three files leaves a directory with
+`transcript.jsonl` alone. The script names such a directory in its
+last line. Write the three files from `transcript.jsonl` when the work
+permits. Say in `summary.md` that the summary came from the saved
+transcript and not from the session.
+
+**Why:** a session saved a segment and then ran a compaction. It
+answered three questions from the summary and one episode, with the
+file and the line of each fact. The summary held "seven seams" and "ten
+findings" as counts. The lists were in the records, and nothing in the
+summary said so.
+
+A compaction replaces hours of exchange with one summary, and
+the summary keeps conclusions without the reasons Human gave. The
+transcript of the harness stays on one machine, in megabytes, under a
+path no project names. Nothing a later session could search held what
+was said.
+
+- [ ] `transcript_save.py` run, and its directory named?
+- [ ] `summary.md`, `episodes.jsonl` and `concepts.json` written from
+      the context?
+- [ ] The segment judged for a secret with no shape, and each one in
+      `tmp/redact.txt`?
+- [ ] Each settled fact moved to a concept under `notes/`?
+- [ ] `tmp/STATE.md` current?
