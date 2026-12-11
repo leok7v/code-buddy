@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-11, origin commit 58f4426 -->
+<!-- generated 2026-12-11, origin commit 1626a0d -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -346,8 +346,7 @@ in its `sources:`.
 
 The match is by word and not by call graph. The list can hold a source
 that only shares a word, and can miss a call through a function
-pointer or a protocol. Where a project has a gloss, its `index.tsv`
-holds the callers per function and is the better list. State that two
+pointer or a protocol. State that two
 files share and no name shows is found only by the whole-file read of
 both.
 

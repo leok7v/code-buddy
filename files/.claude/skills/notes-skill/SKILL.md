@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-11, origin commit 58f4426 -->
+<!-- generated 2026-12-11, origin commit 1626a0d -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -184,7 +184,6 @@ word with other meanings does not go there.
 | WARNING line | one line before a step that says what happens if the step is skipped | none | none |
 | applies, occurs, writes a line | what a rule, an event and the watcher do | fires | none |
 | in almost every case, in many cases, in some cases | the three permitted frequencies | none | `HEDGE` in `ste_lint.py` |
-| gloss | one line per function, half tool output and half model-written | none | `notes/gloss/gloss.md` |
 
 Names the harness and the tools use, spelled as the harness spells them:
 
@@ -221,7 +220,6 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `GEMINI.md`, `AGENTS.md`, `.claude/memory` | files of other agent setups, named in history |
 | `buildServer.json`, `.compile`, `xcode-build-server`, `workspace`, `build_root`, `indexStorePath`, `argv[0]` | the SourceKit build server and its config keys |
 | `got_result`, `last_was_unstress`, `proceed`, `handled`, `live` | example flag names in the conversion procedure |
-| `<module>.gloss.md`, `repo.gloss.md`, `index.tsv` | the files of a project's gloss, under `notes/gloss/` |
 
 Names of languages and libraries that the rules teach, so a rule may
 spell them in backticks:
@@ -236,6 +234,7 @@ spell them in backticks:
 | `fmt.Errorf("...: %w", err)`, `var ErrNotFound = errors.New(...)`, `log/slog`, `zap`, `zerolog`, `fmt.Printf` | Go |
 | `let result = match ...`, `.filter().map().sum()`, `unwrap()`, `Error::source`, `tracing` | Rust |
 | `user_id`, `request_id` | any; examples in the logging rule |
+| `Lock()` | any; an example call in the hunt for similar bugs |
 
 **Why:** a review of this bundle found "surface" with two meanings,
 "fire" with six, "ship" with three and "memory" with two. It found five
