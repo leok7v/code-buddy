@@ -69,6 +69,16 @@ def payload():
     return out if isinstance(out, dict) else {}
 
 
+def toplevel(path):
+    """The root of the checkout that holds a path: the nearest directory
+    at or above it with a `.git` entry, or None. A git worktree has its
+    own root, with its own sources and its own notes."""
+    start = pathlib.Path(path).resolve()
+    found = [one for one in [start] + list(start.parents)
+             if (one / ".git").exists()]
+    return found[0] if found else None
+
+
 def one(conf, key, default=""):
     values = conf.get(key) or []
     return values[0] if values else default

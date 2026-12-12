@@ -1,14 +1,14 @@
 ---
 name: work-skill
 description: "Work with Human in full: when to ask, commits, standing orders,
-  bug hunts, advisers, the judge of an unattended run, and a second session
-  of one repo. Use before you ask Human a question, commit, call a bug fixed,
-  or run unattended."
+  bug hunts, advisers, the judge of an unattended run, a second session of
+  one repo, and the brief of a subagent. Use before you ask Human a question,
+  commit, call a bug fixed, or run unattended."
 ---
 
 # work-skill
 
-<!-- generated 2026-12-11, origin commit 9ed1a77 -->
+<!-- generated 2026-12-11, origin commit 6449347 -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -478,3 +478,106 @@ read. Tell Human, and do not send it again.
 - [ ] The other session told before the GPU, a model or an arm?
 - [ ] The task number taken after a pull?
 - [ ] No act on an approval that a peer passed on?
+
+## A subagent starts with the standard brief, because it has no trigger read
+and in a worktree no skills
+
+These rules apply each time you start a subagent.
+
+A subagent knows only its brief. A subagent did no trigger read, and
+read no `AGENT.md`, no skill and no standing order. So every brief opens
+with the standard opening below, before the task. Fill in each `<...>`
+and change no rule.
+
+Name the skills by the absolute path of the main checkout. A git
+worktree holds only what git tracks, so a worktree of a project that
+ignores `.claude/` has no skills and no settings. "The root of your
+worktree" is the wrong place to send it.
+
+The hooks of the session run for a subagent too. The notes of a source
+come before its `Read`, and the guard refuses a shell read. Do not
+rest on that: a hook can be absent, and a rule in the brief costs one
+line.
+
+Say in the brief what the subagent may do in git. A standing order of
+Human on it wins. With no such order the subagent makes no commit, no
+branch, no merge and no push, and you commit its work after you read
+it.
+
+Read the report of a subagent as a claim. Check each fact you act on
+against the source, and run the gates yourself before a commit.
+
+## The standard opening
+
+```
+You are a subagent of a session in <absolute path of the main checkout>.
+You work in <absolute path of your directory>. Do exactly the task
+below, and nothing beside it.
+
+Before any work, read whole, one file per Read:
+- <main checkout>/AGENT.md
+- <main checkout>/.claude/skills/code-skill/SKILL.md
+- <main checkout>/.claude/skills/<language>-code-skill/SKILL.md
+- <each other skill the task enters, by its path>
+You owe no other trigger read: no task list, no summary, no watcher,
+no Task tools.
+
+Three rules of a source, and no exception:
+1. Read a source with the Read tool, whole. A file over the cap of one
+   call is a run of ranges with no gap, in one turn. NEVER cat, sed,
+   head or tail a source.
+2. Change a source with the Edit tool, after the whole read. NEVER
+   sed -i, a redirect or a script that writes a source.
+3. Before the first Read of a source, read its File concept whole,
+   notes/files/<path of the source with a hyphen for each separator>.md,
+   and each Constraint that the hook lists under "MUST read whole".
+
+Also: NEVER wait with a sleep loop or with pgrep -f. All scratch goes
+under ./tmp of your directory. Add no comment line to a source. Do not
+copy code and edit the copy.
+
+Git: <what this subagent may do: nothing | commit in its worktree | ...>.
+
+Report, at the end: each file you read whole, each file you changed,
+each gate you ran with its exit status, and what you did not do.
+
+Task: <the task, with the files it names>
+```
+
+## What the opening is for
+
+- The reads: a rule that a subagent did not read does not exist for
+  it. The code skill and the skill of the language are the least a
+  source edit needs.
+- The three rules: they are the ones that only a hook holds in the
+  main session.
+- The git line: two sessions and five worktrees of one repo make a
+  history that nobody ordered, unless each brief says who commits.
+- The report: the orchestrator acts on the report alone, so the report
+  names what was read and what was left.
+
+**Why:**
+
+- A session started about 20 subagents, most of them in git worktrees.
+  Their logs held 40 shell reads of a source, and 21 reads of a part
+  among 61 reads. No File concept was opened before its source, for
+  any of 51 sources.
+
+- Each worktree had no skills and no settings, because the project
+  ignores `.claude/`. The briefs sent each subagent to the root of its
+  worktree for the skills.
+
+- The hooks took a path under a worktree for no source. They measured
+  it from the main root, where it lies in a dot directory. The hooks
+  now take the checkout that holds the file.
+
+- A subagent was told to read `AGENT.md` whole, and it did. After its
+  build it still left two `pgrep -f` waiters. A rule read in a long
+  file does not reach the moment an agent writes a wait. The brief
+  must carry it.
+
+- [ ] Does the brief open with the standard opening, each `<...>`
+      filled in?
+- [ ] Are the skills named by the absolute path of the main checkout?
+- [ ] Does the brief say what the subagent may do in git?
+- [ ] Did you check the report against the source, and run the gates?

@@ -22,6 +22,7 @@ a source by itself, such as a Python script, is not seen.
 
 from __future__ import annotations
 
+import functools
 import os
 import pathlib
 import re
@@ -51,11 +52,19 @@ def root():
     return pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
 
 
-def source(token, base, conf):
-    """The path of a token relative to the root when the token names a
-    covered source that exists, else ''."""
-    top = root()
+@functools.lru_cache(maxsize=None)
+def conf_of(top):
+    """The notes.conf of one checkout."""
+    return okfconf.read(top)
+
+
+def source(token, base):
+    """The path of a token relative to its checkout when the token names
+    a covered source that exists, else ''. The checkout is the one that
+    holds the file, so a source in a git worktree counts too."""
     path = (pathlib.Path(base) / token).resolve()
+    top = okfconf.toplevel(path.parent) or root()
+    conf = conf_of(top)
     rel = path.relative_to(top).as_posix() if path.is_relative_to(top) \
         else ""
     suffixes = tuple(okfconf.many(conf, "source_suffix"))
@@ -88,9 +97,9 @@ def in_place(found):
         w.startswith("-i") if tool == "sed" else "i" in w for w in flags)
 
 
-def redirected(text, base, conf):
+def redirected(text, base):
     """{source: reason} for each redirect of a command into a source."""
-    rels = (source(target.strip("'\""), base, conf)
+    rels = (source(target.strip("'\""), base)
             for target in REDIRECT.findall(text))
     return {rel: WRITE.format(path=rel) for rel in rels if rel}
 
@@ -110,11 +119,10 @@ def moved(found, base):
 
 def faults(text, base="."):
     """The reasons to refuse a command, as lines, each source once."""
-    conf = okfconf.read(root())
-    out = redirected(text, base, conf)
+    out = redirected(text, base)
     for found in filter(None, (words(part) for part in SPLIT.split(text))):
         base = moved(found, base)
-        rels = [source(w, base, conf) for w in found[1:]
+        rels = [source(w, base) for w in found[1:]
                 if not w.startswith("-")]
         for rel in (r for r in rels if r and reason(found, r)):
             out.setdefault(rel, reason(found, rel))

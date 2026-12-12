@@ -54,11 +54,16 @@ import re
 import subprocess
 import sys
 
-if "--hook" in sys.argv and os.environ.get("CLAUDE_PROJECT_DIR"):
-    os.chdir(os.environ["CLAUDE_PROJECT_DIR"])
+import okfconf  # noqa: E402
+
+PAYLOAD = okfconf.payload() if "--hook" in sys.argv else {}
+HOME = okfconf.toplevel((PAYLOAD.get("tool_input") or {})
+                        .get("file_path") or ".") \
+    or os.environ.get("CLAUDE_PROJECT_DIR")
+if "--hook" in sys.argv and HOME:
+    os.chdir(HOME)
 
 import okf_lint  # noqa: E402
-import okfconf  # noqa: E402
 
 ROOT = okf_lint.ROOT
 BUNDLE = ROOT / "notes"
@@ -239,7 +244,8 @@ def before_wired():
     """Whether the settings of the project run this script before a
     tool call. The hook after the call then leaves the notes out."""
     text = ""
-    path = ROOT / ".claude" / "settings.json"
+    project = os.environ.get("CLAUDE_PROJECT_DIR") or str(ROOT)
+    path = pathlib.Path(project) / ".claude" / "settings.json"
     try:
         held = json.loads(path.read_text()).get("hooks", {})
         text = json.dumps(held.get(BEFORE, []))
@@ -254,7 +260,7 @@ def hooked():
     payload with no file. Before a call the notes are owed. After a
     call the partners of an edit are owed, and the notes too when no
     hook ran before."""
-    payload = okfconf.payload()
+    payload = PAYLOAD
     tool = payload.get("tool_input") or {}
     name = tool.get("file_path", "")
     event = payload.get("hook_event_name") or AFTER
@@ -263,8 +269,9 @@ def hooked():
     deep = edit and event != BEFORE
     rel = relative(name) if name and (plain or deep) else ""
     whole = not edit and "offset" not in tool and "limit" not in tool
-    again = bool(rel) and said(payload.get("session_id", ""),
-                               f"{event} {rel}")
+    reader = "-".join(filter(None, [payload.get("session_id", ""),
+                                    payload.get("agent_id", "")]))
+    again = bool(rel) and said(reader, f"{event} {rel}")
     return "" if again and not whole else rel, plain, deep, event
 
 

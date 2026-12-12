@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-11, origin commit 9ed1a77 -->
+<!-- generated 2026-12-11, origin commit 6449347 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -132,6 +132,9 @@ subject. `.soul/skills.md` lists every skill and what it holds.
 
 - An order of Human that outlives the task goes to
   `notes/feedback/standing-orders.md` in the same turn: `work-skill`.
+
+- Open the brief of every subagent with the standard opening. A
+  subagent did no trigger read: `work-skill`.
 
 - All scratch goes in `./tmp` at the project root, never in `/tmp`:
   `shell-skill`.

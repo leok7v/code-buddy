@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-11, origin commit 9ed1a77 -->
+<!-- generated 2026-12-11, origin commit 6449347 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -19,6 +19,11 @@ Technical English
 These rules apply each time you write or change a concept under
 `notes/`. The sentence rules are ASD-STE100, Simplified Technical
 English, as the writing rules below state them.
+
+The code is the authority on what the program does. The notes are its
+memory: what the code cannot say. When a note and the code disagree,
+the code is right and the note is stale. Change the note in the same
+commit, and never bend the code to a note.
 
 Write a concept when you learn something the source cannot tell the
 next reader. Write it in the same commit as the code. Do not write what
@@ -43,7 +48,10 @@ concept with no binding is found only by search.
 
 A `File` concept is short, one paragraph in most cases. The prose gate
 refuses a paragraph of more than 6 sentences. Its file name is the
-path of the source with a hyphen for each separator.
+path of the source with a hyphen for each separator. Its top part, up
+to the first `---` line, holds the contracts, the invariants and the
+traps. A session gets that part before the source. The history goes
+below the line.
 
 State the claim in the title, as a sentence. Put the part a reader
 obeys first, then a `---` line, then the depth. The depth is the
@@ -56,6 +64,59 @@ concept is done.
 Change a concept that an edit made false, and delete one that an edit
 made empty. A concept that is wrong costs more than no concept,
 because the next session obeys it.
+
+## What the code cannot say
+
+Comments are zero in this discipline, so the notes are the one place
+for these four things. A reader of perfect code, read whole, still
+cannot see them.
+
+- Why a line is the way it is, and what was tried and dropped.
+- A contract between two files that both look right alone.
+- A measurement, and the conditions it held under.
+- A trap that cost a session a day.
+
+A note is not for a reader who did not read the code. A note that
+retells the code is a second copy, and the copy goes stale. Read the
+code whole, and take from the note only what the code lacks.
+
+## Why a note is where a seam is kept
+
+A seam is a contract between two files. Each file is right when you
+read it alone, so a whole-file read of one of them finds nothing. The
+contract is in neither file. No type carries it, and no compiler
+checks it.
+
+An edit to one side shows a diff in one file. The reviewer, the gate
+and the next session see that diff and nothing of the other side. The
+bug appears later, in the file that nobody changed.
+
+A note is the one place where the contract can be written once and
+bound to both files through `sources:`. Then two things reach a
+session without a search. Before the read of either file, the hook
+prints the contract with the top part of the `File` concept. After an
+edit of one side, the hook names the other side as a partner, with its
+concepts.
+
+So write a seam as a `Constraint`, and bind it to both files. State it
+as a sentence that an edit can break. An example: "the host sets the
+row count, and the kernel reads the same constant". A `Constraint`
+stands under "MUST read whole" in the print.
+
+Four seams, each a contract that no file stated:
+
+- A group count in one file was right for four models and wrong for
+  the fifth, whose table was in another file.
+- A normalisation term was baked into a file of weights. The code that
+  loaded it applied the term again.
+- A rollback in one file disagreed with the arithmetic of the graph in
+  another.
+- A row count in a GPU kernel and its twin in the host code had to
+  agree. A mismatch made the grid skip rows, with no crash and no gate
+  that failed.
+
+Each of the four passed a careful read of the changed file. Each would
+have failed against one sentence in a note of the other file.
 
 ## Which type, when two fit
 
@@ -79,6 +140,7 @@ title that states the claim, with its number, lets most readers go on.
 standard serves that reader, and the gates hold the prose to it. The
 fixed types keep one search from three spellings of one idea.
 
+- [ ] Does the concept say only what the code cannot say?
 - [ ] Type and area match the table? Title states the claim?
 - [ ] `sources:` names every source the concept describes?
 - [ ] Instruction part first, `---`, then the depth and the Why?

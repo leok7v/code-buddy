@@ -67,11 +67,30 @@ def calls(record):
         if isinstance(content, list) else []
 
 
+def parts(ranges):
+    """The count of reads that took a part of a source. A run of ranges
+    with no gap, from the first line to the last, is one whole-file
+    read and counts as no part."""
+    count = 0
+    for rel, held in ranges.items():
+        lines = len((ROOT / rel).read_text(errors="replace").splitlines()) \
+            if (ROOT / rel).is_file() else 0
+        run = []
+        for start, size in held + [(None, None)]:
+            joined = bool(run) and start == run[-1][0] + run[-1][1]
+            if run and not joined:
+                whole = run[0][0] <= 1 and run[-1][0] + run[-1][1] > lines
+                count += 0 if whole else len(run)
+                run = []
+            run += [(start, size)] if start is not None else []
+    return count
+
+
 def walked(found, bound):
     """What the walk of a transcript keeps: per path the index of its
     first Read and of its first hook print, and two counts."""
-    first, printed = {}, {}
-    partial = shell = 0
+    first, printed, ranges = {}, {}, {}
+    shell = 0
     for index, (text, record) in enumerate(found):
         for rel in (r for r in bound if r not in printed
                     and f"notes of {r};" in text):
@@ -81,11 +100,13 @@ def walked(found, bound):
                 if name == "Read" else ""
             if rel:
                 first.setdefault(rel, index)
-                partial += rel in bound and ("offset" in tool
-                                             or "limit" in tool)
+            if rel in bound and ("offset" in tool or "limit" in tool):
+                ranges.setdefault(rel, []).append(
+                    (int(tool.get("offset") or 1),
+                     int(tool.get("limit") or 2000)))
             shell += name == "Bash" and bool(
                 source_guard.faults(tool.get("command", ""), str(ROOT)))
-    return first, printed, partial, shell
+    return first, printed, parts(ranges), shell
 
 
 def verdicts(first, printed, bound):
