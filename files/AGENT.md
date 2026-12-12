@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-11, origin commit 97632b1 -->
+<!-- generated 2026-12-11, origin commit 9ed1a77 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the

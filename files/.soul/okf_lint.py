@@ -34,6 +34,8 @@ SPEC = ["type"]                                    # OKF v0.2 requires this
 POLICY = ["title", "generated"]                    # ours, stricter
 CLAIM = 40    # a title this long may stand in for `description:`
 TOP = 40
+MORE = 20
+STEP = 1000
 
 def frontmatter(text):
     """The leading --- block: flat strings, one-line lists, and the
@@ -138,17 +140,28 @@ def shaped(bundle, path, front, types):
                               f"code repo, `{CODE_URL}<path>`, not `{one}`")
     return faults
 
-def topped(text, kind):
+def limit(named):
+    """The most lines the top part of a File concept may have. TOP for
+    a source of up to STEP lines, and MORE for each further STEP lines
+    of its largest source. A huge source has more contracts to state."""
+    sizes = [len(path.read_text(errors="replace").splitlines())
+             for path in (ROOT / one[len(CODE_URL):] for one in named
+                          if CODE_URL and one.startswith(CODE_URL))
+             if path.is_file()]
+    return TOP + MORE * (max(sizes, default=0) // STEP)
+
+def topped(text, front):
     """The fault of a File concept whose top part is too long. The top
     part is the body up to its first `---` line. A session reads that
     part before the source."""
     body = text.partition("\n---\n")[2]
     count = len(body.partition("\n---\n")[0].strip().splitlines())
+    most = limit(front.get("sources") or [])
     return [f"the part above the first `---` line of the body is {count} "
-            f"lines, limit {TOP}. A session reads that part before the "
+            f"lines, limit {most}. A session reads that part before the "
             "source. Keep the contracts, the invariants and the traps "
             "there, and move the history below a `---` line"] \
-        if kind == "File" and count > TOP else []
+        if front.get("type") == "File" and count > most else []
 
 def bound(bundle, path, text):
     """References out of one concept that land nowhere."""
@@ -256,7 +269,7 @@ def main(argv):
             text = path.read_text()
             front = frontmatter(text)
             faults = (shaped(bundle, path, front, types)
-                      + topped(text, front.get("type", ""))
+                      + topped(text, front)
                       + bound(bundle, path, text))
             for fault in faults:
                 print(f"  {path.relative_to(bundle)}: {fault}")

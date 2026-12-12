@@ -7,7 +7,7 @@ description: "C: functions over structs, a struct of function pointers for an
 
 # c-code-skill
 
-<!-- generated 2026-12-11, origin commit 97632b1 -->
+<!-- generated 2026-12-11, origin commit 9ed1a77 -->
 
 Read this file whole before you write or edit C. The file is one skill of the
 discipline in `AGENT.md`. The file is generated, and its home is

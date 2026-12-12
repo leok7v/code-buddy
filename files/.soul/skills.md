@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-11, origin commit 97632b1 -->
+<!-- generated 2026-12-11, origin commit 9ed1a77 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -154,7 +154,7 @@ Swift skill is nearest for code with types and protocols.
   - "Two sessions of one repo share a machine, a history and a Human, and
     nothing else"
 
-- `context-skill`, 555 lines:
+- `context-skill`, 571 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read every file you change whole, and watch your own context"

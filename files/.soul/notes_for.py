@@ -9,8 +9,13 @@ the source.
 
 A concept names a source through a `sources:` entry under the
 `code_url` of notes.conf. The File concept of a source gives its top
-part: the body up to its first `---` line, at most CAP lines. Every
-other concept is one line: its path, its type and its title.
+part, the body up to its first `---` line. The cap of the bundle gate
+limits that part. Every other concept is one line: its path, its type
+and its title.
+
+The concepts come in three groups. The File concept is first. A
+Constraint and a Rule follow, as what a reader must read whole. The
+rest follows, as what a reader may read by its title.
 
 `--partners` adds the partners of each source and the paths of their
 concepts. A partner is a source of the repo that the file names by
@@ -26,6 +31,11 @@ the notes of the file. So the notes are in the context before the
 source. After an `Edit` or a `Write`, the script prints the partners
 and one line that names the skills of the source. The print goes back
 to the session as context.
+
+A hook print is cut to BUDGET bytes, with one line that says how many
+lines were cut. The harness moves a larger print to a file and shows a
+preview of 2 KB. A session gets the notes of a file once, and again
+with each whole-file `Read`.
 
 A project whose settings have only the hook after the call gets the
 notes there, as before.
@@ -60,8 +70,11 @@ SKILLS = {".c": "c-code", ".h": "c-code", ".m": "c-code",
           ".tsx": "js-code", ".go": "go-code", ".rs": "rust-code",
           ".sh": "shell"}
 BEFORE, AFTER = "PreToolUse", "PostToolUse"
+RANK = {"File": 0, "Constraint": 1, "Rule": 1}
+HEADS = {1: "MUST read whole before the source, each of these:",
+         2: "may read, by its title, when the task touches it:"}
+BUDGET = 8000
 STEM = 3
-CAP = 40
 PARTNERS = 12
 
 
@@ -132,7 +145,7 @@ def partners(rel, bound):
 
 def concept(path):
     """The lines for one concept: its path, type and title, and the body
-    of a File concept, at most CAP lines."""
+    of a File concept, up to the cap of the bundle gate."""
     text = path.read_text()
     front = okf_lint.frontmatter(text)
     kind = front.get("type", "?")
@@ -141,9 +154,10 @@ def concept(path):
     if kind == "File":
         body = text.partition("\n---\n")[2]
         top = body.partition("\n---\n")[0].strip().splitlines()
-        out += [f"    {one}" for one in top[:CAP]]
-        out += [f"    ... {len(top) - CAP} more lines; read the "
-                "concept"] if len(top) > CAP else []
+        most = okf_lint.limit(front.get("sources") or [])
+        out += [f"    {one}" for one in top[:most]]
+        out += [f"    ... {len(top) - most} more lines; read the "
+                "concept"] if len(top) > most else []
     return out
 
 
@@ -178,15 +192,40 @@ def skills(rel):
 def notes(rel, bound, deep, plain=True):
     """The lines for one source: its notes when `plain`, then its
     partners and its skills when `deep`."""
-    found = bound.get(rel, [])
-    out = [f"notes of {rel}; read them BEFORE the source, and each "
-           "concept whole:"] if found \
+    found = ranked(bound.get(rel, []))
+    out = [f"notes of {rel}; read them BEFORE the source:"] if found \
         else [f"no concept names {rel}; write its File concept in the "
               "same commit"]
-    for path in found:
-        out += concept(path)
+    for group in sorted({rank for rank, _ in found}):
+        out += [HEADS[group]] if group else []
+        for path in (p for r, p in found if r == group):
+            out += concept(path)
     return (out if plain else []) \
         + (near(rel, bound) + skills(rel) if deep else [])
+
+
+def ranked(paths):
+    """[(rank, path)] of the concepts of one source: its File concept,
+    then what binds a reader, then what a reader may want."""
+    return sorted((RANK.get(okf_lint.frontmatter(path.read_text())
+                            .get("type", ""), 2), path) for path in paths)
+
+
+def fitted(lines, rel):
+    """The lines of a hook print cut to BUDGET bytes, with one line that
+    says how many were cut and how to get them. The harness moves a
+    larger print to a file and shows a short preview."""
+    kept = []
+    size = 0
+    for line in lines:
+        size += len(line.encode()) + 1
+        if size > BUDGET:
+            break
+        kept.append(line)
+    cut = len(lines) - len(kept)
+    return kept + ([f"... {cut} more line(s) did not fit; run "
+                    f"`python3 .soul/notes_for.py --root . {rel}`"]
+                   if cut else [])
 
 
 def relative(name):
@@ -216,13 +255,34 @@ def hooked():
     call the partners of an edit are owed, and the notes too when no
     hook ran before."""
     payload = okfconf.payload()
-    name = (payload.get("tool_input") or {}).get("file_path", "")
+    tool = payload.get("tool_input") or {}
+    name = tool.get("file_path", "")
     event = payload.get("hook_event_name") or AFTER
     edit = payload.get("tool_name") in EDITS
     plain = event == BEFORE or not before_wired()
     deep = edit and event != BEFORE
     rel = relative(name) if name and (plain or deep) else ""
-    return rel, plain, deep, event
+    whole = not edit and "offset" not in tool and "limit" not in tool
+    again = bool(rel) and said(payload.get("session_id", ""),
+                               f"{event} {rel}")
+    return "" if again and not whole else rel, plain, deep, event
+
+
+def said(session, key):
+    """Whether this session already got a print, and the record of it.
+    A session gets the notes of a file once, and again with each
+    whole-file `Read`. The record is under `./tmp`, and a session with
+    no id gets every print."""
+    held = ROOT / "tmp" / "notes_said" / (session or "none")
+    seen = set()
+    try:
+        seen = set(held.read_text().splitlines()) if held.is_file() else set()
+        if session and key not in seen:
+            held.parent.mkdir(parents=True, exist_ok=True)
+            held.write_text("\n".join(sorted(seen | {key})) + "\n")
+    except OSError:
+        pass
+    return bool(session) and key in seen
 
 
 def staged():
@@ -247,6 +307,7 @@ def main(argv):
                 and argv[argv.index(a) - 1] != "--root"]
     lines = [line for rel in rels if source(rel, bound)
              for line in notes(rel, bound, deep, plain)]
+    lines = fitted(lines, rels[0]) if "--hook" in argv else lines
     text = "\n".join(lines)
     if lines and "--hook" in argv:
         print(json.dumps({"hookSpecificOutput": {

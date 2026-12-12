@@ -7,7 +7,7 @@ description: "The build: one recorded command, the chain with the test, no
 
 # build-skill
 
-<!-- generated 2026-12-11, origin commit 97632b1 -->
+<!-- generated 2026-12-11, origin commit 9ed1a77 -->
 
 Read this file whole before you build, and before you run anything against a
 build. The file is one skill of the discipline in `AGENT.md`. The file is

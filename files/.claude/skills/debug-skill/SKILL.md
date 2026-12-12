@@ -7,7 +7,7 @@ description: "How to find a defect: read the log first, one gated diag sink,
 
 # debug-skill
 
-<!-- generated 2026-12-11, origin commit 97632b1 -->
+<!-- generated 2026-12-11, origin commit 9ed1a77 -->
 
 Read this file whole when a behaviour differs from the intent, and before you
 add a log line. The file is one skill of the discipline in `AGENT.md`. The file

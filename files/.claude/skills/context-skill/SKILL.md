@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-11, origin commit 97632b1 -->
+<!-- generated 2026-12-11, origin commit 9ed1a77 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -319,15 +319,22 @@ A shell read brings no notes and in most cases a part of the file. The
 hook refuses it. `grep -n` may locate a symbol.
 
 Before a `Read` of a source the hook prints the top part of its `File`
-concept, and one line per other concept that names it. Read each of
-those concepts whole, in the same turn. By hand,
+concept. Then it lists each `Constraint` and each `Rule` that names
+the source, under "MUST read whole". Read each of those whole before
+the source, and the `File` concept whole before an edit. The other
+concepts follow under "may read". Read one of those when its title
+meets the task. By hand,
 `python3 .soul/notes_for.py --root . <source>` prints the same.
 
 The top part of a `File` concept is its body up to the first `---`
-line, at most 40 lines. Write there what a reader needs before the
-source: the contracts, the invariants and the traps. Dated history and
-measurements go below the `---` line. `okf_lint.py` fails on a longer
-top part.
+line. Write there what a reader needs before the source: the
+contracts, the invariants and the traps. Dated history and
+measurements go below the `---` line.
+
+The top part is at most 40 lines for a source of up to 1000 lines.
+Each further 1000 lines of the source permit 20 lines more.
+`okf_lint.py` fails on a longer top part. The hook prints the notes of
+a file once in a session, and again with each whole-file `Read`.
 
 After a change to a source, check the concepts of that source and of
 each partner. A partner calls into the changed source, is called by it,
@@ -341,6 +348,10 @@ source in the same commit.
 
 Name in the report the concepts you read and the concepts you changed.
 "No concept changed" is a result only after the read.
+
+`python3 .soul/notes_count.py --root .` counts, from the transcript of
+the harness, for how many sources the `File` concept was read first.
+Run it before a wrap-up report, and give Human its first line.
 
 ## The hook
 
@@ -377,6 +388,11 @@ hook saw them, and half of the reads with the tool were partial. Some
 notes held 200 lines of dated paragraphs, too long to read before each
 source.
 
+A session under the hook read the top part and opened 1 of the
+listed concepts. A seam file had 91 of them, and a rule that says
+"read all 91 whole" is not obeyed. So the list is ranked, and only a
+constraint is a MUST.
+
 A search returns paths, and a path in a list is not a concept
 in the context. The commit rule covers the concept of the file that
 changed. A contract between two files lives in the concept of the
@@ -391,7 +407,7 @@ its source means you read that source whole too.
 - [ ] Every concept of each source you loaded, read whole, before the
       source?
 - [ ] No source read or changed through the shell?
-- [ ] The top part of each `File` concept you wrote at most 40 lines,
+- [ ] The top part of each `File` concept you wrote under its cap,
       with the history below the `---` line?
 - [ ] After the edit, the concepts of the source and of each partner
       checked sentence by sentence?
