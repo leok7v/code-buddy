@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-11, origin commit 6449347 -->
+<!-- generated 2026-12-11, origin commit df8b2ed -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -348,6 +348,101 @@ extraction, and the new function is the second commit.
 - [ ] Was the model converted in its own commit, with its tests before
       and after?
 - [ ] `dup_lint.py` at exit 0, with no copy reworded to pass?
+
+## A capability that a sibling needs goes above the seam, and only a measured
+number stays with one family
+
+These rules apply before the first line of new code in a source that
+has siblings. A sibling is a source with the same role for another
+family: another model, another platform, another backend.
+
+Ask one question before you write: does a sibling need this
+capability, or may it need it? If the answer is yes or not known, the
+code goes ABOVE the seam, in the shared file. The family gives only
+its part, as a step, a number or a kernel.
+
+The mechanism goes above the seam. A number that was measured stays
+with the family, or with the GPU it was measured on. "Specific" needs
+its finding named. "Not known" goes above.
+
+A request that names one family asks for the capability on every
+family that can have it. Say the scope in one line before the code:
+"all four engines", or "Qwen4 only, because of finding X". Human
+corrects a wrong scope in one turn.
+
+With siblings the second use is the trigger, not the third. The first
+copy in a second family is the one to stop.
+
+Two kinds of files stay apart on purpose. Platform twins declare the
+same symbols, and a body that both need goes to the file with no
+platform suffix. A reference and the thing it checks share no code: a
+CPU oracle that calls the kernel it checks is no oracle.
+
+## The sibling sets of a project
+
+`notes.conf` names each set and the shared files above it, one line
+each. A set is a list of files or globs, since one directory can hold
+two families.
+
+```
+siblings.engine   src/a/EngineA.swift src/b/EngineB.swift
+above.engine      src/base/Engine.swift src/base/Pool.swift
+twin_suffix       -iOS.swift -macOS.swift
+```
+
+Before a read or an edit of a member, the hook prints its siblings.
+The hook also prints each file above the seam, with the functions that
+file already offers. Read that list before you write. A capability
+written a second time has other names and another shape, so the copy
+gate does not see it.
+
+At a commit, the hook prints one line when the commit changes exactly
+one member of a set and no file above the seam. The line asks whether
+the capability is specific. Answer it in the commit message, with the
+finding, or move the code.
+
+## The File concept of a family file
+
+Start the `File` concept of a family file with a short list, under
+the words "Specific here". The list holds what only
+this family has, each item with its measured reason. What is not on
+the list belongs above the seam.
+
+## When specific is right
+
+- A layout that was measured faster or smaller for one family.
+- One step that a family fuses for a measured gain.
+- A cost that only one platform has, such as a copy on a phone with
+  little free memory.
+
+Each of these has a number on record. A line of code that is specific
+with no number is a guess.
+
+**Why:**
+
+- Human caught the same habit five times in one day in one session. A
+  park, a bench, a ladder probe and a count of memory were each written
+  inside one model family. Each was a capability of every family.
+
+- The tool of that project had 11 modes with the prefix of one family.
+
+- The copy gate was silent each time. Of 36 helper names that stood in
+  two or more engines, 6 were copies and 22 had a body of their own.
+  The large repeats had no common name at all.
+
+- A count written inside one family at 01:34 had a shared file one
+  minute later, after one question of Human. A question before the
+  first line is forgotten in a long task, so the commit asks it again.
+
+- A request to make one family faster ended the right way once. The
+  trigger was a shape of that family, and the fix went into a shared
+  function.
+
+- [ ] Was the question asked before the first line: does a sibling need
+      this?
+- [ ] Is the scope said in one line?
+- [ ] Is each specific line backed by a finding?
+- [ ] Did the commit print "one sibling only", and is it answered?
 
 ## Pure functions over structs, and an interface before any inheritance
 

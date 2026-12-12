@@ -2,10 +2,13 @@
 """Count, from the transcript of the harness, whether a session read the
 notes of each source before the source.
 
-    notes_count.py [--root <project>] [--last] [<transcript.jsonl>]
+    notes_count.py [--root <project>] [--last] [--since <UTC time>]
+                   [<transcript.jsonl>]
 
 With no transcript the script takes the newest one of the project,
 under ~/.claude/projects. `--last` counts from the last compaction on.
+`--since 2026-12-12T01:42` counts from that UTC time on, so the effect
+of one release shows alone.
 
 The script walks the tool calls in order. For each source it keeps
 three places. They are the first `Read` of the source, the first
@@ -43,9 +46,10 @@ def newest():
     return found[-1] if found else None
 
 
-def records(path, last):
+def records(path, last, since):
     """The lines of a transcript as (text, record), from the last
-    compaction on when `last`."""
+    compaction on when `last`, and from the time `since` on when one is
+    given. A time is the UTC text of the transcript, or a start of it."""
     out = []
     for line in path.read_text(errors="replace").splitlines():
         try:
@@ -54,7 +58,8 @@ def records(path, last):
             record = {}
         if last and record.get("isCompactSummary"):
             out = []
-        out.append((line, record))
+        if str(record.get("timestamp") or since) >= since:
+            out.append((line, record))
     return out
 
 
@@ -144,13 +149,14 @@ def report(found, partial, shell):
 
 def main(argv):
     named = [a for a in argv[1:] if not a.startswith("--")
-             and argv[argv.index(a) - 1] != "--root"]
+             and argv[argv.index(a) - 1] not in ("--root", "--since")]
+    since = argv[argv.index("--since") + 1] if "--since" in argv else ""
     path = pathlib.Path(named[0]) if named else newest()
     lines = ["notes-count: no transcript"]
     if path is not None and path.is_file():
         bound = notes_for.bindings()
         first, printed, partial, shell = walked(
-            records(path, "--last" in argv), bound)
+            records(path, "--last" in argv, since), bound)
         lines = report(verdicts(first, printed, bound), partial, shell)
     print("\n".join(lines))
     return 0

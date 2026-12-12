@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-11, origin commit 6449347 -->
+<!-- generated 2026-12-11, origin commit df8b2ed -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -318,6 +318,11 @@ redirect into it.
 A shell read brings no notes and in most cases a part of the file. The
 hook refuses it. `grep -n` may locate a symbol.
 
+The hook refuses the first `Read` of a source until you read its
+`File` concept whole, and names the path of the concept. Read the
+concept, then read the source again. A project turns the refusal off
+with `notes_first off` in `notes.conf`.
+
 Before a `Read` of a source the hook prints the top part of its `File`
 concept. Then it lists each `Constraint` and each `Rule` that names
 the source, under "MUST read whole". Read each of those whole before
@@ -387,6 +392,12 @@ and never for 75. About 9 of 10 source reads went through the shell, where no
 hook saw them, and half of the reads with the tool were partial. Some
 notes held 200 lines of dated paragraphs, too long to read before each
 source.
+
+The print alone did not hold. Over three periods of one session, the
+`File` concept was opened first for 1 of 65 sources, then 11 of 33,
+then 0 of 10. The session took the printed top part for the read, and
+asked for the refusal itself. So the first `Read` of a source is
+refused, once, with the path of the one file to read.
 
 A session under the hook read the top part and opened 1 of the
 listed concepts. A seam file had 91 of them, and a rule that says

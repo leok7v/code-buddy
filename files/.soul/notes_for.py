@@ -64,6 +64,7 @@ if "--hook" in sys.argv and HOME:
     os.chdir(HOME)
 
 import okf_lint  # noqa: E402
+import siblings  # noqa: E402
 
 ROOT = okf_lint.ROOT
 BUNDLE = ROOT / "notes"
@@ -156,7 +157,7 @@ def concept(path):
     kind = front.get("type", "?")
     out = [f"  {path.relative_to(ROOT).as_posix()} ({kind}): "
            f"{front.get('title', '')}"]
-    if kind == "File":
+    if kind == "File" and f"note {out[0].split()[0]}" not in KNOWN:
         body = text.partition("\n---\n")[2]
         top = body.partition("\n---\n")[0].strip().splitlines()
         most = okf_lint.limit(front.get("sources") or [])
@@ -198,7 +199,8 @@ def notes(rel, bound, deep, plain=True):
     """The lines for one source: its notes when `plain`, then its
     partners and its skills when `deep`."""
     found = ranked(bound.get(rel, []))
-    out = [f"notes of {rel}; read them BEFORE the source:"] if found \
+    out = siblings.told(ROOT, rel, okf_lint.CONF)
+    out += [f"notes of {rel}; read them BEFORE the source:"] if found \
         else [f"no concept names {rel}; write its File concept in the "
               "same commit"]
     for group in sorted({rank for rank, _ in found}):
@@ -275,21 +277,60 @@ def hooked():
     return "" if again and not whole else rel, plain, deep, event
 
 
+def heard(session):
+    """The keys on record for one reader: the prints it got and the
+    File concepts it read."""
+    held = ROOT / "tmp" / "notes_said" / (session or "none")
+    try:
+        out = set(held.read_text().splitlines()) if held.is_file() else set()
+    except OSError:
+        out = set()
+    return out
+
+
 def said(session, key):
     """Whether this session already got a print, and the record of it.
     A session gets the notes of a file once, and again with each
     whole-file `Read`. The record is under `./tmp`, and a session with
     no id gets every print."""
     held = ROOT / "tmp" / "notes_said" / (session or "none")
-    seen = set()
+    seen = heard(session)
     try:
-        seen = set(held.read_text().splitlines()) if held.is_file() else set()
         if session and key not in seen:
             held.parent.mkdir(parents=True, exist_ok=True)
             held.write_text("\n".join(sorted(seen | {key})) + "\n")
     except OSError:
         pass
     return bool(session) and key in seen
+
+
+KNOWN = heard("-".join(filter(None, [PAYLOAD.get("session_id", ""),
+                                     PAYLOAD.get("agent_id", "")]))) \
+    if PAYLOAD else set()
+
+
+def owed(bound):
+    """The refusal of a `Read` of a source whose File concept this reader
+    did not read whole yet, or ''. A `Read` of a File concept from its
+    first line is put on record. A reader with no id, a source with no
+    File concept and a project with `notes_first off` get no refusal."""
+    tool = PAYLOAD.get("tool_input") or {}
+    reader = "-".join(filter(None, [PAYLOAD.get("session_id", ""),
+                                    PAYLOAD.get("agent_id", "")]))
+    live = PAYLOAD.get("hook_event_name") == BEFORE \
+        and PAYLOAD.get("tool_name") == "Read" and bool(reader) \
+        and okfconf.one(okf_lint.CONF, "notes_first", "on") != "off"
+    rel = relative(tool.get("file_path", "")) if live else ""
+    if rel.startswith("notes/files/") and int(tool.get("offset") or 1) <= 1:
+        said(reader, f"note {rel}")
+    seen = heard(reader) if rel else set()
+    missing = [p.relative_to(ROOT).as_posix() for p in bound.get(rel, [])
+               if p.parent.name == "files"
+               and f"note {p.relative_to(ROOT).as_posix()}" not in seen]
+    return (f"notes-first: read {' and '.join(missing)} whole, with the "
+            f"Read tool, before {rel}. The File concept holds the "
+            "contracts, the invariants and the traps of the source. Then "
+            "read the source again.") if missing else ""
 
 
 def staged():
@@ -300,8 +341,8 @@ def staged():
     return run.stdout.split()
 
 
-def main(argv):
-    bound = bindings()
+def answered(argv, bound):
+    """The lines of the print for one run, and the event of a hook."""
     deep = "--partners" in argv or "--staged" in argv
     plain, event = True, AFTER
     if "--hook" in argv:
@@ -314,14 +355,24 @@ def main(argv):
                 and argv[argv.index(a) - 1] != "--root"]
     lines = [line for rel in rels if source(rel, bound)
              for line in notes(rel, bound, deep, plain)]
-    lines = fitted(lines, rels[0]) if "--hook" in argv else lines
+    lines += siblings.lone(ROOT, okf_lint.CONF, set(rels)) \
+        if "--staged" in argv else []
+    return (fitted(lines, rels[0]) if "--hook" in argv else lines), event
+
+
+def main(argv):
+    bound = bindings()
+    refusal = owed(bound) if "--hook" in argv else ""
+    lines, event = ([], AFTER) if refusal else answered(argv, bound)
     text = "\n".join(lines)
-    if lines and "--hook" in argv:
+    if refusal:
+        print(refusal, file=sys.stderr)
+    elif lines and "--hook" in argv:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": event, "additionalContext": text}}))
     elif lines:
         print(text)
-    return 0
+    return 2 if refusal else 0
 
 
 if __name__ == "__main__":

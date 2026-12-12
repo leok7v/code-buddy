@@ -7,7 +7,7 @@ description: "The comment rule and its gate: zero added comment lines, the
 
 # comment-skill
 
-<!-- generated 2026-12-11, origin commit 6449347 -->
+<!-- generated 2026-12-11, origin commit df8b2ed -->
 
 Read this file whole before you write a comment or move one to the bundle. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and

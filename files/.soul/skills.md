@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-11, origin commit 6449347 -->
+<!-- generated 2026-12-11, origin commit df8b2ed -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -53,11 +53,13 @@ Swift skill is nearest for code with types and protocols.
 
 ## What each skill holds
 
-- `code-skill`, 776 lines:
+- `code-skill`, 871 lines:
   - "Cardinal rules"
   - "Single entry, single exit, and no flag that shadows state in scope"
   - "NEVER copy code and edit the copy; extract the shared part, then call it
     from both places"
+  - "A capability that a sibling needs goes above the seam, and only a measured
+    number stays with one family"
   - "Pure functions over structs, and an interface before any inheritance"
   - "Match the neighbours first, and the defaults for a greenfield file"
   - "Why the discipline is what it is"
@@ -91,7 +93,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 236 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 759 lines:
+- `notes-skill`, 762 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -141,12 +143,14 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 583 lines:
+- `work-skill`, 617 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"
   - "An order of Human that outlives the task goes to a tracked concept in the
     same turn"
+  - "A capability that a sibling needs goes above the seam, and only a measured
+    number stays with one family"
   - "One bug of a kind means hunt for the rest, then prove each hit"
   - "An adviser over the same files catches what the author cannot"
   - "In an unattended run a judge answers the question Human would get, and
@@ -156,7 +160,7 @@ Swift skill is nearest for code with types and protocols.
   - "A subagent starts with the standard brief, because it has no trigger read
     and in a worktree no skills"
 
-- `context-skill`, 571 lines:
+- `context-skill`, 582 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read every file you change whole, and watch your own context"

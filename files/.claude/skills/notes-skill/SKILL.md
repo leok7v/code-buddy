@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-11, origin commit 6449347 -->
+<!-- generated 2026-12-11, origin commit df8b2ed -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -182,6 +182,7 @@ word with other meanings does not go there.
 | source | a file in a covered directory with a covered suffix | code file | `covered`, `source_suffix` |
 | File concept | a concept of type `File`; it names one source, or the platform twins of one | file entry | `covered()` in `okf_lint.py` |
 | seam | a contract between two files that both look right alone | none | none |
+| sibling | a source with the same role for another family: another model, platform or backend | none | `sets()` in `siblings.py` |
 | seam file | a source every task crosses; tier 1 | hot file | `read-by-tier.md` |
 | layer | a group of sources read together in tier 2 | subsystem | `read-by-tier.md` |
 | module | a heavy self-contained source behind a seam; tier 3 | component | none |
@@ -260,6 +261,8 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `SessionStart` | the hook event that runs on startup, clear, resume and compact |
 | `.soul/`, `.githooks/`, `core.hooksPath` | the gates and the two hooks in a project, `pre-commit` and `commit-msg`, and the git config key that points git at them |
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
+| `notes_first` | the key of `notes.conf` that turns off the refusal of a source read before its `File` concept, with the value `off` |
+| `siblings.<role>`, `above.<role>`, `twin_suffix` | the keys of `notes.conf` that name a sibling set, the shared files above it, and the suffixes of a platform pair |
 | `PreToolUse` | the hook event that runs before a tool call; exit 2 refuses the call and shows the reason to the agent |
 | `PostToolUse`, `additionalContext` | the hook event that runs after a tool call, and the field of its answer that reaches the context |
 | `/etc/os-release`, `rg`, `pipx` | the file that names a Linux distribution, the command of ripgrep, and the installer of a Python tool |

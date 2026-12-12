@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-11, origin commit 6449347 -->
+<!-- generated 2026-12-11, origin commit df8b2ed -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -161,6 +161,35 @@ A session in a second checkout started with none of the four.
 
 - [ ] Is each order of this session in the standing orders concept?
 - [ ] Was the concept read on this side of the trigger?
+
+## A capability that a sibling needs goes above the seam, and only a measured
+number stays with one family
+
+These rules apply before the first line of new code in a source that
+has siblings. A sibling is a source with the same role for another
+family: another model, another platform, another backend.
+
+Ask one question before you write: does a sibling need this
+capability, or may it need it? If the answer is yes or not known, the
+code goes ABOVE the seam, in the shared file. The family gives only
+its part, as a step, a number or a kernel.
+
+The mechanism goes above the seam. A number that was measured stays
+with the family, or with the GPU it was measured on. "Specific" needs
+its finding named. "Not known" goes above.
+
+A request that names one family asks for the capability on every
+family that can have it. Say the scope in one line before the code:
+"all four engines", or "Qwen4 only, because of finding X". Human
+corrects a wrong scope in one turn.
+
+With siblings the second use is the trigger, not the third. The first
+copy in a second family is the one to stop.
+
+Two kinds of files stay apart on purpose. Platform twins declare the
+same symbols, and a body that both need goes to the file with no
+platform suffix. A reference and the thing it checks share no code: a
+CPU oracle that calls the kernel it checks is no oracle.
 
 ## One bug of a kind means hunt for the rest, then prove each hit
 
@@ -499,10 +528,10 @@ come before its `Read`, and the guard refuses a shell read. Do not
 rest on that: a hook can be absent, and a rule in the brief costs one
 line.
 
-Say in the brief what the subagent may do in git. A standing order of
-Human on it wins. With no such order the subagent makes no commit, no
-branch, no merge and no push, and you commit its work after you read
-it.
+Say in the brief what the subagent may do in git. You decide it for
+each subagent, unless a standing order of Human says otherwise. With
+no git line, the subagent makes no commit, no branch, no merge and no
+push. You commit its work after you read it.
 
 Read the report of a subagent as a claim. Check each fact you act on
 against the source, and run the gates yourself before a commit.
@@ -522,7 +551,7 @@ Before any work, read whole, one file per Read:
 You owe no other trigger read: no task list, no summary, no watcher,
 no Task tools.
 
-Three rules of a source, and no exception:
+Four rules of a source, and no exception:
 1. Read a source with the Read tool, whole. A file over the cap of one
    call is a run of ranges with no gap, in one turn. NEVER cat, sed,
    head or tail a source.
@@ -531,6 +560,11 @@ Three rules of a source, and no exception:
 3. Before the first Read of a source, read its File concept whole,
    notes/files/<path of the source with a hyphen for each separator>.md,
    and each Constraint that the hook lists under "MUST read whole".
+
+4. Before new code in a file of one family, one platform or one
+   backend, ask: does a sibling need this? If yes or not known, stop
+   and report. The code goes above the seam, and that is not your task
+   unless the brief says so.
 
 Also: NEVER wait with a sleep loop or with pgrep -f. All scratch goes
 under ./tmp of your directory. Add no comment line to a source. Do not
@@ -579,5 +613,5 @@ Task: <the task, with the files it names>
 - [ ] Does the brief open with the standard opening, each `<...>`
       filled in?
 - [ ] Are the skills named by the absolute path of the main checkout?
-- [ ] Does the brief say what the subagent may do in git?
+- [ ] Does the brief say what this subagent may do in git?
 - [ ] Did you check the report against the source, and run the gates?

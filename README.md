@@ -158,7 +158,8 @@ The clone path works on Windows too, with the same result:
   prints the open tasks. One `PreToolUse` hook refuses a shell command
   that waits with a `sleep` loop or a `pgrep -f`, or that reads or
   changes a source. A second one prints the notes of a source before
-  the agent reads it.
+  the agent reads it. It refuses the first read of a source until the
+  agent read its note.
 
   The `PostToolUse` hook prints the partners of a source after an
   edit. The `PreCompact` and `SessionEnd` hooks save the transcript. A

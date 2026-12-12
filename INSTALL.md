@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-11, origin commit 0a460ed -->
+<!-- generated 2026-12-11, origin commit 302b7a6 -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
