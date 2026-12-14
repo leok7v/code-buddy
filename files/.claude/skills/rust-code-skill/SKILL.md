@@ -6,7 +6,7 @@ description: "Rust: functions over structs and enums, a trait with two
 
 # rust-code-skill
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 Read this file whole before you write or edit Rust. The file is one skill of
 the discipline in `AGENT.md`. The file is generated, and its home is

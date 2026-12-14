@@ -75,8 +75,9 @@ someone places it. A Read issued in a parallel batch shares one usage
 record with its siblings and is not attributed. Read tier 1 in sequence
 and the measurement comes free.
 
-The transcript path is `~/.claude/projects/<cwd with / and . as
-->/<session>.jsonl`, the same file the context watcher reads.
+The transcript path is `~/.claude/projects/<cwd>/<session>.jsonl`,
+the same file the context watcher reads. In `<cwd>` each character
+that is no letter and no digit is a `-`, on Windows too.
 
 **Why:** the whole-read discipline is not repealed. What changed is
 WHICH files are read on the trigger. A flat "read the core source"

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/session_start.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\"; else exec python \"$f\"; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/session_start.py'"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/wait_guard.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/wait_guard.py --hook'"
           }
         ]
       },
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/notes_for.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/notes_for.py --hook'"
           }
         ]
       }
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/notes_for.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/notes_for.py --hook'"
           }
         ]
       }
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/transcript_save.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/transcript_save.py --hook'"
           }
         ]
       }
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; f=.soul/transcript_save.py; [ -f \"$f\" ] || exit 0; if command -v python3 >/dev/null 2>&1; then exec python3 \"$f\" --hook; else exec python \"$f\" --hook; fi'"
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/transcript_save.py --hook'"
           }
         ]
       }

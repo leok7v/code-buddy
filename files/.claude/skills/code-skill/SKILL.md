@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -569,7 +569,7 @@ no `any` without a reason. The full defaults of a language, with its
 worked example, are in its skill (skills).
 
 A language or a framework with no skill gets one, written by you.
-Kotlin on Android and C# on Windows are two such cases. Before the
+Java on a server and C# on Windows are two such cases. Before the
 first source in it, write `.claude/skills/<language>-code-skill/SKILL.md`
 in the project. Follow the shape of the language skills that exist.
 Derive each rule from `code-skill`, and do not take an idiom of the
@@ -577,11 +577,11 @@ language that breaks a HARD rule.
 
 ## A skill for a language that has none
 
-The skills cover C, C++, Swift, Python, JavaScript and TypeScript, Go
-and Rust. Every other language is yours to cover, in the project, the
-first time the work enters it. Read the two nearest language skills
-whole first. The C skill is nearest for procedural code, and the Swift
-skill for code with types and protocols.
+The skills cover C, C++, Swift, Kotlin, Python, JavaScript and
+TypeScript, Go and Rust. Every other language is yours to cover, in
+the project, the first time the work enters it. Read the two nearest
+language skills whole first. The C skill is nearest for procedural
+code, and the Swift skill for code with types and protocols.
 
 The file has the parts of those skills, in their order:
 

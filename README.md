@@ -111,8 +111,15 @@ Then Claude fills in `notes.conf`, runs every gate and reports. Claude
 does not commit. You look first.
 
 On Windows the name of Python 3 is `python` or `py -3`, and
-`INSTALL.md` tells Claude so. The git hooks run under the `sh` that
-comes with Git for Windows.
+`INSTALL.md` tells Claude so. Every hook runs through
+`.soul/launch.sh`, under the `sh` that comes with Git for Windows. The
+launcher takes the first of `python3`, `python` and `py -3` that runs,
+so the Store entries of Windows for `python3` and `python` do no harm.
+The scripts read and write UTF-8 on every machine.
+
+An install into a directory with no `.git` cannot turn on the git
+hooks. After `git init`, run `git config core.hooksPath .githooks`.
+The next session says so when the command is owed.
 
 A machine with no network at all needs both files. Download
 `STANDALONE-INSTALL.md` on another machine, from the address below,

@@ -22,7 +22,7 @@ def read(root):
     A comment is a whole line, so a value may contain `#`."""
     out = {}
     path = pathlib.Path(root) / "notes.conf"
-    lines = path.read_text().splitlines() if path.exists() else []
+    lines = path.read_text("utf-8").splitlines() if path.exists() else []
     for line in lines:
         text = line.strip()
         if text and not text.startswith("#"):

@@ -51,7 +51,7 @@ def records(path, last, since):
     compaction on when `last`, and from the time `since` on when one is
     given. A time is the UTC text of the transcript, or a start of it."""
     out = []
-    for line in path.read_text(errors="replace").splitlines():
+    for line in path.read_text("utf-8", "replace").splitlines():
         try:
             record = json.loads(line)
         except ValueError:
@@ -78,7 +78,7 @@ def parts(ranges):
     read and counts as no part."""
     count = 0
     for rel, held in ranges.items():
-        lines = len((ROOT / rel).read_text(errors="replace").splitlines()) \
+        lines = len((ROOT / rel).read_text("utf-8", "replace").splitlines()) \
             if (ROOT / rel).is_file() else 0
         run = []
         for start, size in held + [(None, None)]:

@@ -60,7 +60,7 @@ def offered(root, rel):
     """The names of the functions that one file declares, the first
     NAMES of them, with no name that starts with an underscore."""
     path = root / rel
-    text = path.read_text(errors="replace") if path.is_file() else ""
+    text = path.read_text("utf-8", "replace") if path.is_file() else ""
     names = [n for n in dict.fromkeys(OFFER.findall(text))
              if not n.startswith("_")]
     more = [f"and {len(names) - NAMES} more"] if len(names) > NAMES else []

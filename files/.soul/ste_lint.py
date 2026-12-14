@@ -284,7 +284,7 @@ def line_faults(text, exempt_ascii):
 def python(path):
     """Whether a file is Python source: a .py suffix or a python
     shebang."""
-    head = path.read_text(errors="replace")[:80] if path.is_file() else ""
+    head = path.read_text("utf-8", "replace")[:80] if path.is_file() else ""
     first = head.splitlines()[0] if head else ""
     return path.suffix == ".py" or (first.startswith("#!")
                                     and "python" in first)
@@ -326,7 +326,7 @@ def message_text(raw):
 def prose_text(path):
     """The prose of a file: a commit message cleaned, the docstrings of a
     Python source, or the markdown as it is."""
-    raw = path.read_text(errors="replace")
+    raw = path.read_text("utf-8", "replace")
     out = raw
     if MESSAGE and path.resolve() == pathlib.Path(MESSAGE).resolve():
         out = message_text(raw)
@@ -384,7 +384,7 @@ def listed(argv):
         if "--staged" in argv:
             run = subprocess.run(["git", "diff", "--staged", "--name-only",
                                   "--diff-filter=ACMR"], cwd=ROOT,
-                                 capture_output=True, text=True)
+                                 capture_output=True, encoding="utf-8")
             staged = {ROOT / p for p in run.stdout.split()}
             out = [p for p in out if p in staged]
     return [p for p in out if p.name not in SKIP]

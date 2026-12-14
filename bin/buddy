@@ -57,17 +57,23 @@ SOUL_SCRIPT = re.compile(r"\.soul/(\w+)\.py")
 def manifest():
     """[(path, kind, text)] in the order of the install."""
     out = []
-    for line in (TREE / "MANIFEST").read_text().splitlines():
+    for line in (TREE / "MANIFEST").read_text("utf-8").splitlines():
         kind, _, _, path = line.split("\t")
-        out.append((path, kind, (TREE / KINDS[kind] / path).read_text()))
+        held = TREE / KINDS[kind] / path
+        out.append((path, kind, held.read_text("utf-8")))
     return out
+
+
+def put(target, text):
+    """Write a text as UTF-8 bytes, so no platform changes a line end."""
+    target.write_bytes(text.encode("utf-8"))
 
 
 def write(project, rel, text):
     """Write one file. A hook is made executable."""
     target = project / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text)
+    put(target, text)
     if rel.startswith(".githooks/"):
         target.chmod(target.stat().st_mode | stat.S_IXUSR)
 
@@ -77,19 +83,19 @@ def soul_block(project, text):
     replaced with the stub's. A file without the markers gets it under
     its title, or on top when the first line is no title."""
     target = project / "CLAUDE.md"
-    current = target.read_text()
+    current = target.read_text("utf-8")
     fresh = BLOCK.search(text).group(0)
     found = BLOCK.search(current)
     if found and found.group(0) == fresh:
         out = "CLAUDE.md (kept)"
     elif found:
-        target.write_text(current.replace(found.group(0), fresh))
+        put(target, current.replace(found.group(0), fresh))
         out = "CLAUDE.md (soul block replaced)"
     else:
         title, _, rest = current.partition("\n")
         titled = title.startswith("# ")
-        target.write_text(f"{title}\n\n{fresh}{rest}" if titled
-                          else fresh + "\n" + current)
+        put(target, f"{title}\n\n{fresh}{rest}" if titled
+            else fresh + "\n" + current)
         out = "CLAUDE.md (soul block added)"
     return out
 
@@ -114,7 +120,7 @@ def hooked(project, rel, text):
     of the install are replaced, and every other entry stays."""
     target = project / rel
     try:
-        mine = json.loads(target.read_text())
+        mine = json.loads(target.read_text("utf-8"))
     except ValueError:
         mine = None
     wanted = json.loads(text).get("hooks", {})
@@ -127,7 +133,7 @@ def hooked(project, rel, text):
         out = f"{rel} (kept; not a JSON object, add the hooks by hand)"
     elif changed:
         mine.setdefault("hooks", {}).update(fresh)
-        target.write_text(json.dumps(mine, indent=2) + "\n")
+        put(target, json.dumps(mine, indent=2) + "\n")
         out = f"{rel} (hooks written: {' '.join(changed)})"
     else:
         out = f"{rel} (kept)"
@@ -138,7 +144,7 @@ def kept(project, rel, text, refresh):
     """What happens to a seed-once file that exists: one line for the
     report."""
     target = project / rel
-    current = target.read_text()
+    current = target.read_text("utf-8")
     if rel == "SOUL.md" and OLD_SOUL in current[:200]:
         write(project, rel, text)
         out = f"{rel} (the rules file of an older install, replaced by " \
@@ -155,11 +161,11 @@ def kept(project, rel, text, refresh):
 def ignored(project):
     """Add the scratch paths and the saved transcripts to .gitignore."""
     ignore = project / ".gitignore"
-    lines = ignore.read_text().splitlines() if ignore.exists() else []
+    lines = ignore.read_text("utf-8").splitlines() if ignore.exists() else []
     wanted = ["tmp/", "__pycache__/", ".transcripts/"]
     missing = [one for one in wanted if one not in lines]
     if missing:
-        ignore.write_text("\n".join(lines + missing) + "\n")
+        put(ignore, "\n".join(lines + missing) + "\n")
     return [f".gitignore ({' '.join(missing)} added)"] if missing else []
 
 
@@ -172,7 +178,7 @@ def files(project, refresh):
         if kind == "seed-once":
             text = text.replace("<project>", project.name)
         if kind == "verbatim" and (not target.exists()
-                                   or target.read_text() != text):
+                                   or target.read_text("utf-8") != text):
             write(project, rel, text)
             written.append(rel)
         elif kind == "verbatim":
@@ -194,7 +200,7 @@ def hooks(project):
                        cwd=project, check=True)
         written.append("git config core.hooksPath .githooks")
         old = project / ".git" / "hooks" / "pre-commit"
-        if old.is_file() and any(one in old.read_text()
+        if old.is_file() and any(one in old.read_text("utf-8")
                                  for one in ORIGINS):
             old.unlink()
             written.append(".git/hooks/pre-commit (removed, older install)")
@@ -209,7 +215,7 @@ def retired(project):
     bundle = project / "notes"
     found = []
     for path in sorted(bundle.rglob("*.md")) if bundle.is_dir() else []:
-        head = path.read_text().partition("\n---\n")[0]
+        head = path.read_text("utf-8").partition("\n---\n")[0]
         if any(marker in head for marker in markers):
             path.unlink()
             found.append(f"{path.relative_to(project)} (removed)")
@@ -221,7 +227,7 @@ def upgraded(project):
     status."""
     script = TREE / "files" / ".soul" / "okf_to_notes.py"
     run = subprocess.run([sys.executable, str(script), "--root",
-                          str(project)], capture_output=True, text=True)
+                          str(project)], capture_output=True, encoding="utf-8")
     print(run.stdout, end="")
     return run.returncode
 
@@ -244,7 +250,7 @@ def install(project, refresh):
             print(f"  {line}")
         print(f"buddy: {len(written)} item(s) in {project}")
         if not refresh:
-            print("next: INSTALL.md steps 8 to 12: fill in notes.conf "
+            print("next: INSTALL.md steps 8 to 13: fill in notes.conf "
                   "and the project sections of CLAUDE.md, run every "
                   "gate, break one on purpose, report")
     return status
@@ -262,7 +268,7 @@ def check(where):
             copy = project / rel
             if not copy.is_file():
                 faults.append(f"{copy}: absent")
-            elif copy.read_text() != text:
+            elif copy.read_text("utf-8") != text:
                 faults.append(f"{copy}: differs; buddy refresh {project}")
     for fault in faults:
         print(f"  {fault}")
@@ -285,10 +291,10 @@ def block(path, kind, text):
 def pack(target):
     """Write the standalone installer: INSTALL.md, which ends with the
     first block, then every other block."""
-    head = (TREE / "INSTALL.md").read_text().rstrip("\n")
+    head = (TREE / "INSTALL.md").read_text("utf-8").rstrip("\n")
     rest = [block(*one) for one in manifest()[1:]]
     text = "\n\n".join([head] + rest) + "\n"
-    target.write_text(text)
+    put(target, text)
     print(f"buddy: {target} written, {len(text.splitlines())} lines, "
           f"{len(rest) + 1} blocks")
     return 0
@@ -305,7 +311,7 @@ def main(argv):
     elif verb == "pack":
         status = pack(named or here / PACKED)
     elif verb == "--version":
-        print((TREE / "VERSION").read_text().strip())
+        print((TREE / "VERSION").read_text("utf-8").strip())
         status = 0
     else:
         print(__doc__.split("\n\n")[1])

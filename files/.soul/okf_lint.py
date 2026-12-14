@@ -82,7 +82,7 @@ def resolved(bundle, one):
 def vocabulary(bundle):
     """The types the bundle declares, from the table in its own concept."""
     path = bundle / VOCAB
-    text = path.read_text() if path.exists() else ""
+    text = path.read_text("utf-8") if path.exists() else ""
     return set(re.findall(r"^\|\s*`(\w+)`\s*\|", text, re.M))
 
 def concepts(bundle):
@@ -144,7 +144,7 @@ def limit(named):
     """The most lines the top part of a File concept may have. TOP for
     a source of up to STEP lines, and MORE for each further STEP lines
     of its largest source. A huge source has more contracts to state."""
-    sizes = [len(path.read_text(errors="replace").splitlines())
+    sizes = [len(path.read_text("utf-8", "replace").splitlines())
              for path in (ROOT / one[len(CODE_URL):] for one in named
                           if CODE_URL and one.startswith(CODE_URL))
              if path.is_file()]
@@ -191,7 +191,7 @@ def pointers():
             rel = one.relative_to(ROOT).as_posix()
             skip = one.name == "okf_lint.py" or rel in VENDORED or scratch(rel)
             if one.suffix in SOURCE_SUFFIX and not skip:
-                text = one.read_text()
+                text = one.read_text("utf-8")
                 found = set(POINTER.findall(text))
                 found |= {f"[[{n}]]" for n in set(WIKI.findall(text))}
                 for target in sorted(found):
@@ -207,7 +207,7 @@ def covered(found):
     does not exist is a fault too: the lint then guards nothing."""
     entries = {}
     for path in found:
-        front = frontmatter(path.read_text())
+        front = frontmatter(path.read_text("utf-8"))
         if front.get("type") == "File":
             for one in front.get("sources") or []:
                 if one.startswith(CODE_URL):
@@ -226,7 +226,7 @@ def listed(bundle):
     """The root index: only okf_version in its frontmatter (OKF v0.2
     section 8), and every directory of the bundle listed in its body."""
     index = bundle / "index.md"
-    text = index.read_text() if index.exists() else ""
+    text = index.read_text("utf-8") if index.exists() else ""
     faults = []
     front = frontmatter(text)
     for key in front:
@@ -266,7 +266,7 @@ def main(argv):
             print(f"  {VOCAB} declares no type vocabulary")
             reported += 1
         for path in found:
-            text = path.read_text()
+            text = path.read_text("utf-8")
             front = frontmatter(text)
             faults = (shaped(bundle, path, front, types)
                       + topped(text, front)

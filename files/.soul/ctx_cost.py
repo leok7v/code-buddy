@@ -33,7 +33,7 @@ MIN_CHARS = 2000
 
 def rows(path):
     out = []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             try:
                 out.append(json.loads(line))
@@ -168,11 +168,12 @@ def update(transcripts):
     for tokens, _, rel in samples:
         measured[rel] = tokens
     ratio = ratio_of(samples) if samples else DEFAULT_RATIO
-    text = DOC.read_text()
+    text = DOC.read_text("utf-8")
     tiers = current_tiers(text)
     head, _, rest = text.partition(BEGIN)
     _, _, tail = rest.partition(END)
-    DOC.write_text(head + table(measured, ratio, tiers) + tail)
+    text = head + table(measured, ratio, tiers) + tail
+    DOC.write_bytes(text.encode("utf-8"))
     print(f"{DOC}: {len(measured)} measured, "
           f"ratio {ratio:.2f}, {len(source_files())} files")
 

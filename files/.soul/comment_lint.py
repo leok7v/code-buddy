@@ -9,6 +9,11 @@ files and never on a C preprocessor line.
 
 A repo with no commit has no diff to read. The first commit of a tree
 is the baseline, and the gate counts nothing in it as added.
+
+A comment line that Human ordered is not counted. One concept of the
+feedback area, comments-of-human.md, holds each such line exactly as
+the source carries it. The gate passes an added line that the concept
+holds.
 """
 import pathlib
 import re
@@ -22,6 +27,8 @@ MAX_BLOCK = 4
 MAX_RATIO = 0.25
 
 ROOT = okfconf.root(sys.argv)
+ORDERS = "/".join(["notes", "feedback", "comments-of-human.md"])
+ORDERED = ROOT / ORDERS
 CONF = okfconf.read(ROOT)
 DIRS = tuple(okfconf.many(CONF, "comment_dirs"))
 SUFFIXES = tuple(okfconf.many(CONF, "comment_suffix"))
@@ -49,7 +56,7 @@ def added_lines(staged):
     cmd = ["git", "diff", "--unified=0"]
     if staged:
         cmd.append("--staged")
-    out = subprocess.run(cmd, capture_output=True, text=True,
+    out = subprocess.run(cmd, capture_output=True, encoding="utf-8",
                          cwd=ROOT).stdout
     path, rows = None, []
     for line in out.splitlines():
@@ -62,9 +69,20 @@ def added_lines(staged):
                 rows.append((path, line[1:]))
     return rows
 
+def ordered():
+    """The comment lines that Human ordered: every line of the concept
+    that holds them, stripped."""
+    text = ORDERED.read_text("utf-8") if ORDERED.is_file() else ""
+    return {line.strip() for line in text.splitlines()}
+
+
 def main():
     rows = added_lines("--staged" in sys.argv) \
         if okfconf.committed(ROOT) else []
+    permitted = ordered()
+    rows = [(path, text) for path, text in rows
+            if not (text.strip().startswith(prefix_for(path))
+                    and text.strip() in permitted)]
     if not okfconf.committed(ROOT):
         print("comment-lint: no commit yet; the first commit is the "
               "baseline, and nothing in it counts as added")
@@ -96,7 +114,9 @@ def main():
         faults.append(f"added {comments} comment line(s); the budget is "
                       f"{MAX_ADDED}. Delete them and write the prose as an "
                       f"./notes/ concept. Do NOT raise MAX_ADDED and do NOT "
-                      f"stop to ask -- this fault is yours to clear.")
+                      f"stop to ask -- this fault is yours to clear. A "
+                      f"line that Human ordered goes to {ORDERS} "
+                      f"first, per comment-skill.")
     if ratio > MAX_RATIO:
         faults.append(f"added {comments} comment lines against {code} of code"
                       f" ({ratio:.0%}, max {MAX_RATIO:.0%})")

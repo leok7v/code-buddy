@@ -7,7 +7,7 @@ description: "The comment rule and its gate: zero added comment lines, the
 
 # comment-skill
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 Read this file whole before you write a comment or move one to the bundle. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -40,6 +40,14 @@ A value that must agree across two files is a seam defect, not a
 comment. The repairs, in order: delete the duplicate, derive one from
 the other, put both behind one accessor, make a gate fail on a
 mismatch.
+
+Human can order a comment line. Advise against the line one time, in
+one sentence: a comment enforces nothing, and the concept holds the
+text. If Human still wants the line, write it. First put each line in
+a fenced block of `notes/feedback/comments-of-human.md`, exactly as
+the source carries it. The gate does not count an added comment line
+that the concept holds. NEVER put a line there that Human did not
+order.
 
 ## Default: no comment
 
@@ -132,8 +140,8 @@ other reader pays for them.
 A survivor also goes to the bundle, as a concept with the source file
 in `sources:`. `MAX_ADDED = 0` admits no added comment line, attended
 or not. Name the diverted survivor in your report. Human decides
-whether it belongs in the source as one or two lines. Human's is the
-only hand that lands a comment line.
+whether it belongs in the source as one or two lines. A comment line
+lands only on the order of Human, per the section below.
 
 A measured number that justifies a line ("128 buys 98 percent of the
 win") goes in the concept with its conditions. If Human lands it as a
@@ -143,6 +151,31 @@ session.
 Placement, when a comment lands: one blank line between a function's
 comment and its signature. If you do not put the gap there, then the
 comment reads as the first line of the body.
+
+## A comment that Human orders
+
+The source is Human's. When Human asks for a comment in the source,
+the gate must not stand against Human. Do these steps in order.
+
+1. Advise against the line one time, in one sentence. Say that the
+   concept of the file holds the text. Say that a comment goes stale
+   and no gate reads it. Do not repeat the advice.
+
+2. If Human still wants the comment, write
+   `notes/feedback/comments-of-human.md`, a `Feedback` concept. Each
+   order is one entry: the date, the source, and the comment lines in
+   a fenced block, exactly as the source carries them.
+
+3. Add the lines to the source and run the gate.
+
+When Human names a place and gives no words, the words are yours.
+Keep each comment to one or two lines, and show the lines in the
+reply. A line that changes later needs its new text in the concept
+first. The limits on a block, on the ratio and on narration do not
+apply to such a line.
+
+The entry is the record of the order. A line there with no order of
+Human behind it is a false record. Never add one to pass the gate.
 
 ## A seam beats a comment
 
@@ -205,6 +238,11 @@ size_t n_elems = foo_count(h) / sizeof(elem_t);
   comment, not on the experiment. The rule is hard: no approval, no
   interaction, the prose goes to `notes/` and is consulted later.
 
+- In one project Human asked for five short comment lines in a
+  source. The gate failed on the five lines and named no remedy. With
+  the hook on, git refused the commit of the person who owns the
+  source.
+
 - The gate is mutation-checked: five narrating lines appended to a
   source file produced five faults and exit 1
   (a-gate-that-cannot-fail-has-not-passed).
@@ -234,3 +272,5 @@ needs it reads it back.
 - [ ] Zero WHAT-comments, zero narration, zero task/PR/issue/history,
       zero rationale, zero file header, zero "keep in step with"?
 - [ ] Each survivor written as a concept and named in the report?
+- [ ] Each comment line that Human ordered is in
+      `notes/feedback/comments-of-human.md`, and no other line is?

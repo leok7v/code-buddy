@@ -70,7 +70,8 @@ def added():
     """[(path, lineno, line)] for every line the staged diff adds."""
     run = subprocess.run(["git", "diff", "--staged", "-U0", "--no-color",
                           "--diff-filter=ACMR"], cwd=ROOT,
-                         capture_output=True, text=True, errors="replace")
+                         capture_output=True, encoding="utf-8",
+                         errors="replace")
     out = []
     path, number = "", 0
     for line in run.stdout.splitlines():
@@ -92,7 +93,7 @@ def whole(names):
         path = pathlib.Path(name)
         rel = path.resolve().relative_to(ROOT).as_posix() \
             if path.resolve().is_relative_to(ROOT) else name
-        text = path.read_text(errors="replace") if path.is_file() else ""
+        text = path.read_text("utf-8", "replace") if path.is_file() else ""
         out += [(rel, number, line)
                 for number, line in enumerate(text.splitlines(), 1)]
     return out

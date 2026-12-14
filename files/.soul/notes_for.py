@@ -89,7 +89,7 @@ def bindings():
     out = {}
     url = okf_lint.CODE_URL
     for path in okf_lint.concepts(BUNDLE) if BUNDLE.is_dir() else []:
-        front = okf_lint.frontmatter(path.read_text())
+        front = okf_lint.frontmatter(path.read_text("utf-8"))
         for one in front.get("sources") or []:
             if url and one.startswith(url):
                 out.setdefault(one[len(url):], []).append(path)
@@ -116,14 +116,14 @@ def texts():
     file with a source suffix, and each covered source. A partner can
     sit outside the covered areas."""
     run = subprocess.run(["git", "ls-files"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, encoding="utf-8")
     tracked = [rel for rel in run.stdout.split("\n")
                if pathlib.PurePath(rel).suffix in okf_lint.SOURCE_SUFFIX
                and not okf_lint.scratch(rel)]
     walked = [one.relative_to(ROOT).as_posix()
               for area in okf_lint.COVERED
               for one in okfconf.walk(ROOT / area)]
-    return {rel: (ROOT / rel).read_text(errors="replace")
+    return {rel: (ROOT / rel).read_text("utf-8", "replace")
             for rel in sorted(set(tracked) | {w for w in walked if covered(w)})
             if (ROOT / rel).is_file()}
 
@@ -152,7 +152,7 @@ def partners(rel, bound):
 def concept(path):
     """The lines for one concept: its path, type and title, and the body
     of a File concept, up to the cap of the bundle gate."""
-    text = path.read_text()
+    text = path.read_text("utf-8")
     front = okf_lint.frontmatter(text)
     kind = front.get("type", "?")
     out = [f"  {path.relative_to(ROOT).as_posix()} ({kind}): "
@@ -214,7 +214,7 @@ def notes(rel, bound, deep, plain=True):
 def ranked(paths):
     """[(rank, path)] of the concepts of one source: its File concept,
     then what binds a reader, then what a reader may want."""
-    return sorted((RANK.get(okf_lint.frontmatter(path.read_text())
+    return sorted((RANK.get(okf_lint.frontmatter(path.read_text("utf-8"))
                             .get("type", ""), 2), path) for path in paths)
 
 
@@ -249,7 +249,7 @@ def before_wired():
     project = os.environ.get("CLAUDE_PROJECT_DIR") or str(ROOT)
     path = pathlib.Path(project) / ".claude" / "settings.json"
     try:
-        held = json.loads(path.read_text()).get("hooks", {})
+        held = json.loads(path.read_text("utf-8")).get("hooks", {})
         text = json.dumps(held.get(BEFORE, []))
     except (OSError, ValueError, AttributeError):
         pass
@@ -282,7 +282,8 @@ def heard(session):
     File concepts it read."""
     held = ROOT / "tmp" / "notes_said" / (session or "none")
     try:
-        out = set(held.read_text().splitlines()) if held.is_file() else set()
+        out = set(held.read_text("utf-8").splitlines()) \
+            if held.is_file() else set()
     except OSError:
         out = set()
     return out
@@ -298,7 +299,8 @@ def said(session, key):
     try:
         if session and key not in seen:
             held.parent.mkdir(parents=True, exist_ok=True)
-            held.write_text("\n".join(sorted(seen | {key})) + "\n")
+            text = "\n".join(sorted(seen | {key})) + "\n"
+            held.write_bytes(text.encode("utf-8"))
     except OSError:
         pass
     return bool(session) and key in seen
@@ -337,7 +339,7 @@ def staged():
     """The staged paths, relative to the root."""
     run = subprocess.run(["git", "diff", "--staged", "--name-only",
                           "--diff-filter=ACMR"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, encoding="utf-8")
     return run.stdout.split()
 
 

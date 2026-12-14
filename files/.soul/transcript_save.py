@@ -77,7 +77,7 @@ def records(path):
     """The user and assistant records of the main thread, in file
     order, with the messages Human sent in the middle of a turn."""
     out = []
-    with open(path, errors="replace") as lines:
+    with open(path, errors="replace", encoding="utf-8") as lines:
         for line in lines:
             try:
                 one = json.loads(line)
@@ -103,7 +103,7 @@ def segments(found):
 def git(*args):
     """The output of one git command at the root, or an empty string."""
     run = subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
-                         text=True)
+                         encoding="utf-8")
     return run.stdout.strip() if run.returncode == 0 else ""
 
 
@@ -213,7 +213,7 @@ def place(name, session):
     holds under the same minute is left alone."""
     out = OUT / name
     held = out / NAME
-    head = json.loads(held.read_text().split("\n", 1)[0]) \
+    head = json.loads(held.read_text("utf-8").split("\n", 1)[0]) \
         if held.exists() else {}
     other = head.get("session", session) != session
     return OUT / f"{name}-{session[:4]}" if other else out
@@ -223,7 +223,7 @@ def clean(text):
     """The text with every secret shape masked, and every line of
     tmp/redact.txt masked as a literal."""
     out = secret_lint.masked(text)
-    named = REDACT.read_text().splitlines() if REDACT.is_file() else []
+    named = REDACT.read_text("utf-8").splitlines() if REDACT.is_file() else []
     for literal in (one.strip() for one in named):
         dumped = json.dumps(literal)[1:-1]
         out = out.replace(dumped, "<redacted>") if literal else out
@@ -244,9 +244,9 @@ def saved(run, number, source):
                            for one in [head] + lines) + "\n")
     where = place(stamp(head["start"]), session)
     target = where / NAME
-    if not target.exists() or target.read_text() != text:
+    if not target.exists() or target.read_text("utf-8") != text:
         where.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
+        target.write_bytes(text.encode("utf-8"))
     return where, len(lines)
 
 

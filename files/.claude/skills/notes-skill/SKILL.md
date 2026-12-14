@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -269,6 +269,8 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `.soul/lexicon.md` | the lexicon of the origin as a project carries it, for a checkout with no skills |
 | `files/AGENT.md`, `seed/SOUL.md`, `files/.claude/skills/`, `files/.soul/skills.md` | paths of the tree: a carried file sits under its area at its project path |
 | `STANDALONE-INSTALL.md`, `MANIFEST`, `VERSION`, `files/`, `seed/`, `buddy` | the packed installer, the list of the tree, its origin commit, its two areas, and the installer command |
+| `notes/feedback/comments-of-human.md` | the concept of a project that holds each comment line Human ordered, exactly as the source carries it; `comment_lint.py` does not count such a line |
+| `.soul/launch.sh` | the launcher of every hook: the first of `python3`, `python` and `py -3` that runs Python 3, in UTF-8 mode |
 | `PreCompact`, `SessionEnd` | the hook events that run before a compaction and at the end of a session |
 | `summary.md`, `episodes.jsonl`, `concepts.json`, `transcript.jsonl` | the four files of one segment under `.transcripts/` |
 | `CLAUDE.local.md`, `.git/info/exclude` | the second instruction file the harness reads, and git's untracked ignore list; the two files of a local install |
@@ -294,6 +296,7 @@ spell them in backticks:
 | `int32_t`, `int64_t`, `uint8_t`, `size_t`, `errno`, `assert`, `goto`, `typedef`, `extern`, `static`, `static inline` | C |
 | `std::optional`, `std::expected`, `std::any_of`, `any_of`, `find_if`, `std::vector`, `std::string`, `vfprintf`, `os_log`, `trace()`, `log()` | C++, Metal, Swift |
 | `guard`, `guard let`, `if let`, `first(where:)`, `try?`, `throws`, `Result`, `Optional`, `Logger`, `os.log`, `print`, `Package.swift`, `XCTSkipUnless`, `xcodebuild` | Swift |
+| `data class`, `sealed interface`, `open class`, `?: return`, `return@label`, `it`, `!!`, `lateinit`, `takeWhile`, `firstOrNull`, `GlobalScope`, `assert()`, `runCatching`, `require`, `check`, `error()`, `pointerInput`, `clickable`, `remember`, `rememberSaveable`, `LaunchedEffect`, `// region` | Kotlin |
 | `for...else`, `any()`, `all()`, `except:`, `raise X from e`, `logging.getLogger(__name__)`, `pathlib.Path`, `os.path`, `@dataclass`, `.format()` | Python |
 | `for...of`, `console.log`, `export default`, `async`, `await`, `.then()`, `pino`, `winston`, `bunyan`, `catch (_) { /* ignore */ }` | TypeScript |
 | `fmt.Errorf("...: %w", err)`, `var ErrNotFound = errors.New(...)`, `log/slog`, `zap`, `zerolog`, `fmt.Printf` | Go |

@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -132,8 +132,9 @@ someone places it. A Read issued in a parallel batch shares one usage
 record with its siblings and is not attributed. Read tier 1 in sequence
 and the measurement comes free.
 
-The transcript path is `~/.claude/projects/<cwd with / and . as
-->/<session>.jsonl`, the same file the context watcher reads.
+The transcript path is `~/.claude/projects/<cwd>/<session>.jsonl`,
+the same file the context watcher reads. In `<cwd>` each character
+that is no letter and no digit is a `-`, on Windows too.
 
 **Why:** the whole-read discipline is not repealed. What changed is
 WHICH files are read on the trigger. A flat "read the core source"
@@ -197,8 +198,9 @@ read-by-tier.
 Before task work, check that the watcher runs. The command that starts
 it is step 1 of the trigger in `AGENT.md`.
 
-The transcript path is `~/.claude/projects/<cwd with / and . as
-->/<session>.jsonl`. The file reaches hundreds of MB, so
+The transcript path is `~/.claude/projects/<cwd>/<session>.jsonl`. In
+`<cwd>` each character that is no letter and no digit is a `-`. The
+file reaches hundreds of MB, so
 `ctx-watch.py` reads the LAST usage record in its tail. The record's
 `input_tokens + cache_read + cache_creation` is the count. The third
 argument, `5`, is unused by the script and stays for the shape of the

@@ -101,7 +101,7 @@ def targets():
 def rename(old, new):
     """Move a directory or a file, with git when git tracks it."""
     run = subprocess.run(["git", "ls-files", old], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, encoding="utf-8")
     if run.returncode == 0 and run.stdout.strip():
         subprocess.run(["git", "mv", old, new], cwd=ROOT, check=True)
     else:
@@ -118,9 +118,9 @@ def left():
                           *(f":(exclude,glob)**/{one}" for one in sorted(KEPT)),
                           *(f":(exclude){one}" for one in vendored),
                           ":!.soul", ":!.githooks"],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=ROOT, capture_output=True, encoding="utf-8")
     return [one for one in run.stdout.split()
-            if PATH.search((ROOT / one).read_text(errors="replace")
+            if PATH.search((ROOT / one).read_text("utf-8", "replace")
                            .replace(SPEC, ""))]
 
 
@@ -138,11 +138,11 @@ def main():
         if names:
             rename(OLD_CONF, CONF)
         for path in targets():
-            text = path.read_text()
+            text = path.read_text("utf-8")
             fresh = moved(text, path.name == CONF, names)
             rel = path.relative_to(ROOT).as_posix()
             if fresh != text:
-                path.write_text(fresh)
+                path.write_bytes(fresh.encode("utf-8"))
                 print(f"  {rel}")
             body = BLOCK.sub(lambda found: "\n" * found.group(0).count("\n"),
                              fresh)

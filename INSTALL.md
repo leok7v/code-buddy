@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-11, origin commit 302b7a6 -->
+<!-- generated 2026-12-13, origin commit df8b2ed -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
@@ -11,9 +11,14 @@ text changes.
 
 Two files do the install. This file is the procedure and one block,
 the block writer. `STANDALONE-INSTALL.md` is this file with every other
-file behind it as a block. Read this file whole, once. Do not read
-`STANDALONE-INSTALL.md` past its heading "Files". The block writer
-reads the rest.
+file behind it as a block.
+
+Read this file whole, once. Do not read
+`STANDALONE-INSTALL.md` whole past its heading "Files". The file is
+thousands of lines, and the block writer reads the rest. Nothing there
+is hidden from you. Before you run the block writer, you can read the
+blocks that run by themselves: `.claude/settings.json`, the two hooks
+of `.githooks/` and `.soul/launch.sh`.
 
 Step 4 of the procedure downloads `STANDALONE-INSTALL.md` from the
 newest release when the file is not beside this one. A clone of the
@@ -65,6 +70,9 @@ in a gate is a gate that does not hold. Copy from the block.
 
        python3 -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" .soul/soul_blocks.py
 
+   On Windows the name is `py -3` when `python3` opens the Store and
+   runs nothing.
+
    Rewrite the file until it matches. A gate written from memory is
    not the gate, and this file writes every gate.
 
@@ -105,7 +113,9 @@ in a gate is a gate that does not hold. Copy from the block.
    transcripts.
 
 7. Run `git config core.hooksPath .githooks`. Skip this step when
-   there is no `.git`, and say so in the report.
+   there is no `.git`, and say so in the report. Tell Human that the
+   command is owed after `git init`. Until then no gate reads a
+   commit.
 
 8. Fill in `notes.conf`. Take `code_url` from `git remote -v`. Take
    `covered`, `source_suffix`, `comment_dirs`, `comment_suffix` and
@@ -132,6 +142,11 @@ in a gate is a gate that does not hold. Copy from the block.
 12. Report to Human: the files written, the files kept and the values
     you chose in `notes.conf`. Report the refusals of steps 10 and 11.
     Do not commit. Human looks first, then commits.
+
+13. Tell Human to start a new session for the next task. The session
+    that did the install did no trigger, so no rule of `AGENT.md` is
+    in its context. If Human gives a task in this session, do the
+    trigger of `AGENT.md` first, whole.
 
 A refresh is the same procedure over a newer `INSTALL.md` and its
 `STANDALONE-INSTALL.md`. Steps

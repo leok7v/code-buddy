@@ -99,7 +99,7 @@ def sources():
 
 def table(paths):
     """{path: {mode: rows}} for each source."""
-    return {path: counted((ROOT / path).read_text(errors="replace")
+    return {path: counted((ROOT / path).read_text("utf-8", "replace")
                           .splitlines()) for path in paths}
 
 
@@ -116,7 +116,7 @@ def index(rows_by_path):
 def added(staged):
     """{path: {lineno}} for each line the diff adds."""
     cmd = ["git", "diff", "--unified=0"] + (["--staged"] if staged else [])
-    text = subprocess.run(cmd, capture_output=True, text=True,
+    text = subprocess.run(cmd, capture_output=True, encoding="utf-8",
                           cwd=ROOT).stdout
     out = {}
     path = None

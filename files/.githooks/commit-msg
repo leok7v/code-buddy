@@ -6,9 +6,7 @@
 # .githooks`, beside pre-commit.
 msg=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(git rev-parse --show-toplevel)" || exit 1
-P=python3
-command -v python3 >/dev/null 2>&1 || P=python
-command -v "$P" >/dev/null 2>&1 || P="py -3"
+P="sh .soul/launch.sh"
 if [ ! -f .soul/ste_lint.py ]; then
     echo "commit-msg: .soul/ is missing; follow INSTALL.md" >&2
     exit 1

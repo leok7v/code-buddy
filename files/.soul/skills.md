@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -29,6 +29,7 @@ skill, and not its output format.
 | `c-code-skill` | C: functions over structs, a struct of function pointers for an interface, the greenfield layout, and one function written wrong and right | before you write or edit C |
 | `cpp-code-skill` | C++: free functions and structs, a pure interface before any base class, and what is left out | before you write or edit C++ |
 | `swift-code-skill` | Swift: value types and protocols, no guard, the result-variable idioms, and one method written wrong and right | before you write or edit Swift |
+| `kotlin-code-skill` | Kotlin: data classes and top-level functions, an interface before any open class, one exit through expressions, Compose and the view model as thin layers, and one function written wrong and right | before you write or edit Kotlin |
 | `python-code-skill` | Python: module functions and frozen dataclasses, a Protocol before any hierarchy, one exit | before you write or edit Python |
 | `js-code-skill` | JavaScript and TypeScript: functions over plain objects, an interface before any class, one exit | before you write or edit JavaScript or TypeScript |
 | `go-code-skill` | Go: functions over structs, with the error as the one exit | before you write or edit Go |
@@ -75,6 +76,10 @@ Swift skill is nearest for code with types and protocols.
   - "Swift in this discipline, as value types, protocols and one exit with no
     guard"
 
+- `kotlin-code-skill`, 275 lines:
+  - "Kotlin in this discipline, as data classes, top-level functions and one
+    exit through expressions"
+
 - `python-code-skill`, 95 lines:
   - "Python in this discipline, as module functions and frozen dataclasses"
 
@@ -90,10 +95,10 @@ Swift skill is nearest for code with types and protocols.
   - "Rust in this discipline, as functions over structs and enums with one
     exit"
 
-- `comment-skill`, 236 lines:
+- `comment-skill`, 276 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 762 lines:
+- `notes-skill`, 765 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -160,7 +165,7 @@ Swift skill is nearest for code with types and protocols.
   - "A subagent starts with the standard brief, because it has no trigger read
     and in a worktree no skills"
 
-- `context-skill`, 582 lines:
+- `context-skill`, 584 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read every file you change whole, and watch your own context"

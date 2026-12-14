@@ -96,7 +96,7 @@ def lexicon():
                                                ROOT / SKILL_LEXICON,
                                                ROOT / SOUL_LEXICON]
     for path in (p for p in files if p.exists()):
-        for row in tables(path.read_text()):
+        for row in tables(path.read_text("utf-8")):
             term = row.get("term") or row.get("name") or ""
             avoid = row.get("not") or row.get("use instead of") or ""
             known.update(CELL.findall(term) or [term])
@@ -124,7 +124,7 @@ def corpus():
                 and "__pycache__" not in p.parts):
         names.add(one.name)
         if one.suffix in SUFFIX or one.parent.name in tooling:
-            text.append(one.read_text(errors="replace"))
+            text.append(one.read_text("utf-8", "replace"))
     return "\n".join(text), names
 
 
@@ -219,7 +219,7 @@ def seed(count, known):
     text, _ = corpus()
     for one in (p for a in COVERED for p in okfconf.walk(ROOT / a)
                 if p.is_file() and p.suffix in SUFFIX):
-        body = one.read_text(errors="replace")
+        body = one.read_text("utf-8", "replace")
         words = {w.lower() for ident in set(IDENT.findall(body))
                  for w in CAMEL.sub("_", ident).split("_")
                  if len(w) > 2 and w.lower() not in KEYWORDS}
@@ -244,7 +244,8 @@ def main(argv):
         fenced = "\n".join(f for one in (ROOT / a for a in ste_lint.PROSE)
                             for p in (one.rglob("*.md") if one.is_dir()
                                       else [one] if one.exists() else [])
-                            for f in FENCE.findall(p.read_text(errors="replace")))
+                            for f in FENCE.findall(
+                                p.read_text("utf-8", "replace")))
         total = 0
         for path in files:
             for number, fault in check(path, rejected, known, text, names,

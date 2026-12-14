@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-11, origin commit df8b2ed -->
+<!-- generated 2026-12-13, origin commit eb67315 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -69,7 +69,8 @@ Human says "compacted".
                description: "context usage band changes and compaction",
                timeout_ms: 3600000)
 
-   The transcript is `~/.claude/projects/<cwd with / and . as ->/<id>.jsonl`.
+   The transcript is `~/.claude/projects/<cwd>/<id>.jsonl`. In `<cwd>`
+   each character that is no letter and no digit is a `-`.
    A monitor expires at its timeout. Start the watcher again when the
    notice of its end arrives. Skip this step in a headless run,
    `claude -p`. A monitor keeps such a run from its end.

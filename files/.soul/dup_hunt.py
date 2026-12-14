@@ -115,7 +115,7 @@ def author(span):
     path, first, last = span
     run = subprocess.run(["git", "blame", "--porcelain", "-L",
                           f"{first},{last}", "--", path],
-                         capture_output=True, text=True,
+                         capture_output=True, encoding="utf-8",
                          cwd=dup_lint.ROOT)
     shas = [line.split()[0] for line in run.stdout.splitlines()
             if re.match(r"^[0-9a-f]{40} ", line)]
@@ -123,7 +123,7 @@ def author(span):
     show = subprocess.run(["git", "log", "-1", "--date=short",
                            "--format=%h %ad %<(50,trunc)%s",
                           top[0][0]],
-                          capture_output=True, text=True,
+                          capture_output=True, encoding="utf-8",
                           cwd=dup_lint.ROOT) if top else None
     return show.stdout.strip() if show else ""
 
@@ -131,7 +131,7 @@ def author(span):
 def later(span_a, span_b):
     """The span of the two that the newer commit wrote."""
     stamp = [subprocess.run(["git", "log", "-1", "--format=%ct", "--",
-                             span[0]], capture_output=True, text=True,
+                             span[0]], capture_output=True, encoding="utf-8",
                             cwd=dup_lint.ROOT).stdout.strip() or "0"
              for span in (span_a, span_b)]
     return span_b if int(stamp[1]) >= int(stamp[0]) else span_a
@@ -142,7 +142,7 @@ def lizard_spans(paths):
     reports, or None when the tool is absent."""
     tool = shutil.which("lizard")
     run = subprocess.run([tool, "-Eduplicate"] + paths,
-                         capture_output=True, text=True,
+                         capture_output=True, encoding="utf-8",
                          cwd=dup_lint.ROOT) if tool else None
     out = collections.defaultdict(list) if run else None
     for line in run.stdout.splitlines() if run else []:
@@ -222,7 +222,7 @@ def savings(found, paths):
     total = collections.Counter()
     for path in paths:
         total[area(path)] += len((dup_lint.ROOT / path)
-                                 .read_text(errors="replace").splitlines())
+                                 .read_text("utf-8", "replace").splitlines())
     lines = collections.Counter()
     for path, numbers in copied.items():
         lines[area(path)] += len(numbers)
