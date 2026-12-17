@@ -35,9 +35,11 @@ writes are the bytes of this tree.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import pathlib
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -51,6 +53,8 @@ ORIGINS = ["agentic.devs", "code-buddy.devs"]
 URL = "https://github.com/leok7v/{}/blob/main/"
 TAKEN = ["notes", "okf", "CLAUDE.md"]
 PACKED = "STANDALONE-INSTALL.md"
+IGNORED = ["tmp/", "__pycache__/", ".transcripts/"]
+ATTRIBUTES = [".githooks/* text eol=lf", ".soul/* text eol=lf"]
 SOUL_SCRIPT = re.compile(r"\.soul/(\w+)\.py")
 
 
@@ -158,15 +162,24 @@ def kept(project, rel, text, refresh):
     return out
 
 
-def ignored(project):
-    """Add the scratch paths and the saved transcripts to .gitignore."""
-    ignore = project / ".gitignore"
-    lines = ignore.read_text("utf-8").splitlines() if ignore.exists() else []
-    wanted = ["tmp/", "__pycache__/", ".transcripts/"]
+def appended(project, rel, wanted):
+    """Add the wanted lines that a file of the project lacks. One line
+    for the report, or none."""
+    target = project / rel
+    lines = target.read_text("utf-8").splitlines() if target.exists() else []
     missing = [one for one in wanted if one not in lines]
     if missing:
-        put(ignore, "\n".join(lines + missing) + "\n")
-    return [f".gitignore ({' '.join(missing)} added)"] if missing else []
+        put(target, "\n".join(lines + missing) + "\n")
+    return [f"{rel} ({', '.join(missing)} added)"] if missing else []
+
+
+def lizard():
+    """The line of the report that asks for lizard, when the machine
+    does not have it."""
+    held = shutil.which("lizard") or importlib.util.find_spec("lizard")
+    return [] if held else ["lizard is absent, and a rule of the code runs "
+                            "it: pipx install lizard, or python3 -m pip "
+                            "install --user lizard"]
 
 
 def files(project, refresh):
@@ -178,7 +191,8 @@ def files(project, refresh):
         if kind == "seed-once":
             text = text.replace("<project>", project.name)
         if kind == "verbatim" and (not target.exists()
-                                   or target.read_text("utf-8") != text):
+                                   or target.read_bytes()
+                                   != text.encode("utf-8")):
             write(project, rel, text)
             written.append(rel)
         elif kind == "verbatim":
@@ -188,7 +202,8 @@ def files(project, refresh):
             written.append(rel)
         else:
             written.append(kept(project, rel, text, refresh))
-    return written + ignored(project)
+    return written + appended(project, ".gitignore", IGNORED) \
+        + appended(project, ".gitattributes", ATTRIBUTES)
 
 
 def hooks(project):
@@ -246,11 +261,11 @@ def install(project, refresh):
     else:
         written = files(project, refresh) + hooks(project)
         written += retired(project) if refresh else []
-        for line in written:
+        for line in written + lizard():
             print(f"  {line}")
         print(f"buddy: {len(written)} item(s) in {project}")
         if not refresh:
-            print("next: INSTALL.md steps 8 to 13: fill in notes.conf "
+            print("next: INSTALL.md steps 8 to 14: fill in notes.conf "
                   "and the project sections of CLAUDE.md, run every "
                   "gate, break one on purpose, report")
     return status

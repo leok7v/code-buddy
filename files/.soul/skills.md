@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -54,7 +54,7 @@ Swift skill is nearest for code with types and protocols.
 
 ## What each skill holds
 
-- `code-skill`, 871 lines:
+- `code-skill`, 885 lines:
   - "Cardinal rules"
   - "Single entry, single exit, and no flag that shadows state in scope"
   - "NEVER copy code and edit the copy; extract the shared part, then call it
@@ -95,10 +95,10 @@ Swift skill is nearest for code with types and protocols.
   - "Rust in this discipline, as functions over structs and enums with one
     exit"
 
-- `comment-skill`, 276 lines:
+- `comment-skill`, 282 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 765 lines:
+- `notes-skill`, 768 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -148,7 +148,7 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 617 lines:
+- `work-skill`, 624 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"
@@ -165,7 +165,7 @@ Swift skill is nearest for code with types and protocols.
   - "A subagent starts with the standard brief, because it has no trigger read
     and in a worktree no skills"
 
-- `context-skill`, 584 lines:
+- `context-skill`, 599 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read every file you change whole, and watch your own context"

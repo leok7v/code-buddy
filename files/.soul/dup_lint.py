@@ -27,7 +27,6 @@ with no commit has no diff, and the first commit is the baseline.
 from __future__ import annotations
 
 import re
-import subprocess
 import sys
 
 import okfconf
@@ -41,7 +40,6 @@ COVERED = okfconf.many(CONF, "covered")
 SUFFIX = tuple(okfconf.many(CONF, "source_suffix"))
 SKIPPED = tuple(okfconf.many(CONF, "vendored") + okfconf.many(CONF,
                                                               "generated"))
-HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?")
 WORDY = re.compile(r"[A-Za-z0-9]")
 SPACE = re.compile(r"\s+")
@@ -113,23 +111,6 @@ def index(rows_by_path):
     return out
 
 
-def added(staged):
-    """{path: {lineno}} for each line the diff adds."""
-    cmd = ["git", "diff", "--unified=0"] + (["--staged"] if staged else [])
-    text = subprocess.run(cmd, capture_output=True, encoding="utf-8",
-                          cwd=ROOT).stdout
-    out = {}
-    path = None
-    for line in text.splitlines():
-        hunk = HUNK.match(line)
-        if line.startswith("+++ "):
-            path = line[6:] if line.startswith("+++ b/") else None
-        elif hunk and path:
-            first, count = int(hunk.group(1)), int(hunk.group(2) or "1")
-            out.setdefault(path, set()).update(range(first, first + count))
-    return out
-
-
 def apart(where, path, i, size):
     """Whether a place is another run than the one at `path`, `i`."""
     return where[0] != path or abs(where[1] - i) >= size
@@ -164,7 +145,8 @@ def merged(hits):
 
 def main(argv):
     paths = sources()
-    diff = added("--staged" in argv) if okfconf.committed(ROOT) else {}
+    diff = okfconf.added(ROOT, "--staged" in argv) \
+        if okfconf.committed(ROOT) else {}
     touched = [p for p in paths if p in diff]
     rows_by_path = table(paths) if touched else {}
     places = index(rows_by_path)

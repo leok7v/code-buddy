@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-13, origin commit df8b2ed -->
+<!-- generated 2026-12-16, origin commit eb67315 -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
@@ -112,6 +112,11 @@ in a gate is a gate that does not hold. Copy from the block.
    `.gitignore` when they are absent. No repo tracks its saved
    transcripts.
 
+   Add the lines `.githooks/* text eol=lf` and `.soul/* text eol=lf` to
+   `.gitattributes` when they are absent. Git for Windows writes a
+   checkout with line ends of two bytes, and a hook with such line ends
+   does not run.
+
 7. Run `git config core.hooksPath .githooks`. Skip this step when
    there is no `.git`, and say so in the report. Tell Human that the
    command is owed after `git init`. Until then no gate reads a
@@ -123,7 +128,13 @@ in a gate is a gate that does not hold. Copy from the block.
    find in the repo. Leave `docstrings` empty. Human turns it on for a
    Python tree when the docstrings are ready for the prose gate.
 
-9. Run every gate with `--root .` and get exit 0: `okf_lint.py`,
+9. Check `lizard`: run `lizard --version`, then
+   `python3 -m lizard --version`. When both fail, ask Human one time
+   for a yes to install it. With a yes, run `pipx install lizard`, or
+   `python3 -m pip install --user lizard` where `pipx` is absent. With
+   a no, set `lizard off` in `notes.conf`.
+
+10. Run every gate with `--root .` and get exit 0: `okf_lint.py`,
    `comment_lint.py`, `dup_lint.py`, `ste_lint.py`, `term_lint.py`,
    each as
    `python3 .soul/<gate> --root .`. A fault is yours to clear. The
@@ -131,19 +142,19 @@ in a gate is a gate that does not hold. Copy from the block.
    one: a `File` concept in `notes/files/`, one paragraph, bound to the
    source by its URL in `sources:`.
 
-10. Break one gate on purpose. Add a comment line to a covered source
+11. Break one gate on purpose. Add a comment line to a covered source
     and stage the file. Run `.githooks/pre-commit` and see the
-    refusal. Then restore the file and unstage it.
+    refusal. Then run `git restore --staged --worktree <file>`.
 
-11. Break the message gate on purpose. Write a commit message with a
+12. Break the message gate on purpose. Write a commit message with a
     semicolon to a file under `tmp/`. Run `.githooks/commit-msg` with
     the path of that file, and see the refusal.
 
-12. Report to Human: the files written, the files kept and the values
-    you chose in `notes.conf`. Report the refusals of steps 10 and 11.
+13. Report to Human: the files written, the files kept and the values
+    you chose in `notes.conf`. Report the refusals of steps 11 and 12.
     Do not commit. Human looks first, then commits.
 
-13. Tell Human to start a new session for the next task. The session
+14. Tell Human to start a new session for the next task. The session
     that did the install did no trigger, so no rule of `AGENT.md` is
     in its context. If Human gives a task in this session, do the
     trigger of `AGENT.md` first, whole.

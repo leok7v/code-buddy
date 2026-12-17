@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""SessionStart hook for a project, four prints with no logic.
+"""SessionStart hook for a project, four prints.
+
+    session_start.py            the prints of a session start
+    session_start.py --prompt   one line on the length of a reply, for
+                                the UserPromptSubmit hook
 
 The first print names the three files to read whole. A line after it
 names the standing orders of Human when the bundle has them. The
@@ -9,17 +13,26 @@ summary.md under .transcripts/.
 
 A checkout with AGENT.md and no skills gets one line before the four:
 a refresh is owed. A repo whose git does not run the hooks of
-.githooks/ gets one line that names the command. The prints stay
-under 5 KB, because the harness moves a larger print to a file. The
-root is CLAUDE_PROJECT_DIR, else the cwd.
+.githooks/ gets one line that names the command. A machine with no
+lizard gets one line with the install command, unless notes.conf has
+`lizard off`.
+
+After a compaction the context is empty, so the record of what the
+session read is deleted. notes_for.py then asks for each read again.
+
+The prints stay under 5 KB, because the harness moves a larger print
+to a file. The root is CLAUDE_PROJECT_DIR, else the cwd.
 """
 
 from __future__ import annotations
 
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
+
+import okfconf
 
 BRIEF = ("### #", "Status:", "Waits on:", "Next step:")
 TAIL = 12
@@ -31,6 +44,12 @@ OWED = ("== THE SKILLS ARE ABSENT IN THIS CHECKOUT. AGENT.md orders you "
 UNHOOKED = ("== GIT DOES NOT RUN THE HOOKS OF .githooks/ HERE, so no gate "
             "reads a commit. Run `git config core.hooksPath .githooks`, "
             "then tell Human ==")
+NO_LIZARD = ("== LIZARD IS ABSENT, and a cardinal rule runs it over each "
+             "change. Ask Human one time for a yes, then run `{}`. If Human "
+             "says no, set `lizard off` in notes.conf ==")
+REPLY = ("== a reply is at most 10 lines: the result, then what you need "
+         "from Human. No bold list, no header. Longer only when Human asks "
+         "for a report ==")
 
 
 def brief(tasks):
@@ -58,13 +77,32 @@ def unhooked(root):
     return out
 
 
-def main():
-    root = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
+def unmeasured(root):
+    """The line that asks for lizard, with the install command of this
+    machine, when the tool is absent and the project did not refuse
+    it."""
+    wanted = okfconf.one(okfconf.read(root), "lizard", "on") != "off" \
+        and not okfconf.lizard()
+    install = "pipx install lizard" if shutil.which("pipx") else \
+        f"{pathlib.Path(sys.executable).stem} -m pip install --user lizard"
+    return [NO_LIZARD.format(install)] if wanted else []
+
+
+def forget(root, payload):
+    """Delete the record of what a session read, after a compaction."""
+    name = payload.get("session_id", "")
+    if payload.get("source") == "compact" and name:
+        (root / "tmp" / "notes_said" / name).unlink(missing_ok=True)
+
+
+def started(root):
+    """The lines of the four prints."""
     tasks = root / "notes" / "tasks.md"
     state = root / "tmp" / "STATE.md"
     owed = (root / "AGENT.md").exists() and not (root / SKILL).exists()
     lines = [OWED] if owed else []
     lines += [UNHOOKED] if unhooked(root) else []
+    lines += unmeasured(root)
     lines.append("== on the trigger: read AGENT.md, SOUL.md and "
                  ".soul/skills.md whole, before any task work ==")
     if (root / ORDERS).exists():
@@ -84,9 +122,18 @@ def main():
     lines += [f"== the newest summary of a past segment: "
               f"{one.relative_to(root).as_posix()}; read it whole =="
               for one in newest]
+    return lines
+
+
+def main(argv):
+    root = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
+    lines = [REPLY]
+    if "--prompt" not in argv:
+        forget(root, okfconf.payload())
+        lines = started(root)
     print("\n".join(lines))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

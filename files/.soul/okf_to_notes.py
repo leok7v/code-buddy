@@ -117,7 +117,7 @@ def left():
                           "--", ".",
                           *(f":(exclude,glob)**/{one}" for one in sorted(KEPT)),
                           *(f":(exclude){one}" for one in vendored),
-                          ":!.soul", ":!.githooks"],
+                          ":!.soul", ":!.githooks", ":!.claude/skills"],
                          cwd=ROOT, capture_output=True, encoding="utf-8")
     return [one for one in run.stdout.split()
             if PATH.search((ROOT / one).read_text("utf-8", "replace")

@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -24,7 +24,17 @@ The full rule, with the pipe that breaks the chain, is in
 
 ## Let lizard say what to decompose
 
-Run `lizard` over what you changed. The tool reports the cyclomatic
+Run `lizard` over what you changed. No warning does not end the step.
+List the 5 functions with the highest complexity, and read each one:
+
+    lizard --csv <paths> | sort -t, -k2 -nr | head -5
+
+Write `python3 -m lizard` when the program is not on the PATH. When the
+tool is absent, ask Human one time for a yes to install it. The line is
+`pipx install lizard`. With a no, set `lizard off` in `notes.conf`, and
+the session start asks no more. No gate refuses a commit for a count.
+
+The tool reports the cyclomatic
 complexity, the length and the parameter count of each function, and
 warns on the ones out of band. Those warnings are not thresholds to
 satisfy. No number makes a function good. A function that you rewrite
@@ -38,6 +48,10 @@ scores. Two more signs are in
 coding-philosophy: more than 3 levels
 of nesting, and more than 50 lines of body. Each is a reason to look,
 not a limit to meet.
+
+One project of 156 functions had no warning at the default limits. The
+list of the highest counts led to two functions at 11, and three loops
+in them were one helper.
 
 ## When you cannot satisfy a rule
 

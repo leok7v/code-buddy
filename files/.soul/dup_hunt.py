@@ -14,7 +14,7 @@ For each block the hunt asks `git blame` which commit wrote most of
 the later place. That commit made the copy.
 
 The report counts the blocks per commit, so the history shows who
-made the most copies. When `lizard` is on the PATH, the hunt runs
+made the most copies. When `lizard` is on the machine, the hunt runs
 `lizard -Eduplicate` over the same sources and marks each block that
 it found too. The report is markdown on stdout, the largest block
 first. The hunt only reads, and it exits 0. `--suffix` keeps the
@@ -31,11 +31,11 @@ from __future__ import annotations
 
 import collections
 import re
-import shutil
 import subprocess
 import sys
 
 import dup_lint
+import okfconf
 
 MANY = 8
 TOP = 40
@@ -140,8 +140,8 @@ def later(span_a, span_b):
 def lizard_spans(paths):
     """{path: [(first, last)]} of every block `lizard -Eduplicate`
     reports, or None when the tool is absent."""
-    tool = shutil.which("lizard")
-    run = subprocess.run([tool, "-Eduplicate"] + paths,
+    tool = okfconf.lizard()
+    run = subprocess.run(tool + ["-Eduplicate"] + paths,
                          capture_output=True, encoding="utf-8",
                          cwd=dup_lint.ROOT) if tool else None
     out = collections.defaultdict(list) if run else None

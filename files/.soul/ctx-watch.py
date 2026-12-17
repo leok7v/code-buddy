@@ -117,7 +117,8 @@ def main():
             pct = used * 100 // max(window, 1)
             head = f"ctx {used // 1000}k {pct}%"
             if not said and pct < marks[0]:
-                print(f"{head} (watching for {marks[0]}%)", flush=True)
+                print(f"{head} (watching for {marks[0]}%)",
+                      file=sys.stderr, flush=True)
                 said.add(0)
             for level in marks:
                 if pct >= level and level not in said:

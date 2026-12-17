@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -23,10 +23,17 @@ the file here.
   session of many hours. The reports were correct and each held three
   times what Human needed to decide. A reader who is treated as slow
   stops reading, and then misses the one line that needed an answer.
- Human rejected, in every project, replies that read as
-corporate or hedged or that carried Unicode decoration. A bundle that
-hardcodes one person's name does not transfer to another person or
-another agent, so the name is a lookup at session start.
+
+- A session read these rules and then wrote reports of 20 to 30 lines
+  with bold lists, in two runs of one project. A rule read 100K tokens
+  ago is weak. So the hook on `UserPromptSubmit` prints it each time.
+
+- Human rejected, in every project, replies that read as
+  corporate or hedged or that carried Unicode decoration.
+
+- A bundle that hardcodes one person's name does not transfer to
+  another person or another agent, so the name is a lookup at session
+  start.
 
 **How to apply:** keep a reply concise, concrete and plain. When two
 ways to say a thing exist, pick the shorter and more direct one. The

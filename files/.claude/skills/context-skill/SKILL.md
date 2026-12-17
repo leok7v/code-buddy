@@ -7,7 +7,7 @@ description: "The context: reading by tier, whole-file reads, the watcher,
 
 # context-skill
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -38,7 +38,14 @@ so `transcripts-search-skill` reaches it when a question needs it.
 The project's `.claude/settings.json`, a seed-once stub of the
 installer, registers a SessionStart hook with no matcher, so it runs on
 startup, clear, resume and compact. The hook runs
-`.soul/session_start.py`: four prints, no logic.
+`.soul/session_start.py`: four prints.
+
+After a compaction the hook also deletes the record of what the session
+read. Until the session reads `AGENT.md` again, `notes_for.py` refuses
+each `Edit` and each `Write` in the project, apart from `./tmp`.
+
+A second entry, on `UserPromptSubmit`, prints one line with each
+message of Human: the length of a reply.
 
 The first is one line that names the three files to read whole:
 `AGENT.md`, `SOUL.md` and `.soul/skills.md`. The second is the brief of
@@ -56,7 +63,15 @@ The rule stands when the hook does not run: steps 2 to 6 are the
 session's duty, hook or no hook. The hook `bin/suggest` in
 `~/.claude/settings.json` (matcher startup) keeps its role. Both run.
 
-**Why:** a headless run did its work in one minute and then sat for
+**Why:** a session went on with an edit and a commit straight after a
+compaction, and read `AGENT.md` after them. The summary of the harness
+says to resume directly. The record of the reads also outlived the
+compaction, so no refusal came back.
+
+A watcher that expired each 30 minutes got a reply each time. Three of
+the replies repeated one open question.
+
+A headless run did its work in one minute and then sat for
 half an hour. Its watcher was a `Monitor`, and the run could not end
 while the watcher ran. A session in a fresh install found that the
 tool has no option that keeps a monitor for good. The watcher ends at
@@ -208,8 +223,8 @@ command.
 
 The watcher writes these lines, and nothing else:
 
-- `ctx NNNk NN% (watching for 90%)`, once at start, below 90 percent.
-  No action.
+- `ctx NNNk NN% (watching for 90%)`, once at start, on stderr. The line
+  is in the output file of the monitor and makes no event.
 
 - `ctx NNNk NN% -- past 90%`, `past 95%`, `past 99%`, once each. The
   95 percent line also says to save the transcript. Each

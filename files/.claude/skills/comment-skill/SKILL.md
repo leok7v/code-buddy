@@ -7,7 +7,7 @@ description: "The comment rule and its gate: zero added comment lines, the
 
 # comment-skill
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 Read this file whole before you write a comment or move one to the bundle. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -17,8 +17,11 @@ its home is `github.com/leok7v/code-buddy`. Do not edit the file here.
 
 Zero added comment lines, attended or unattended. The gate is
 `python3 .soul/comment_lint.py --root .` at exit 0
-before you declare any source edit done. The gate fails on any added
-comment line (`MAX_ADDED = 0`), a block over 4 lines, a ratio over 25
+before you declare any source edit done.
+
+The gate fails on any added
+comment line (`MAX_ADDED = 0`), a block comment and a KDoc or a Javadoc
+line too. The gate also fails on a block over 4 lines, a ratio over 25
 percent, or a narration marker. The markers include "measured", "used
 to", "previously", "instead of the old", "this session" and "the
 sweep". A fault is yours to clear: delete the comment, write the prose
@@ -242,6 +245,9 @@ size_t n_elems = foo_count(h) / sizeof(elem_t);
   source. The gate failed on the five lines and named no remedy. With
   the hook on, git refused the commit of the person who owns the
   source.
+
+- The gate read only lines that start with `//`. A KDoc block of 7
+  lines passed it with 0 faults.
 
 - The gate is mutation-checked: five narrating lines appended to a
   source file produced five faults and exit 1

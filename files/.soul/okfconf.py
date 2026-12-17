@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
+
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
 def root(argv):
@@ -59,11 +64,38 @@ def tracked(root, new=False):
         if run.returncode == 0 else None
 
 
+def added(root, staged):
+    """{path: {lineno}} for each line the diff at the root adds."""
+    cmd = ["git", "diff", "--unified=0"] + (["--staged"] if staged else [])
+    text = subprocess.run(cmd, capture_output=True, encoding="utf-8",
+                          errors="replace", cwd=root).stdout
+    out = {}
+    path = None
+    for line in text.splitlines():
+        hunk = HUNK.match(line)
+        if line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else None
+        elif hunk and path:
+            first, count = int(hunk.group(1)), int(hunk.group(2) or "1")
+            out.setdefault(path, set()).update(range(first, first + count))
+    return out
+
+
+def lizard():
+    """The command that runs lizard here, as a list, or an empty list.
+    An install with pip can leave the program outside the PATH, and the
+    module still runs."""
+    tool = shutil.which("lizard")
+    module = [sys.executable, "-m", "lizard"] \
+        if importlib.util.find_spec("lizard") else []
+    return [tool] if tool else module
+
+
 def payload():
     """The payload the harness gives a hook on stdin, as a dict. An
-    empty or a broken payload is an empty dict."""
+    empty or a broken payload is an empty dict, and so is a terminal."""
     try:
-        out = json.load(sys.stdin)
+        out = {} if sys.stdin.isatty() else json.load(sys.stdin)
     except ValueError:
         out = {}
     return out if isinstance(out, dict) else {}

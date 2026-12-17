@@ -40,6 +40,10 @@ with each whole-file `Read`.
 A project whose settings have only the hook after the call gets the
 notes there, as before.
 
+An `Edit` or a `Write` of a file of the project is refused until the
+session read AGENT.md. A compaction empties the record, so the refusal
+holds after it too.
+
 The root is CLAUDE_PROJECT_DIR, else the cwd. The script prints nothing
 for a file that is not a source, and the exit status is 0 in every
 mode.
@@ -57,6 +61,8 @@ import sys
 import okfconf  # noqa: E402
 
 PAYLOAD = okfconf.payload() if "--hook" in sys.argv else {}
+READER = "-".join(filter(None, [PAYLOAD.get("session_id", ""),
+                                PAYLOAD.get("agent_id", "")]))
 HOME = okfconf.toplevel((PAYLOAD.get("tool_input") or {})
                         .get("file_path") or ".") \
     or os.environ.get("CLAUDE_PROJECT_DIR")
@@ -271,9 +277,7 @@ def hooked():
     deep = edit and event != BEFORE
     rel = relative(name) if name and (plain or deep) else ""
     whole = not edit and "offset" not in tool and "limit" not in tool
-    reader = "-".join(filter(None, [payload.get("session_id", ""),
-                                    payload.get("agent_id", "")]))
-    again = bool(rel) and said(reader, f"{event} {rel}")
+    again = bool(rel) and said(READER, f"{event} {rel}")
     return "" if again and not whole else rel, plain, deep, event
 
 
@@ -306,9 +310,32 @@ def said(session, key):
     return bool(session) and key in seen
 
 
-KNOWN = heard("-".join(filter(None, [PAYLOAD.get("session_id", ""),
-                                     PAYLOAD.get("agent_id", "")]))) \
-    if PAYLOAD else set()
+KNOWN = heard(READER) if PAYLOAD else set()
+
+
+def refusing(tools):
+    """Whether this run is a hook before a call of one of the tools. The
+    reader has an id, and the project keeps the refusals on."""
+    return PAYLOAD.get("hook_event_name") == BEFORE \
+        and PAYLOAD.get("tool_name") in tools and bool(READER) \
+        and okfconf.one(okf_lint.CONF, "notes_first", "on") != "off"
+
+
+def untriggered():
+    """The refusal of an edit by a session that did not read AGENT.md
+    since its start or its last compaction, or ''. Scratch under ./tmp,
+    a subagent and another checkout get no refusal."""
+    name = (PAYLOAD.get("tool_input") or {}).get("file_path", "")
+    rel = relative(name) if refusing(EDITS) else ""
+    home = os.environ.get("CLAUDE_PROJECT_DIR")
+    mine = bool(home) and pathlib.Path(home).resolve() == ROOT
+    late = rel and mine and not PAYLOAD.get("agent_id") \
+        and not rel.startswith("tmp/") and (ROOT / "AGENT.md").is_file() \
+        and "read AGENT.md" not in heard(READER)
+    return ("trigger: read AGENT.md whole, with the Read tool, before you "
+            f"change {rel}. Then do the rest of its section 2. A summary "
+            "holds the work and not the rules. Then make the edit "
+            "again.") if late else ""
 
 
 def owed(bound):
@@ -317,15 +344,13 @@ def owed(bound):
     first line is put on record. A reader with no id, a source with no
     File concept and a project with `notes_first off` get no refusal."""
     tool = PAYLOAD.get("tool_input") or {}
-    reader = "-".join(filter(None, [PAYLOAD.get("session_id", ""),
-                                    PAYLOAD.get("agent_id", "")]))
-    live = PAYLOAD.get("hook_event_name") == BEFORE \
-        and PAYLOAD.get("tool_name") == "Read" and bool(reader) \
-        and okfconf.one(okf_lint.CONF, "notes_first", "on") != "off"
-    rel = relative(tool.get("file_path", "")) if live else ""
-    if rel.startswith("notes/files/") and int(tool.get("offset") or 1) <= 1:
-        said(reader, f"note {rel}")
-    seen = heard(reader) if rel else set()
+    rel = relative(tool.get("file_path", "")) if refusing({"Read"}) else ""
+    first = int(tool.get("offset") or 1) <= 1
+    if first and rel.startswith("notes/files/"):
+        said(READER, f"note {rel}")
+    elif first and rel == "AGENT.md":
+        said(READER, f"read {rel}")
+    seen = heard(READER) if rel else set()
     missing = [p.relative_to(ROOT).as_posix() for p in bound.get(rel, [])
                if p.parent.name == "files"
                and f"note {p.relative_to(ROOT).as_posix()}" not in seen]
@@ -364,7 +389,7 @@ def answered(argv, bound):
 
 def main(argv):
     bound = bindings()
-    refusal = owed(bound) if "--hook" in argv else ""
+    refusal = owed(bound) or untriggered() if "--hook" in argv else ""
     lines, event = ([], AFTER) if refusal else answered(argv, bound)
     text = "\n".join(lines)
     if refusal:

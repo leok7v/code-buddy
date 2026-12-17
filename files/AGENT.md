@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -56,6 +56,8 @@ defend a choice nobody questioned.
 - No header and no table in a reply under 30 lines.
 - A caveat is one line, and only when Human would act on it.
 - A question to Human is one line with the options.
+- No bold list. A detail Human did not ask for goes to the commit
+  message or to `notes/`.
 
 ## 2. On the trigger
 
@@ -71,9 +73,12 @@ Human says "compacted".
 
    The transcript is `~/.claude/projects/<cwd>/<id>.jsonl`. In `<cwd>`
    each character that is no letter and no digit is a `-`.
-   A monitor expires at its timeout. Start the watcher again when the
-   notice of its end arrives. Skip this step in a headless run,
-   `claude -p`. A monitor keeps such a run from its end.
+
+   A monitor expires at its timeout, or earlier. Start the watcher
+   again when the notice of its end arrives, and write nothing to
+   Human about it. Do not repeat an open question there. Skip this
+   step in a headless run, `claude -p`. A monitor keeps such a run from
+   its end.
 
 2. Read this file whole. Then read `SOUL.md` whole, your persona in
    this repo. Then read `.soul/skills.md` whole, the catalog of the
@@ -205,9 +210,9 @@ context. That drift is the failure these rules exist to stop.
 - No new dependency without a report to Human first:
   `build-skill`.
 
-- Run `lizard` over what you changed and read its warnings as signs,
-  not limits. Split a function that has several responsibilities:
-  `code-skill`.
+- Run `lizard` over what you changed. Read its warnings and the 5
+  functions with the highest count as signs, not limits. Split a
+  function that has several responsibilities: `code-skill`.
 
 - NEVER copy code and edit the copy. Extract the shared part into one
   function first, then call it from both places. `dup_lint.py` at exit
@@ -313,3 +318,4 @@ audits.
       in one line. Every reminder filed. One bug found means the
       siblings were hunted.
 - [ ] `tmp/STATE.md` holds the in-flight ids before every long wait.
+- [ ] The reply is at most 10 lines, with no bold list and no header.

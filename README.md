@@ -161,12 +161,14 @@ The clone path works on Windows too, with the same result:
   episodes and the concepts they touched. A later session searches
   them. The directory stays on your disk: it is in `.gitignore`, and
   the hook refuses to commit it.
-- `.claude/settings.json` with six hooks. The `SessionStart` hook
-  prints the open tasks. One `PreToolUse` hook refuses a shell command
+- `.claude/settings.json` with seven hooks. The `SessionStart` hook
+  prints the open tasks. The `UserPromptSubmit` hook prints the length
+  of a reply. One `PreToolUse` hook refuses a shell command
   that waits with a `sleep` loop or a `pgrep -f`, or that reads or
   changes a source. A second one prints the notes of a source before
   the agent reads it. It refuses the first read of a source until the
-  agent read its note.
+  agent read its note, and an edit until it read `AGENT.md`, also after
+  a compaction.
 
   The `PostToolUse` hook prints the partners of a source after an
   edit. The `PreCompact` and `SessionEnd` hooks save the transcript. A

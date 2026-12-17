@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-13, origin commit eb67315 -->
+<!-- generated 2026-12-16, origin commit 68ecb1f -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -262,6 +262,9 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `.soul/`, `.githooks/`, `core.hooksPath` | the gates and the two hooks in a project, `pre-commit` and `commit-msg`, and the git config key that points git at them |
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
 | `notes_first` | the key of `notes.conf` that turns off the refusal of a source read before its `File` concept, with the value `off` |
+| `lizard off` | the line of `notes.conf` that says Human wants no `lizard`; the session start then does not ask |
+| `UserPromptSubmit` | the hook event that runs with each message of Human |
+| `.gitattributes` | the file that tells git the line ends of a path |
 | `siblings.<role>`, `above.<role>`, `twin_suffix` | the keys of `notes.conf` that name a sibling set, the shared files above it, and the suffixes of a platform pair |
 | `PreToolUse` | the hook event that runs before a tool call; exit 2 refuses the call and shows the reason to the agent |
 | `PostToolUse`, `additionalContext` | the hook event that runs after a tool call, and the field of its answer that reaches the context |
