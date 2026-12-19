@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-18, origin commit 02d6fc0 -->
+<!-- generated 2026-12-19, origin commit 19219c3 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -179,7 +179,7 @@ Swift skill is nearest for code with types and protocols.
   - "A subagent starts with the standard brief, because it has no trigger read
     and in a worktree no skills"
 
-- `context-skill`, 649 lines:
+- `context-skill`, 651 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read what a change reaches, and watch your own context"

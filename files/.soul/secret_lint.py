@@ -4,7 +4,7 @@
     secret_lint.py [--root <project>] [--staged] [<file>...]
 
 A secret is found by its shape. The first shapes are the tokens of
-GitHub, Hugging Face, Slack, Google and AWS, and a key that starts with
+GitHub, Hugging Face, Slack, Google and AWS, and a word that starts with
 `sk-`. A private key block and a bearer token are shapes too. The last
 shape is a quoted value of 12 characters or more, assigned to a name
 such as password, secret, token or api key. The shape of a token is the
@@ -39,7 +39,8 @@ KINDS = [
     ("github token", r"gh[pousr]_[A-Za-z0-9]{36,}"),
     ("github token", r"github_pat_[A-Za-z0-9_]{40,}"),
     ("hugging face token", r"hf_[A-Za-z0-9]{30,}"),
-    ("api key", r"sk-[A-Za-z0-9_-]{20,}"),
+    ("api key", r"(?:(?<![A-Za-z0-9])|(?<=\\[nrt])|(?<=%[0-9A-Fa-f]{2}))"
+                r"sk-[A-Za-z0-9_-]{20,}"),
     ("aws key", r"AKIA[0-9A-Z]{16}"),
     ("google key", r"AIza[0-9A-Za-z_-]{35}"),
     ("slack token", r"xox[baprs]-[A-Za-z0-9-]{10,}"),

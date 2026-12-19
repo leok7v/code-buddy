@@ -40,7 +40,7 @@ import tempfile
 import dup_lint
 import okfconf
 
-PAGE = 28000
+PAGE = 20000
 MANY = 12
 SAME = 3
 LONG = 200

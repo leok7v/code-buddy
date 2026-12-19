@@ -8,7 +8,7 @@ description: "The context: reading by tier, a function with its reach before
 
 # context-skill
 
-<!-- generated 2026-12-18, origin commit 02d6fc0 -->
+<!-- generated 2026-12-19, origin commit 19219c3 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -292,18 +292,20 @@ That mark is the last chance to choose what to read.
 ## The reading budget
 
 Swift and Metal cost 2.5 chars of a print per token. The harness cuts a
-print of a command at 30K characters, so `reach.py` writes pages of 28K.
-A page is near 11K tokens. The budget decides which function you change
+print of a command at 30K characters, so `reach.py` writes pages of 20K.
+Run it alone in its command, because a second print can pass the cap. A
+page is near 8K tokens. The budget decides which function you change
 now. The budget never permits an edit with a part of the reach.
 
 **Why:**
 
 - The first rule was "read every file you edit whole". A replay of 9
   commits in two repos of C, Swift and Metal gave the reach 33 percent
-  of the tokens of the whole files. Two headless sessions per task, over
-  3 tasks, gave the same behaviour under both rules. The context grew by
-  190K tokens under the first rule and by 119K under the reach, summed
-  over the tasks. One run per cell, measured 2026-12-18.
+  of the tokens of the whole files. Headless sessions did 3 tasks, one
+  session per task and rule, and the behaviour was the same under each
+  rule. Summed over the tasks, the context grew by 189K tokens under the
+  first rule and by 144K under this one, measured 2026-12-18. A
+  prototype that printed less gave 119K.
 
 - The size of the set against the size of the file, in a Swift project
   of 8040 functions. In files of over 500 lines the set is smaller for
