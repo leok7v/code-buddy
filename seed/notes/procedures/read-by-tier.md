@@ -1,7 +1,7 @@
 ---
 type: Procedure
 title: Read by tier on the trigger, against a tokens-per-file table
-description: Three tiers of whole-file reads and a table of measured tokens
+description: Three tiers of reads and a table of measured tokens
   per file as the budget. This file owns the tier 1 list and the project's
   file lists; ctx_cost.py fills the table. Seed-once.
 skill: context 2
@@ -11,14 +11,18 @@ generated: { by: claude/fable, at: 2026-10-22T22:00:00Z }
 TIER 1, on the trigger, whole, one file per `Read`, before any task
 work: `AGENT.md`, `.soul/skills.md`, `notes/index.md`, and the seam
 files this file lists.
+Of a source over 500 lines read its `File` concept and its outline, not
+the file, per `context-skill`.
+
 Then every concept `grep -rl <basename> notes/` returns for the files the
 task names. The cost is about a tenth of the window. Do not trim it or
 sample it. Do not delegate it to a subagent that returns a summary.
 
-TIER 2, whole, the moment the task enters a layer: that layer's files
-and every `Constraint` whose `sources:` names one of them. TIER 3,
-whole, when a call site or an edit lands in a heavy module. Read that
-file, then its area as the seam demands, and the test that gates it.
+TIER 2, the moment the task enters a layer. Read the `File` concept and
+the outline of each of its files. Read every `Constraint` whose
+`sources:` names one of them. TIER 3, when a call site or an edit lands
+in a heavy module. Read each function the task enters with its reach,
+and the test that gates it.
 
 ---
 
@@ -27,29 +31,29 @@ file, then its area as the seam demands, and the test that gates it.
 Source, the project's seam files: <!-- the project lists them here -->.
 The test that a file belongs has two parts. Every task crosses it, and
 a bug in it lived in a contract between two files that both looked
-right alone. Read each file with the Read tool, one file per call,
-whole, in sequence. A parallel batch is not measured (see below).
+right alone. Read a file of up to 500 lines with the Read tool, whole,
+one per call. Of a longer one read the concept and the outline.
 
 Then read `notes/tasks.md`, and `tmp/STATE.md` when it exists. Re-create
 every open task in the harness task list, the number first in the
 subject (`AGENT.md`, the trigger).
 
-## Tier 2: read whole when the task enters the layer
+## Tier 2: when the task enters the layer
 
 Must-know detail, by layer. The moment a task names a file in a layer,
-read that file and its layer-mates, whole, before you edit. The
+read its concept, its outline and those of its layer-mates. The
 project's layers: <!-- the project lists its layers and their files
 here -->. Every `notes/constraints/` concept whose `sources:` names a
 file in the layer belongs to that layer.
 
-## Tier 3: read whole when a call site or an edit lands in the file
+## Tier 3: when a call site or an edit lands in the file
 
 The heavy self-contained modules behind stable seams, each gated by its
-own tests. Nothing here is read on the trigger. When an edit, a debug
-session or a line of reasoning reaches a call into one of them, read
-that file whole. Then read the rest of its module as the seam demands,
-and the test file that gates it. The seam rule holds inside a module.
-Never take a partial read of it.
+own tests. Nothing here is read on the trigger. An edit, a debug
+session or a line of reasoning can reach a call into one of them. Read
+the function it enters then, with its reach. Go on into the module as the
+contract demands, and read the test that gates it. The seam rule holds
+inside a module.
 
 `notes/findings/`, `notes/decisions/`, `notes/references/` and `notes/files/`
 are tier 3. Read only what `grep -rl` returns for a file in hand, or a
@@ -79,14 +83,12 @@ The transcript path is `~/.claude/projects/<cwd>/<session>.jsonl`,
 the same file the context watcher reads. In `<cwd>` each character
 that is no letter and no digit is a `-`, on Windows too.
 
-**Why:** the whole-read discipline is not repealed. What changed is
-WHICH files are read on the trigger. A flat "read the core source"
+**Why:** a flat "read the core source"
 list, written when the directories were a third of their size, read
 809K into a 1M window on 2026-09-04. The task then ran in the 19
-percent that was left, the state the tier 1 read exists to prevent. A
-tier 2 or 3 file is still read whole, and still before the edit. The
-read happens when the task reaches the file, which is when its
-invariants are the ones in play.
+percent that was left, the state the tier 1 read exists to prevent. The
+read of a function and its reach happens when the task gets there, which
+is when its invariants are the ones in play.
 
 ## Tokens per file
 

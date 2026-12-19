@@ -2,7 +2,7 @@
 """Install the discipline of AGENT.md into a repo, from this tree.
 
     buddy install [<project>]   write every file; refuses a project that
-                                has notes/, okf/ or CLAUDE.md
+                                has notes/ or okf/
     buddy refresh [<project>]   write the verbatim files again, seed the
                                 stubs the project lacks, replace the soul
                                 block of CLAUDE.md, upgrade an older
@@ -51,7 +51,7 @@ BLOCK = re.compile(r"<!-- soul -->\n.*?<!-- /soul -->\n", re.S)
 OLD_SOUL = "<!-- generated "
 ORIGINS = ["agentic.devs", "code-buddy.devs"]
 URL = "https://github.com/leok7v/{}/blob/main/"
-TAKEN = ["notes", "okf", "CLAUDE.md"]
+TAKEN = ["notes", "okf"]
 PACKED = "STANDALONE-INSTALL.md"
 IGNORED = ["tmp/", "__pycache__/", ".transcripts/"]
 ATTRIBUTES = [".githooks/* text eol=lf", ".soul/* text eol=lf"]
@@ -119,32 +119,51 @@ def merged(wanted, held):
     return kept_ones + wanted
 
 
+def allowed(wanted, held):
+    """The permissions of a settings file with each allow rule of the
+    stub that it lacks, or None when it lacks none. The rules that the
+    project wrote stay, and a deny rule of the project still wins."""
+    have = held.get("allow", [])
+    missing = [one for one in wanted.get("allow", []) if one not in have]
+    return {**held, "allow": have + missing} if missing else None
+
+
 def hooked(project, rel, text):
     """Lay the hook entries of the stub over a settings file. The entries
-    of the install are replaced, and every other entry stays."""
+    of the install are replaced, and every other entry stays. Each other
+    key of the stub is added when the file lacks it."""
     target = project / rel
     try:
         mine = json.loads(target.read_text("utf-8"))
     except ValueError:
         mine = None
-    wanted = json.loads(text).get("hooks", {})
+    stub = json.loads(text)
+    wanted = stub.get("hooks", {})
     held = mine.get("hooks", {}) if isinstance(mine, dict) else {}
     fresh = {event: merged(entries, held.get(event, []))
              for event, entries in wanted.items()}
     changed = sorted(event for event in fresh
                      if fresh[event] != held.get(event))
+    extra = {key: value for key, value in stub.items()
+             if key != "hooks" and isinstance(mine, dict)
+             and key not in mine}
+    rules = allowed(stub.get("permissions", {}),
+                    mine.get("permissions", {})) \
+        if isinstance(mine, dict) else None
+    extra.update({"permissions": rules} if rules else {})
     if mine is None or not isinstance(mine, dict):
         out = f"{rel} (kept; not a JSON object, add the hooks by hand)"
-    elif changed:
+    elif changed or extra:
+        mine.update(extra)
         mine.setdefault("hooks", {}).update(fresh)
         put(target, json.dumps(mine, indent=2) + "\n")
-        out = f"{rel} (hooks written: {' '.join(changed)})"
+        out = f"{rel} (written: {' '.join(changed + sorted(extra))})"
     else:
         out = f"{rel} (kept)"
     return out
 
 
-def kept(project, rel, text, refresh):
+def kept(project, rel, text):
     """What happens to a seed-once file that exists: one line for the
     report."""
     target = project / rel
@@ -153,7 +172,7 @@ def kept(project, rel, text, refresh):
         write(project, rel, text)
         out = f"{rel} (the rules file of an older install, replaced by " \
               "the persona)"
-    elif rel == "CLAUDE.md" and refresh:
+    elif rel == "CLAUDE.md":
         out = soul_block(project, text)
     elif rel.endswith("settings.json"):
         out = hooked(project, rel, text)
@@ -182,7 +201,7 @@ def lizard():
                             "install --user lizard"]
 
 
-def files(project, refresh):
+def files(project):
     """Write the tree into a project. One line per file for the
     report."""
     written = []
@@ -201,7 +220,7 @@ def files(project, refresh):
             write(project, rel, text)
             written.append(rel)
         else:
-            written.append(kept(project, rel, text, refresh))
+            written.append(kept(project, rel, text))
     return written + appended(project, ".gitignore", IGNORED) \
         + appended(project, ".gitattributes", ATTRIBUTES)
 
@@ -259,7 +278,7 @@ def install(project, refresh):
         print(f"buddy: {project} was not refreshed")
         status = 1
     else:
-        written = files(project, refresh) + hooks(project)
+        written = files(project) + hooks(project)
         written += retired(project) if refresh else []
         for line in written + lizard():
             print(f"  {line}")

@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-16, origin commit 68ecb1f -->
+<!-- generated 2026-12-18, origin commit 02d6fc0 -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -738,7 +738,7 @@ an interface.
 
 The mechanism for each language is in its skill.
 
-**How to apply:** open the file, read it whole, skim 30 lines around
+**How to apply:** read the function with its reach, skim 30 lines around
 the edit, match what you see. Apply a default only where there is
 nothing to match. When a rule pushes you toward deep nesting or a long
 function, decompose by responsibility

@@ -150,8 +150,10 @@ The clone path works on Windows too, with the same result:
 - `.githooks/` with the `pre-commit` and `commit-msg` hooks, and
   `core.hooksPath` set to it.
 - `CLAUDE.md` with one short block between `<!-- soul -->` markers
-  that points at `AGENT.md`. A new repo gets a stub, an existing file
+  that imports `AGENT.md`. A new repo gets a stub, an existing file
   keeps every line of its text.
+- `REVIEW.md`, the checks that the code review skill of Claude Code
+  makes beside its own. The file is yours to edit.
 - `notes/` with `index.md`, `tasks.md`, `log.md`, an empty project
   lexicon, the type table and the read-by-tier procedure. The bundle
   grows from there, in the same commit as the code it describes.

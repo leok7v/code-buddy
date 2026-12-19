@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-16, origin commit 68ecb1f -->
+<!-- generated 2026-12-18, origin commit 02d6fc0 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -65,6 +65,8 @@ On the trigger, in this order, before any task work. The trigger is a
 fresh session, a compaction, a `/clear`, a resume, a summary above, or
 Human says "compacted".
 
+A subagent skips this section. Its brief says what it reads.
+
 1. Start the context watcher if it does not run:
 
        Monitor(command: "python3 .soul/ctx-watch.py <transcript.jsonl> 1000000 5 30",
@@ -120,14 +122,15 @@ enough to know that the rule exists. The line is not enough to apply
 the rule: read the skill whole, one `Read`, before the work enters its
 subject. `.soul/skills.md` lists every skill and what it holds.
 
-- Read every file you edit whole, before you edit it:
-  `context-skill`.
+- Before you edit a function, read it whole with its reach: the data,
+  the callees, the callers, the writers of the same state. `reach.py`
+  prints it. Read a file of up to 500 lines whole: `context-skill`.
 
 - Read the notes of a source BEFORE the source. After an edit, check
   the notes of the source and of its partners: `context-skill`.
 
-- Read a source with the `Read` tool and change it with the `Edit`
-  tool, never through the shell: `context-skill`.
+- Read a source with the `Read` tool or with `reach.py`, and change it
+  with the `Edit` tool. NEVER `cat` or `sed` a source: `context-skill`.
 
 - Knowledge the source cannot tell you goes to a concept under
   `notes/`, in the same commit as the code: `notes-skill`.
@@ -306,8 +309,8 @@ audits.
 - [ ] `SOUL.md` and `.soul/skills.md` were read on this side of the
       compaction. The skill of each subject you entered was read whole.
 - [ ] The checklist at the end of each skill you read is ticked.
-- [ ] Every file you edited was read whole first. The notes of each
-      source were read with it, and checked after the edit.
+- [ ] Every function you edited was read whole, with its reach. The
+      notes of each source were read first, and checked after the edit.
 - [ ] Every gate at exit 0: `okf_lint.py`, `comment_lint.py`,
       `dup_lint.py`, `ste_lint.py`, `term_lint.py`.
 - [ ] The bundle changed in the same commit as the code. `notes/tasks.md`

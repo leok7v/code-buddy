@@ -38,11 +38,12 @@ SKIPPED = {"sudo", "command", "exec", "time", "nice", "env"}
 SPLIT = re.compile(r"\|\||&&|[;|\n&]|\$\(|`|\)")
 REDIRECT = re.compile(r"(?<![0-9&<])>{1,2}\s*([^\s;&|<>()]+)")
 READ = ("source-guard: `{tool}` reads {path}, a source, through the "
-        "shell. Read the file whole with the Read tool. Its notes come "
+        "shell. Use `python3 .soul/reach.py --root . read <function>`, "
+        "or the Read tool for a file of up to 500 lines. Its notes come "
         "with it, and a part of a file never justifies an edit. `grep "
         "-n` may locate a symbol. Read context-skill.")
 WRITE = ("source-guard: this command changes {path}, a source, through "
-         "the shell. Read the file whole with the Read tool, then change "
+         "the shell. Read the function with its reach, then change "
          "it with the Edit tool, so that its notes and its partners come "
          "with the change. Read context-skill.")
 

@@ -40,9 +40,10 @@ with each whole-file `Read`.
 A project whose settings have only the hook after the call gets the
 notes there, as before.
 
-An `Edit` or a `Write` of a file of the project is refused until the
-session read AGENT.md. A compaction empties the record, so the refusal
-holds after it too.
+The first `Read` or `Edit` of a source is refused until its File
+concept was read. An `Edit` or a `Write` of a file of the project is
+refused until the session read AGENT.md. A compaction empties the
+record, so both refusals hold after it too.
 
 The root is CLAUDE_PROJECT_DIR, else the cwd. The script prints nothing
 for a file that is not a source, and the exit status is 0 in every
@@ -339,13 +340,15 @@ def untriggered():
 
 
 def owed(bound):
-    """The refusal of a `Read` of a source whose File concept this reader
-    did not read whole yet, or ''. A `Read` of a File concept from its
+    """The refusal of a `Read` or an edit of a source whose File concept
+    this reader did not read whole yet, or ''. A `Read` of a File concept from its
     first line is put on record. A reader with no id, a source with no
     File concept and a project with `notes_first off` get no refusal."""
     tool = PAYLOAD.get("tool_input") or {}
-    rel = relative(tool.get("file_path", "")) if refusing({"Read"}) else ""
-    first = int(tool.get("offset") or 1) <= 1
+    rel = relative(tool.get("file_path", "")) \
+        if refusing({"Read"} | EDITS) else ""
+    first = PAYLOAD.get("tool_name") == "Read" \
+        and int(tool.get("offset") or 1) <= 1
     if first and rel.startswith("notes/files/"):
         said(READER, f"note {rel}")
     elif first and rel == "AGENT.md":
@@ -357,7 +360,7 @@ def owed(bound):
     return (f"notes-first: read {' and '.join(missing)} whole, with the "
             f"Read tool, before {rel}. The File concept holds the "
             "contracts, the invariants and the traps of the source. Then "
-            "read the source again.") if missing else ""
+            "make the call again.") if missing else ""
 
 
 def staged():

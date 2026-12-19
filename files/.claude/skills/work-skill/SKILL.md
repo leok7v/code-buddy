@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-16, origin commit 68ecb1f -->
+<!-- generated 2026-12-18, origin commit 02d6fc0 -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -520,8 +520,10 @@ and in a worktree no skills
 
 These rules apply each time you start a subagent.
 
-A subagent knows only its brief. A subagent did no trigger read, and
-read no `AGENT.md`, no skill and no standing order. So every brief opens
+A subagent knows its brief and the `CLAUDE.md` of its directory, which
+imports `AGENT.md`. The agent types `Explore` and `Plan` do not get
+even that. A subagent did no trigger read, and read no skill and no
+standing order. So every brief opens
 with the standard opening below, before the task. Fill in each `<...>`
 and change no rule.
 
@@ -559,12 +561,16 @@ You owe no other trigger read: no task list, no summary, no watcher,
 no Task tools.
 
 Four rules of a source, and no exception:
-1. Read a source with the Read tool, whole. A file over the cap of one
-   call is a run of ranges with no gap, in one turn. NEVER cat, sed,
-   head or tail a source.
-2. Change a source with the Edit tool, after the whole read. NEVER
-   sed -i, a redirect or a script that writes a source.
-3. Before the first Read of a source, read its File concept whole,
+1. Before you edit a function, have it whole in your context with its
+   reach: the data it touches, the functions it calls, its callers, the
+   writers of the same state. Print it with
+   python3 <main checkout>/.soul/reach.py --root . read <function>...
+   Do the same for each caller when a contract changes. Read a source of
+   up to 500 lines whole, with the Read tool. NEVER cat, sed, head or
+   tail a source.
+2. Change a source with the Edit tool. NEVER sed -i, a redirect or a
+   script that writes a source.
+3. Before the first read of a source, read its File concept whole,
    notes/files/<path of the source with a hyphen for each separator>.md,
    and each Constraint that the hook lists under "MUST read whole".
 
@@ -579,7 +585,8 @@ copy code and edit the copy.
 
 Git: <what this subagent may do: nothing | commit in its worktree | ...>.
 
-Report, at the end: each file you read whole, each file you changed,
+Report, at the end: each function you read with its reach, each file
+you changed,
 each gate you ran with its exit status, and what you did not do.
 
 Task: <the task, with the files it names>

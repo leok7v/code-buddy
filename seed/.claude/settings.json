@@ -1,4 +1,33 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python3 .soul/okf_lint.py *)",
+      "Bash(python3 .soul/comment_lint.py *)",
+      "Bash(python3 .soul/dup_lint.py *)",
+      "Bash(python3 .soul/ste_lint.py *)",
+      "Bash(python3 .soul/term_lint.py *)",
+      "Bash(python3 .soul/secret_lint.py *)",
+      "Bash(python3 .soul/notes_for.py *)",
+      "Bash(python3 .soul/notes_count.py *)",
+      "Bash(python3 .soul/dup_hunt.py *)",
+      "Bash(python3 .soul/reach.py *)",
+      "Bash(py -3 .soul/okf_lint.py *)",
+      "Bash(py -3 .soul/comment_lint.py *)",
+      "Bash(py -3 .soul/dup_lint.py *)",
+      "Bash(py -3 .soul/ste_lint.py *)",
+      "Bash(py -3 .soul/term_lint.py *)",
+      "Bash(py -3 .soul/secret_lint.py *)",
+      "Bash(py -3 .soul/notes_for.py *)",
+      "Bash(py -3 .soul/notes_count.py *)",
+      "Bash(py -3 .soul/dup_hunt.py *)",
+      "Bash(py -3 .soul/reach.py *)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {

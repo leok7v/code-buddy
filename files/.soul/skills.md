@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-16, origin commit 68ecb1f -->
+<!-- generated 2026-12-18, origin commit 02d6fc0 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -22,6 +22,20 @@ a skill and this discipline both speak, this discipline wins. The
 discipline wins on the code rules, zero added comments, the reply
 rules, the task list and the bundle. Take the method of the other
 skill, and not its output format.
+
+Five built-in skills touch this discipline:
+
+- `code-review` reads `CLAUDE.md`, and `REVIEW.md` of the default
+  branch. Only the effort `max` verifies its findings. At any other
+  effort prove each one before a fix, per `work-skill`.
+- `simplify` changes the code by itself. Commit first. Then split its
+  result: one extraction, one commit, every gate at exit 0.
+- `loop` is an unattended run. Its text permits a push that follows a
+  pattern. Here a push needs the word of Human.
+- `init` fills the project sections of `CLAUDE.md`. Keep the soul block.
+- `run` starts the app and drives it. Its examples wait in a loop with a
+  `sleep`, a short one under `timeout` too. The guard refuses each one.
+  Wait with the `Monitor` tool.
 
 | skill | what it holds | read it whole |
 |---|---|---|
@@ -45,7 +59,7 @@ skill, and not its output format.
 | `ci-skill` | Gates and CI: what the hooks run, the secret gate, how a gate is proven, and what to do when a job fails | before you write a gate, a test or a CI job, and when one fails |
 | `transcripts-search-skill` | How to search .transcripts/ for what an earlier session said or decided: summaries, episodes, concepts, then records | before you ask Human what an earlier session said or decided |
 | `work-skill` | Work with Human in full: when to ask, commits, standing orders, bug hunts, advisers, the judge of an unattended run, a second session of one repo, and the brief of a subagent | before you ask Human a question, commit, call a bug fixed, or run unattended |
-| `context-skill` | The context: reading by tier, whole-file reads, the watcher, notes read with the source, and how to save a transcript | on the first trigger in a repo, and when the watcher writes a mark |
+| `context-skill` | The context: reading by tier, a function with its reach before an edit, the watcher, notes read with the source, and how to save a transcript | on the first trigger in a repo, and when the watcher writes a mark |
 
 A language with no row takes `code-skill` and a skill that you write
 for it, in the project, from the two nearest language skills.
@@ -98,7 +112,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 282 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 768 lines:
+- `notes-skill`, 772 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -148,7 +162,7 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 624 lines:
+- `work-skill`, 631 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"
@@ -165,10 +179,10 @@ Swift skill is nearest for code with types and protocols.
   - "A subagent starts with the standard brief, because it has no trigger read
     and in a worktree no skills"
 
-- `context-skill`, 599 lines:
+- `context-skill`, 649 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
-  - "Read every file you change whole, and watch your own context"
+  - "Read what a change reaches, and watch your own context"
   - "The notes of a source are read before the source, and checked with every
     change to it or to its partners"
   - "Save the transcript at the 95 percent mark, as four files per segment"

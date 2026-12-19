@@ -5,6 +5,8 @@
 <!-- soul -->
 ## Session start, and after any compaction or clear (HARD)
 
+@AGENT.md
+
 Read `AGENT.md` whole, one Read call, before any task work, and do
 what it says in the order it says. `AGENT.md` is the working
 discipline. The file names `SOUL.md`, the persona, and

@@ -1,13 +1,14 @@
 ---
 name: context-skill
-description: "The context: reading by tier, whole-file reads, the watcher,
-  notes read with the source, and how to save a transcript. Use on the first
-  trigger in a repo, and when the watcher writes a mark."
+description: "The context: reading by tier, a function with its reach before
+  an edit, the watcher, notes read with the source, and how to save a
+  transcript. Use on the first trigger in a repo, and when the watcher writes
+  a mark."
 ---
 
 # context-skill
 
-<!-- generated 2026-12-16, origin commit 68ecb1f -->
+<!-- generated 2026-12-18, origin commit 02d6fc0 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -85,43 +86,47 @@ session store, and the bundle named them by number and nothing else.
 TIER 1, on the trigger, whole, one file per `Read`, before any task
 work: `AGENT.md`, `.soul/skills.md`, `notes/index.md`, and the seam
 files this file lists.
+Of a source over 500 lines read its `File` concept and its outline, not
+the file, per `context-skill`.
+
 Then every concept `grep -rl <basename> notes/` returns for the files the
 task names. The cost is about a tenth of the window. Do not trim it or
 sample it. Do not delegate it to a subagent that returns a summary.
 
-TIER 2, whole, the moment the task enters a layer: that layer's files
-and every `Constraint` whose `sources:` names one of them. TIER 3,
-whole, when a call site or an edit lands in a heavy module. Read that
-file, then its area as the seam demands, and the test that gates it.
+TIER 2, the moment the task enters a layer. Read the `File` concept and
+the outline of each of its files. Read every `Constraint` whose
+`sources:` names one of them. TIER 3, when a call site or an edit lands
+in a heavy module. Read each function the task enters with its reach,
+and the test that gates it.
 
 ## Tier 1: the project's seam files
 
 Source, the project's seam files: <!-- the project lists them here -->.
 The test that a file belongs has two parts. Every task crosses it, and
 a bug in it lived in a contract between two files that both looked
-right alone. Read each file with the Read tool, one file per call,
-whole, in sequence. A parallel batch is not measured (see below).
+right alone. Read a file of up to 500 lines with the Read tool, whole,
+one per call. Of a longer one read the concept and the outline.
 
 Then read `notes/tasks.md`, and `tmp/STATE.md` when it exists. Re-create
 every open task in the harness task list, the number first in the
 subject (`AGENT.md`, the trigger).
 
-## Tier 2: read whole when the task enters the layer
+## Tier 2: when the task enters the layer
 
 Must-know detail, by layer. The moment a task names a file in a layer,
-read that file and its layer-mates, whole, before you edit. The
+read its concept, its outline and those of its layer-mates. The
 project's layers: <!-- the project lists its layers and their files
 here -->. Every `notes/constraints/` concept whose `sources:` names a
 file in the layer belongs to that layer.
 
-## Tier 3: read whole when a call site or an edit lands in the file
+## Tier 3: when a call site or an edit lands in the file
 
 The heavy self-contained modules behind stable seams, each gated by its
-own tests. Nothing here is read on the trigger. When an edit, a debug
-session or a line of reasoning reaches a call into one of them, read
-that file whole. Then read the rest of its module as the seam demands,
-and the test file that gates it. The seam rule holds inside a module.
-Never take a partial read of it.
+own tests. Nothing here is read on the trigger. An edit, a debug
+session or a line of reasoning can reach a call into one of them. Read
+the function it enters then, with its reach. Go on into the module as the
+contract demands, and read the test that gates it. The seam rule holds
+inside a module.
 
 `notes/findings/`, `notes/decisions/`, `notes/references/` and `notes/files/`
 are tier 3. Read only what `grep -rl` returns for a file in hand, or a
@@ -151,14 +156,12 @@ The transcript path is `~/.claude/projects/<cwd>/<session>.jsonl`,
 the same file the context watcher reads. In `<cwd>` each character
 that is no letter and no digit is a `-`, on Windows too.
 
-**Why:** the whole-read discipline is not repealed. What changed is
-WHICH files are read on the trigger. A flat "read the core source"
+**Why:** a flat "read the core source"
 list, written when the directories were a third of their size, read
 809K into a 1M window on 2026-09-04. The task then ran in the 19
-percent that was left, the state the tier 1 read exists to prevent. A
-tier 2 or 3 file is still read whole, and still before the edit. The
-read happens when the task reaches the file, which is when its
-invariants are the ones in play.
+percent that was left, the state the tier 1 read exists to prevent. The
+read of a function and its reach happens when the task gets there, which
+is when its invariants are the ones in play.
 
 ## Tokens per file
 
@@ -168,44 +171,77 @@ Run `ctx_cost.py --root . update` against the project to fill this in.
 
 <!-- /tokens-per-file -->
 
-## Read every file you change whole, and watch your own context
+## Read what a change reaches, and watch your own context
 
-READ EVERY FILE YOU EDIT WHOLE, BEFORE YOU EDIT IT, and the file on the
-other side of any seam the edit touches. No exception for a file you
-grepped a moment ago, for a file the summary describes, for a one-line
-change. `grep` and `sed` locate a symbol. They never justify an edit. A
-partial read answers the question asked and hides the question not
-asked. Every seam bug got out this way.
+HARD. Before you edit a function, your context holds the whole function
+and its REACH. The reach is five things, each one complete:
 
-Some files are too large for one `Read` call. Read such a file as a
-run of `Read` calls with `offset` and `limit`. The ranges follow each
-other with no gap, from the first line to the last. Make all the calls
-in one turn, with no other work between them. No other set of partial
-reads is a whole-file read. Lines from a `grep`, from an
-earlier turn or from your own `Write` do not count as read.
+- every data definition the function touches
+- every function it calls
+- every function that calls it
+- every function that writes the same state
+- the type that holds it, with its fields.
 
-Before you add a field, a struct or a flag, name the existing state.
-Ask what would have to be wrong with it for the new state to be needed.
-If the file was too long to hold, that is the whole-file rule skipped,
-not a reason for new state.
+A source of up to 500 lines: read the file whole, then
+`python3 .soul/reach.py --root . read --elsewhere <function>` for the
+reach in other files.
 
-The marks are a budget. At 90 percent of a 1M window there is room for
-one whole-file read. The budget decides which file you read and whether
-you edit now. The budget never permits a partial read. If the file does
-not fit, do not edit it. Report the state and let the compaction and
-the tier 1 read come first.
+A longer source: do not read it whole. Read its `File` concept. Run
+`python3 .soul/reach.py --root . outline <file> [<word>]` to find the
+functions. Then run
+`python3 .soul/reach.py --root . read <function>...` with every function
+you will change in one call, and read each page.
 
-## Never patch from a partial read
+Look at each line under NOT PRINTED. Read the ones your change reaches.
 
-State that shadows state in scope needs a hand-written update at every
-site. The site nobody grepped is the one that drifts. The whole-file
-read makes the existing carrier visible.
-single-exit says the same for flags.
+The rule is recursive. When the contract of a function changes, do the
+same for each of its callers. The contract is the parameters, the
+result, the side effects and the order of the calls. When the change is
+not clear yet, go one level deeper. When the contract holds, stop.
 
-The rule applies on the trigger and in the MIDDLE of a session. A
-compaction empties the context as thoroughly as a fresh start. The
-work in flight then continues with only the summary's account of files
-that are no longer loaded. The trigger starts the tier 1 read of
+A new data definition, or a change of one, needs the reach of each
+function that uses it. Before you add a field, a struct or a flag, name
+the state that exists. Ask what would have to be wrong with it for the
+new state to be needed.
+
+A line from a `grep` locates a symbol and never justifies an edit. A
+function from a summary, or from before a compaction, is not in the
+context. A concept, a config and any other file that is no source is
+still read whole before an edit.
+
+## What the script cannot see
+
+`reach.py` matches names over the spans that `lizard` finds. Three
+things stay unseen:
+
+- a call through a function pointer or a protocol
+- a name that is built at run time
+- a contract with no name, such as the order of the buffers of a GPU
+  kernel.
+
+The `File` concept and the constraints hold those. So the notes come
+before the reach.
+
+In Swift and in Kotlin the type of a value can be inferred. The script
+then cannot say which type a field belongs to, and lists the field with
+each type that declares it.
+
+With no `lizard` on the machine, read the file whole, and find the
+callers with `grep -rn`. Read each caller whole.
+
+A file over the cap of one `Read` call is read as a run of ranges with
+no gap, all in one turn.
+
+## Why not the whole file
+
+The whole file is too much and too little. A file of 2767 lines is 43K
+tokens, and one function of it with its reach is 2K, the median. A
+whole-file read never holds the caller in another file. Each seam bug of
+one project was a contract between two files.
+
+The compaction rule stands. A compaction empties the context as
+thoroughly as a fresh start, so the reach is read again after it. The
+trigger starts the tier 1 read of
 read-by-tier.
 
 ## Watch your own context
@@ -228,8 +264,8 @@ The watcher writes these lines, and nothing else:
 
 - `ctx NNNk NN% -- past 90%`, `past 95%`, `past 99%`, once each. The
   95 percent line also says to save the transcript. Each
-  mark re-arms after a compaction. Choose the one or two files that earn
-  a whole-file read while the choice exists (the budget, below).
+  mark re-arms after a compaction. Finish the edit in hand, and start
+  no new one past 95 percent.
 
 - `ctx compact summary written: COMPACTED -- re-read per CLAUDE.md
   before further work`, once per compaction. The watcher reads it from
@@ -255,14 +291,24 @@ That mark is the last chance to choose what to read.
 
 ## The reading budget
 
-Swift and Metal cost 2.5 chars of Read output per token, so a 150 KB
-kernel file is near 60K tokens. The Read tool's 25K cap per call is
-approximately 1000 lines of it. At 90 percent of a 1M window there is
-room for ONE whole-file read, not four. The rule earned its keep the
-day a whole-file read turned up a 73-line dead kernel that nothing
-dispatched in months.
+Swift and Metal cost 2.5 chars of a print per token. The harness cuts a
+print of a command at 30K characters, so `reach.py` writes pages of 28K.
+A page is near 11K tokens. The budget decides which function you change
+now. The budget never permits an edit with a part of the reach.
 
 **Why:**
+
+- The first rule was "read every file you edit whole". A replay of 9
+  commits in two repos of C, Swift and Metal gave the reach 33 percent
+  of the tokens of the whole files. Two headless sessions per task, over
+  3 tasks, gave the same behaviour under both rules. The context grew by
+  190K tokens under the first rule and by 119K under the reach, summed
+  over the tasks. One run per cell, measured 2026-12-18.
+
+- The size of the set against the size of the file, in a Swift project
+  of 8040 functions. In files of over 500 lines the set is smaller for
+  96 percent of the functions or more. In files of up to 200 lines it
+  is smaller for half of them.
 
 - A session read lines 280 to 300 of a file with `sed -n`, a file it
   was about to edit, after a compaction. Every seam bug one project
@@ -313,11 +359,15 @@ dispatched in months.
   not in the tree. A file only a few machines have broke this bundle's
   CI on every push until someone noticed.
 
-**How to apply:** on the trigger, and before you edit ANY file, Read it
-whole with one Read call, not the region the summary points at. A file
-over the cap of one call gets the run of ranges, and nothing less. Start
-the watcher first. Before a new field or flag, name the state that
-already carries the fact.
+**How to apply:** start the watcher first. Name the functions the change
+touches, and run `reach.py read` over all of them in one call. Before a
+new field or flag, name the state that already carries the fact.
+
+- [ ] Is each function you change in the context whole, with its reach?
+- [ ] Were the lines under NOT PRINTED looked at?
+- [ ] Did a contract change? Then was the reach of each caller read?
+- [ ] Is each file of up to 500 lines, and each file that is no source,
+      read whole before its edit?
 
 ## The notes of a source are read before the source, and checked with every
 change to it or to its partners
@@ -327,18 +377,18 @@ the comments that did not go into the source. Read them BEFORE the
 source, each time the source enters the context. A search that returns
 their paths is not a read.
 
-Read a source with the `Read` tool, whole, and change it with the
-`Edit` tool. NEVER read or change a source through the shell. Do not
-run `cat`, `sed`, `head` or `tail` on it. Do not run `sed -i` on it or
-redirect into it.
+Read a source with the `Read` tool or with `.soul/reach.py`, per
+read-in-full, and change it with the `Edit`
+tool. Do not run `cat`, `sed`, `head` or `tail` on it. Do not run
+`sed -i` on it or redirect into it.
 
-A shell read brings no notes and in most cases a part of the file. The
+Such a shell read brings no notes and a part of a function. The
 hook refuses it. `grep -n` may locate a symbol.
 
-The hook refuses the first `Read` of a source until you read its
-`File` concept whole, and names the path of the concept. Read the
-concept, then read the source again. A project turns the refusal off
-with `notes_first off` in `notes.conf`.
+The hook refuses the first `Read` and the first `Edit` of a source until
+you read its `File` concept whole. The refusal names the path of the
+concept. Read the concept, then make the call again. A project turns
+the refusal off with `notes_first off` in `notes.conf`.
 
 Before a `Read` of a source the hook prints the top part of its `File`
 concept. Then it lists each `Constraint` and each `Rule` that names
@@ -400,7 +450,7 @@ in its `sources:`.
 The match is by word and not by call graph. The list can hold a source
 that only shares a word, and can miss a call through a function
 pointer or a protocol. State that two
-files share and no name shows is found only by the whole-file read of
+files share and no name shows is in their concepts, or in a read of
 both.
 
 **Why:** a session read 126 sources in one day. For 0 of them the note
@@ -430,7 +480,7 @@ that kind: two files that both looked right alone.
 **How to apply:** read the notes, then the source, before you form a
 plan. After the edit, run the script with `--partners` and read each
 concept it lists against the diff. A concept you cannot check without
-its source means you read that source whole too.
+its source means you read the reach of that function too.
 
 - [ ] Every concept of each source you loaded, read whole, before the
       source?

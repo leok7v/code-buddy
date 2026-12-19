@@ -1,6 +1,6 @@
 # INSTALL.md
 
-<!-- generated 2026-12-16, origin commit eb67315 -->
+<!-- generated 2026-12-18, origin commit 717f456 -->
 
 You are an agent with a file tool and a shell, in the repo that will
 carry the discipline of `AGENT.md`. This file installs it, through you.
@@ -103,8 +103,10 @@ in a gate is a gate that does not hold. Copy from the block.
    title.
 
    The soul block is the lines between `<!-- soul -->` and
-   `<!-- /soul -->` of the `CLAUDE.md` block: a heading and one
-   paragraph that sends the session to `AGENT.md`. When the file has
+   `<!-- /soul -->` of the `CLAUDE.md` block. The block holds a heading,
+   the line `@AGENT.md` and one paragraph that sends the session there. The
+   harness replaces that line with the file, in each session and in
+   each subagent. When the file has
    these markers, replace the lines between them. Change no other line.
    Human's text stays.
 

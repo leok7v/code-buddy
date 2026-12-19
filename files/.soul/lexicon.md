@@ -55,8 +55,9 @@ word with other meanings does not go there.
 | budget | the tokens left in the window for reads | none | marks 90, 95, 99 |
 | whole-file read | a `Read` with no `offset` and no `limit`; for a file over the cap of one call, a run of ranges with no gap, first line to last, in one turn | full read | `whole_file_reads()` in `ctx_cost.py` |
 | partial read | `grep`, `sed -n`, `tail`, or a `Read` with `offset` or `limit` that is not in such a run | windowed view, grep-peek, peek, peephole | `offset`, `limit` |
-| tier 1 read | the whole-file reads done on the trigger, before task work | ritual | `read-by-tier.md` |
-| tier 2, tier 3 | files read whole when the task enters the layer (2) or the file (3) | none | `read-by-tier.md` |
+| reach | what a change to a function needs in the context: the data it touches, the functions it calls, its callers, the writers of the same state | none | `reach()` in `reach.py` |
+| tier 1 read | the reads done on the trigger, before task work | ritual | `read-by-tier.md` |
+| tier 2, tier 3 | what is read when the task enters the layer (2) or the file (3) | none | `read-by-tier.md` |
 | task | one numbered entry of the task list, `#NN` and its subject | none | `notes/tasks.md` |
 | task list | `notes/tasks.md`: every task, open and closed, in the repo; the record | tracker, backlog | `notes/tasks.md` |
 | harness task list | the per-session list of the Task tools, a view of the task list | none | `TaskList`, `TaskCreate`, `TaskUpdate`, `TaskGet` |

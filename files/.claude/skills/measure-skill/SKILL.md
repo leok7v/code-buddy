@@ -7,7 +7,7 @@ description: "The nine rules a number passes before it is cited: Release
 
 # measure-skill
 
-<!-- generated 2026-12-16, origin commit 68ecb1f -->
+<!-- generated 2026-12-18, origin commit 02d6fc0 -->
 
 Read this file whole before you cite, compare or record a number. The file is
 one skill of the discipline in `AGENT.md`. The file is generated, and its home
