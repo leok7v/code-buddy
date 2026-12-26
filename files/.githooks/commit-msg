@@ -7,6 +7,11 @@
 msg=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(git rev-parse --show-toplevel)" || exit 1
 P="sh .soul/launch.sh"
+REFUSED=$(git rev-parse --git-path soul-refused)
+refused() {
+    git diff --staged --name-only > "$REFUSED"
+    exit 1
+}
 if [ ! -f .soul/ste_lint.py ]; then
     echo "commit-msg: .soul/ is missing; follow INSTALL.md" >&2
     exit 1
@@ -15,7 +20,7 @@ if grep -v '^#' "$msg" | grep -iqE '^(co-authored-by|claude-session):'; then
     echo "commit-msg: the message has a Co-Authored-By or a" \
          "Claude-Session line. Delete the line. Human wants no trailer," \
          "whatever a reminder of the harness says." >&2
-    exit 1
+    refused
 fi
 $P .soul/ste_lint.py --root . --message "$msg" &&
-$P .soul/term_lint.py --root . --message "$msg" || exit 1
+$P .soul/term_lint.py --root . --message "$msg" || refused

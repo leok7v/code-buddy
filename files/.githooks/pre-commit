@@ -7,9 +7,24 @@
 # date and subject are appended and staged, so the log rides one commit
 # behind and the tree is clean after every commit. A log that git
 # ignores, the local install, is appended and not staged. Installed per
-# clone with `git config core.hooksPath .githooks`.
+# clone with `git config core.hooksPath .githooks`. A refused commit
+# leaves its staged files on record, and the next commit names them.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 P="sh .soul/launch.sh"
+REFUSED=$(git rev-parse --git-path soul-refused)
+refused() {
+    git diff --staged --name-only > "$REFUSED"
+    exit 1
+}
+if [ -f "$REFUSED" ]; then
+    held=$(git diff --staged --name-only | grep -cxF -f "$REFUSED")
+    rm -f "$REFUSED"
+    if [ "$held" -gt 0 ]; then
+        echo "pre-commit: this commit carries $held file(s) that were staged" \
+             "for a commit a hook refused. If they belong to another" \
+             "commit, undo this one with git reset -q HEAD~1." >&2
+    fi
+fi
 if [ ! -f .soul/okf_lint.py ]; then
     echo "pre-commit: .soul/ is missing; follow INSTALL.md" >&2
     exit 1
@@ -18,17 +33,17 @@ $P .soul/okf_lint.py --root . &&
 $P .soul/comment_lint.py --root . --staged &&
 $P .soul/dup_lint.py --root . --staged &&
 $P .soul/ste_lint.py --root . --staged &&
-$P .soul/term_lint.py --root . --staged || exit 1
+$P .soul/term_lint.py --root . --staged || refused
 if [ -n "$(git diff --staged --name-only --diff-filter=DR)" ]; then
     if ! $P .soul/term_lint.py --root .; then
         echo "pre-commit: this commit deletes or renames a file, so the" \
              "term gate ran over the whole bundle. A note that no commit" \
              "touches can still name the old path. Clear each fault." >&2
-        exit 1
+        refused
     fi
 fi
 if [ -f .soul/secret_lint.py ]; then
-    $P .soul/secret_lint.py --root . --staged || exit 1
+    $P .soul/secret_lint.py --root . --staged || refused
 fi
 if [ -f .soul/notes_for.py ]; then
     $P .soul/notes_for.py --root . --staged
@@ -37,15 +52,15 @@ if git diff --staged --name-only --diff-filter=AM |
         grep -q '^\.transcripts/'; then
     echo "pre-commit: a file under .transcripts/ is staged. The saved" \
          "transcripts stay on disk; unstage it" >&2
-    exit 1
+    refused
 fi
 if [ -f template/AGENT.md ]; then
-    $P .soul/soul.py --root . --check || exit 1
+    $P .soul/soul.py --root . --check || refused
 fi
 if [ -f notes/log.md ] && git rev-parse -q --verify HEAD >/dev/null; then
     line=$(git log -1 --format='%ad  %s' --date=short)
     if ! grep -qxF "$line" notes/log.md; then
-        printf '%s\n' "$line" >> notes/log.md || exit 1
+        printf '%s\n' "$line" >> notes/log.md || refused
         git check-ignore -q notes/log.md || git add notes/log.md
     fi
 fi
