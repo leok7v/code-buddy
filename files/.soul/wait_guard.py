@@ -87,14 +87,15 @@ def self_matches(text):
 def unlocked(text, root):
     """The reason to refuse a command that runs without its lock, one
     line for each class of `locked` keys that it breaks. A lock counts
-    as a whole path, so a second lock that holds the first as a prefix
-    is not the first."""
+    as the end of a path. In a worktree the absolute path of the lock of
+    the main checkout counts. A second lock that holds the first as a
+    prefix is not the first."""
     conf = okfconf.read(root)
     out = []
     for key in sorted(one for one in conf if one.split(".")[0] == "locked"):
         lock, *patterns = conf[key] or [""]
         heavy = [one for one in patterns if re.search(one, text)]
-        named = any(re.search(rf"(?<![\w/.-]){re.escape(one)}(?![\w/.-])",
+        named = any(re.search(rf"(?<![\w.-]){re.escape(one)}(?![\w/.-])",
                               text) for one in lock.split("|"))
         out += [UNLOCKED.format(lock=lock, pattern=heavy[0])] \
             if heavy and not named else []
