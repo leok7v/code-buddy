@@ -24,7 +24,8 @@ The same hook asks `source_guard.py`, which refuses a shell read and a
 shell edit of a covered source.
 
 A line `locked <lock file> <pattern>...` in notes.conf names the heavy
-commands of a project. A command that matches a pattern is refused
+commands of a project, and `locked.<class>` names one more class with
+its own lock. A command that matches a pattern is refused
 unless its text names the lock file, in the main session and in a
 subagent alike. A pattern is a regular expression.
 """
@@ -44,6 +45,12 @@ LOOP = re.compile(r"\b(?:while|until)\b.*?\bdo\b.*?\bsleep\b.*?\bdone\b",
 START = r"(?:^|[;&|(!`]|\$\(|\b(?:do|then|else|if|while|until)\b)\s*"
 PGREP = re.compile(START + r"pgrep\b((?:\s+-\w+)*)\s+"
                    r"(?:'([^']*)'|\"([^\"]*)\"|([^\s|;&)]+))", re.M)
+TAILED = re.compile(r"<\(\s*tail\b[^)]*\s-[a-zA-Z]*[fF]")
+TAIL_WAIT = (
+    "wait-guard: `tail -f` inside `<( )` never ends after the match, and "
+    "each such wait leaves one tail behind. Wait for the marker with the "
+    "Monitor tool, or start the job with run_in_background and take the "
+    "completion notice. Read shell-skill.")
 SLEEP_LOOP = (
     "wait-guard: this command waits with a sleep loop. NEVER wait that "
     "way. End the long command with a marker line and wait for the "
@@ -77,17 +84,25 @@ def self_matches(text):
 
 
 def unlocked(text, root):
-    """The reason to refuse a heavy command that runs without the lock
-    of the project, as a list of one line or none."""
-    lock, *patterns = okfconf.many(okfconf.read(root), "locked") or [""]
-    heavy = [one for one in patterns if re.search(one, text)]
-    return [UNLOCKED.format(lock=lock, pattern=heavy[0])] \
-        if heavy and lock not in text else []
+    """The reason to refuse a command that runs without its lock, one
+    line for each class of `locked` keys that it breaks. A lock counts
+    as a whole path, so a second lock that holds the first as a prefix
+    is not the first."""
+    conf = okfconf.read(root)
+    out = []
+    for key in sorted(one for one in conf if one.split(".")[0] == "locked"):
+        lock, *patterns = conf[key] or [""]
+        heavy = [one for one in patterns if re.search(one, text)]
+        named = re.search(rf"(?<![\w/.-]){re.escape(lock)}(?![\w/.-])", text)
+        out += [UNLOCKED.format(lock=lock, pattern=heavy[0])] \
+            if heavy and not named else []
+    return out
 
 
 def faults(text, root="."):
     """The reasons to refuse a command, as lines."""
     out = [SLEEP_LOOP] if LOOP.search(text) else []
+    out += [TAIL_WAIT] if TAILED.search(text) else []
     return out + [SELF_MATCH.format(pattern=p) for p in self_matches(text)] \
         + unlocked(text, pathlib.Path(root))
 

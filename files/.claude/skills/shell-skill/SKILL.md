@@ -8,7 +8,7 @@ description: "Shell scripts and command lines: the exit status behind a pipe,
 
 # shell-skill
 
-<!-- generated 2026-12-26, origin commit 0642588 -->
+<!-- generated 2026-12-26, origin commit 65f3ff4 -->
 
 Read this file whole before you write a shell script, a pipeline or a wait, or
 clone a repo. The file is one skill of the discipline in `AGENT.md`. The file
@@ -41,7 +41,9 @@ the end. A pty makes it line-buffered: `script -q <log> <cmd>`. In a
 `tail -f <log> | grep` wait, give `grep` the flag `--line-buffered`.
 
 NEVER wait with `sleep`, `timeout` or an `until` loop. Wait on a
-marker line, a pidfile or the completion notice of the harness.
+marker line, a pidfile or the completion notice of the harness. A
+`grep -q` over `<(tail -f log)` never ends after the match, and the
+guard refuses it. Wait on a log with the `Monitor` tool.
 
 NEVER write `pgrep -f <word>`. `pgrep -f` matches the whole command
 line of every process. The harness passes your whole command to a

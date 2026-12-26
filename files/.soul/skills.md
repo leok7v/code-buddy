@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-26, origin commit 0642588 -->
+<!-- generated 2026-12-26, origin commit 65f3ff4 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -131,7 +131,7 @@ Swift skill is nearest for code with types and protocols.
 - `legacy-code-skill`, 238 lines:
   - "Converting legacy code to the discipline without a change in behaviour"
 
-- `shell-skill`, 379 lines:
+- `shell-skill`, 381 lines:
   - "A shell command keeps its exit status, its output and its end in view"
   - "A long command runs under a pty with a log and a monitor, never a sleep
     loop"
@@ -162,7 +162,7 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 675 lines:
+- `work-skill`, 679 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"

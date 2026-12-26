@@ -51,9 +51,9 @@ the session does not pay for the same text twice. In a project with
 session is refused. A subagent passes, and so does the main session
 while tmp/orchestrator-yes exists.
 
-After an edit and at a commit the partners are one line with their
-count and the command that lists them. A commit prints the notes of its
-covered sources only, and not of a config that a concept names.
+After an edit the partners are one line with their count and the
+command that lists them. At a commit each staged covered source is one
+line with its counts and that command.
 
 The root is CLAUDE_PROJECT_DIR, else the cwd. The script prints nothing
 for a file that is not a source, and the exit status is 0 in every
@@ -205,6 +205,15 @@ def near(rel, bound):
             f"concept(s); after the edit, check them: {command}"] \
         if "--partners" not in sys.argv and found \
         else every(rel, found, bound)
+
+
+def counted(rel, bound):
+    """The one line of a staged source at a commit: its concepts, its
+    partners and the command that lists them."""
+    found = partners(rel, bound)
+    return [f"{rel}: {len(bound.get(rel, []))} concept(s), {len(found)} "
+            "partner(s); check each against the diff: python3 "
+            f".soul/notes_for.py --root . --partners {rel}"]
 
 
 def every(rel, found, bound):
@@ -445,7 +454,8 @@ def answered(argv, bound):
                 and argv[argv.index(a) - 1] != "--root"]
     lines = [line for rel in rels
              if (covered(rel) if "--staged" in argv else source(rel, bound))
-             for line in notes(rel, bound, deep, plain)]
+             for line in (counted(rel, bound) if "--staged" in argv
+                          else notes(rel, bound, deep, plain))]
     lines += siblings.lone(ROOT, okf_lint.CONF, set(rels)) \
         if "--staged" in argv else []
     kept = fitted(lines, rels[0]) if "--hook" in argv else lines

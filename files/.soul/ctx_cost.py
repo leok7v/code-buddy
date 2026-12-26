@@ -210,6 +210,19 @@ def text_of(body):
         for part in body or [] if isinstance(part, (str, dict)))
 
 
+def spoken(record, text):
+    """The kind of a text that came as a user turn. The kind is Human, a
+    notice of a helper, a message of a peer, a reminder or another text
+    of the harness."""
+    marks = (("<task-notification", "helper: notice"),
+             ("<cross-session-message", "peer: message"),
+             ("<new-diagnostics", "harness: diagnostics"),
+             ("<system-reminder", "harness: reminder"))
+    found = [kind for mark, kind in marks if mark in text[:400]]
+    return found[0] if found else "harness: text" \
+        if record.get("isMeta") or text.startswith("<") else "Human"
+
+
 def kinds(record, uses):
     """[(kind, characters)] of one record of a transcript. `uses` maps
     the id of each tool call to its kind, for the result."""
@@ -235,10 +248,10 @@ def kinds(record, uses):
                         else seen, len(text_of(part.get("content")))))
         elif kind == "text":
             out.append(("reply" if record.get("type") == "assistant"
-                        else "Human and the harness",
+                        else spoken(record, part.get("text", "")),
                         len(part.get("text", ""))))
     if isinstance(blocks, str):
-        out.append(("Human and the harness", len(blocks)))
+        out.append((spoken(record, blocks), len(blocks)))
     if attached.get("type") == "hook_additional_context":
         out.append((f"hook: {attached.get('hookName', '?')}",
                     len(text_of(attached.get("content")))))
