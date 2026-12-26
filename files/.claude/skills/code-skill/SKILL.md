@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-26, origin commit 98288b1 -->
+<!-- generated 2026-12-26, origin commit 25b7b4f -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -372,7 +372,9 @@ rule has four parts.
 1. A seam can move up, down or across. Code can go to the upper layer,
    to the lower layer, or to another module of the same dispatch. Move
    it when the boundary gets smaller or its callers get simpler, and at
-   no other time.
+   no other time. A move has a price, a full gate or a new proof. So ask
+   first whether the contract gets shorter. When the contract gets
+   longer, the seam was in the better place before.
 2. The values that cross can be packed again. Three packs serve well:
    - a new kind of value in a call that exists
    - a struct in place of five parameters
@@ -392,6 +394,15 @@ counts special cases in an interface: a parameter, a flag or a call for
 one case alone. When both apply, extract the copied body first. Then
 count the cases that are left.
 
+A frozen copy of code from another repo is no seam of this repo. The
+boundary rule skips it, and a check that the copy equals its origin
+stands beside the gate.
+
+A base that is trusted and not checked is a boundary too. Examples are
+a skipped test, an expected failure and a function that a proof takes
+as true. Count such things. The count has a budget of its own, and a
+rise of it needs the word of Human, not only a line in a commit.
+
 NO HACKING: a special case at a boundary that makes one caller work is
 a hack. A commit that adds a new kind or a new field to a boundary
 names each one in its message. A count of calls does not see them.
@@ -408,14 +419,19 @@ names each one in its message. A count of calls does not see them.
 - A stop flag had 15 places that cleared it. The stop became a value
   that a call carries, and no place clears it.
 
+- A repo of proofs had 17 functions that it trusted and did not check.
+  Each one is a belief with no proof, and the count of them is the
+  boundary that matters there.
+
 The rule is Human's, from a list of 2026-12-26. The wording and the
-evidence came from the session of that project.
+evidence came from the sessions of two projects.
 
 - [ ] Before code that crosses a boundary, was each move weighed?
 - [ ] Do the values that cross need a new pack?
 - [ ] Is a third special case one general part above?
 - [ ] Is each experiment copy lifted, or named in the task list?
 - [ ] Does the commit message name each new kind and each new field?
+- [ ] Did the count of trusted, unchecked things stay within its budget?
 
 ## A capability that a sibling needs goes above the seam, and only a measured
 number stays with one family

@@ -8,7 +8,7 @@ description: "The context: reading by tier, a function with its reach before
 
 # context-skill
 
-<!-- generated 2026-12-26, origin commit 98288b1 -->
+<!-- generated 2026-12-26, origin commit 25b7b4f -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file

@@ -7,7 +7,7 @@ description: "How to search .transcripts/ for what an earlier session said or
 
 # transcripts-search-skill
 
-<!-- generated 2026-12-26, origin commit 98288b1 -->
+<!-- generated 2026-12-26, origin commit 25b7b4f -->
 
 Read this file whole before you ask Human what an earlier session said or
 decided. The file is one skill of the discipline in `AGENT.md`. The file is

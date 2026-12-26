@@ -8,7 +8,7 @@ description: "Kotlin: data classes and top-level functions, an interface
 
 # kotlin-code-skill
 
-<!-- generated 2026-12-26, origin commit 98288b1 -->
+<!-- generated 2026-12-26, origin commit 25b7b4f -->
 
 Read this file whole before you write or edit Kotlin. The file is one skill of
 the discipline in `AGENT.md`. The file is generated, and its home is
