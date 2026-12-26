@@ -31,6 +31,12 @@ One line per changed file. The last lines name every tracked file that
 still holds `okf/`, for a fix by hand. A kept name at any depth and a
 path of `vendored` are not named. A second run changes nothing.
 When the directory already moved, the script rewrites the paths only.
+
+The table of closed tasks moves from notes/tasks.md to
+notes/tasks-closed.md, because each trigger reads the task list whole.
+A second run moves nothing. In the origin, which holds
+template/AGENT.md, the script does that move and nothing else, because
+the origin names the old layout on purpose.
 When okf/ and notes/ both exist, the script changes nothing and exits
 1.
 """
@@ -124,10 +130,60 @@ def left():
                            .replace(SPEC, ""))]
 
 
+CLOSED = "## Closed"
+ROW = re.compile(r"^\|\s*\d+\s*\|.*\|\s*$")
+CLOSED_HEAD = "\n".join([
+    '---',
+    'type: Reference',
+    'title: The closed tasks, one line each, the record that no trigger reads',
+    'description: Each closed task of the task list with its number, subject and',
+    '  date. A session searches this file and does not read it on the trigger.',
+    'generated: { by: claude/opus-5.5, at: 2026-12-25T00:00:00Z }',
+    '---',
+    '',
+    'A task that closes moves here from `notes/tasks.md`, as one row, in the',
+    'commit that closes it. Search this file with `grep -n`. Numbering goes',
+    'on from the highest number in either file.',
+    '',
+    '## Closed',
+    '',
+    '| # | subject | closed |',
+    '|---|---|---|',
+    '',
+])
+
+
+def closed_moved():
+    """Move the rows of closed tasks out of the task list. The lines for
+    the report."""
+    tasks = ROOT / NEW / "tasks.md"
+    target = ROOT / NEW / "tasks-closed.md"
+    text = tasks.read_text("utf-8") if tasks.is_file() else ""
+    head, mark, tail = text.partition(CLOSED)
+    lines = tail.split("\n")
+    rows = [line for line in lines if ROW.match(line)]
+    kept = [line for line in lines if not line.startswith("|")]
+    if rows:
+        held = target.read_text("utf-8") if target.is_file() \
+            else CLOSED_HEAD
+        target.write_bytes((held.rstrip("\n") + "\n"
+                            + "\n".join(rows) + "\n").encode("utf-8"))
+        note = ("\nA closed task is one row of `notes/tasks-closed.md`. That "
+                "file is the\nrecord of closed work, and the trigger does "
+                "not read it.\n")
+        tasks.write_bytes((head + mark + note
+                           + "\n".join(kept).strip("\n") + "\n")
+                          .encode("utf-8"))
+    return [f"  {len(rows)} closed task(s) moved to {NEW}/tasks-closed.md"] \
+        if rows else []
+
+
 def main():
     status = 0
     old, new = (ROOT / OLD).is_dir(), (ROOT / NEW).exists()
-    if old and new:
+    if (ROOT / "template" / "AGENT.md").is_file():
+        print("okf_to_notes: the origin; only the closed tasks move")
+    elif old and new:
         print(f"okf_to_notes: {OLD}/ and {NEW}/ both exist in {ROOT}; "
               "merge them by hand")
         status = 1
@@ -152,6 +208,8 @@ def main():
                           f"by hand: {rel}:{number}")
         for one in left():
             print(f"  still names {OLD}/, fix by hand: {one}")
+    for line in closed_moved():
+        print(line)
         print("okf_to_notes: done; run .soul/okf_lint.py --root .")
     return status
 

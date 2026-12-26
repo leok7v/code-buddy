@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-19, origin commit 19219c3 -->
+<!-- generated 2026-12-25, origin commit 949f5bd -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -86,6 +86,9 @@ A subagent skips this section. Its brief says what it reads.
    this repo. Then read `.soul/skills.md` whole, the catalog of the
    skills. One file per `Read`.
 
+   When `notes.conf` names a `compass`, read that concept whole first,
+   before this file.
+
 3. Do the rest of the tier 1 read, whole, one file per `Read`. The
    rest is `notes/index.md` and the seam files that
    `notes/procedures/read-by-tier.md` lists. Read
@@ -95,7 +98,8 @@ A subagent skips this section. Its brief says what it reads.
    names. On the first trigger in a repo, read `context-skill`
    first.
 
-4. Read `notes/tasks.md` whole. Read `tmp/STATE.md` whole when it exists.
+4. Read `notes/tasks.md` whole. Do not read `notes/tasks-closed.md`
+   on the trigger: search it. Read `tmp/STATE.md` whole when it exists.
    Read the newest `summary.md` under `.transcripts/` whole when one
    exists, and no older one. An older summary is for a search.
 
@@ -303,6 +307,18 @@ routes and for what must be written, never for patches.
 Check its claims against the source before you act. An adviser asked "is this
 right?" agrees. One asked "what is cheapest and what must be written?"
 audits.
+
+In a project with `orchestrator on` in `notes.conf`, the main session is
+the orchestrator. It plans, writes each brief, reads each diff, runs the
+gate, commits and talks to Human. A subagent reads the sources and
+writes the code. The hook refuses an `Edit` or a `Write` of a source in
+the main session.
+
+Human can ask for work that changes sources. Then say the price first,
+in one line. The price is the share of your context that the work costs
+here, beside the way with a subagent. Human chooses. When Human chooses
+the main session, write the reason to `tmp/orchestrator-yes`, do the work, and
+delete the file after it.
 
 ## 5. Before you declare anything done
 

@@ -15,7 +15,8 @@ A checkout with AGENT.md and no skills gets one line before the four:
 a refresh is owed. A repo whose git does not run the hooks of
 .githooks/ gets one line that names the command. A machine with no
 lizard gets one line with the install command, unless notes.conf has
-`lizard off`.
+`lizard off`. A project whose notes.conf names a `compass` gets that
+concept named first.
 
 After a compaction the context is empty, so the record of what the
 session read is deleted. notes_for.py then asks for each read again.
@@ -125,12 +126,20 @@ def started(root):
     return lines
 
 
+def compass(root):
+    """The line that names the compass of the project, or none. The
+    compass is the one concept that a session reads first."""
+    named = okfconf.one(okfconf.read(root), "compass")
+    return [f"== read {named} whole first: the compass of this project "
+            "=="] if named and (root / named).is_file() else []
+
+
 def main(argv):
     root = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
     lines = [REPLY]
     if "--prompt" not in argv:
         forget(root, okfconf.payload())
-        lines = started(root)
+        lines = compass(root) + started(root)
     print("\n".join(lines))
     return 0
 

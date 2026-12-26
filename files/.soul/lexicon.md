@@ -59,7 +59,7 @@ word with other meanings does not go there.
 | tier 1 read | the reads done on the trigger, before task work | ritual | `read-by-tier.md` |
 | tier 2, tier 3 | what is read when the task enters the layer (2) or the file (3) | none | `read-by-tier.md` |
 | task | one numbered entry of the task list, `#NN` and its subject | none | `notes/tasks.md` |
-| task list | `notes/tasks.md`: every task, open and closed, in the repo; the record | tracker, backlog | `notes/tasks.md` |
+| task list | `notes/tasks.md`: every open task of the repo, the record; a closed task is a row of `notes/tasks-closed.md`, which the trigger does not read | tracker, backlog | `notes/tasks.md` |
 | harness task list | the per-session list of the Task tools, a view of the task list | none | `TaskList`, `TaskCreate`, `TaskUpdate`, `TaskGet` |
 | resume thread | `tmp/STATE.md`: the gitignored in-flight state, read on the trigger | state file | `tmp/STATE.md` |
 | reminder | a task marked "for Human", acted on when attended | none | none |
@@ -123,6 +123,9 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `SessionStart` | the hook event that runs on startup, clear, resume and compact |
 | `.soul/`, `.githooks/`, `core.hooksPath` | the gates and the two hooks in a project, `pre-commit` and `commit-msg`, and the git config key that points git at them |
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
+| `orchestrator` | the key of `notes.conf` that, with the value `on`, refuses an edit of a source in the main session; `tmp/orchestrator-yes` lets one through |
+| `compass` | the key of `notes.conf` that names the one concept a session and each subagent read first |
+| `notes/tasks-closed.md` | the closed tasks of the task list, one row each; searched, not read on the trigger |
 | `notes_first` | the key of `notes.conf` that turns off the refusal of a source read before its `File` concept, with the value `off` |
 | `lizard off` | the line of `notes.conf` that says Human wants no `lizard`; the session start then does not ask |
 | `UserPromptSubmit` | the hook event that runs with each message of Human |

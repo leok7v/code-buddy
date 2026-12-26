@@ -45,6 +45,15 @@ concept was read. An `Edit` or a `Write` of a file of the project is
 refused until the session read AGENT.md. A compaction empties the
 record, so both refusals hold after it too.
 
+A File concept whose top part the hook prints whole counts as read, so
+the session does not pay for the same text twice. In a project with
+`orchestrator on`, an `Edit` or a `Write` of a source by the main
+session is refused. A subagent passes, and so does the main session
+while tmp/orchestrator-yes exists.
+
+After an edit the partners are one line with their count and the
+command that lists them.
+
 The root is CLAUDE_PROJECT_DIR, else the cwd. The script prints nothing
 for a file that is not a source, and the exit status is 0 in every
 mode.
@@ -84,7 +93,8 @@ SKILLS = {".c": "c-code", ".h": "c-code", ".m": "c-code",
           ".sh": "shell"}
 BEFORE, AFTER = "PreToolUse", "PostToolUse"
 RANK = {"File": 0, "Constraint": 1, "Rule": 1}
-HEADS = {1: "MUST read whole before the source, each of these:",
+HEADS = {1: "MUST read before the source; the hook prints the "
+            "instruction part of each, and a cut one is read whole:",
          2: "may read, by its title, when the task touches it:"}
 BUDGET = 8000
 STEM = 3
@@ -157,26 +167,47 @@ def partners(rel, bound):
 
 
 def concept(path):
-    """The lines for one concept: its path, type and title, and the body
-    of a File concept, up to the cap of the bundle gate."""
+    """The lines for one concept: its path, type and title. A File
+    concept, a Constraint and a Rule add their top part, up to the cap
+    of the bundle gate."""
     text = path.read_text("utf-8")
     front = okf_lint.frontmatter(text)
     kind = front.get("type", "?")
     out = [f"  {path.relative_to(ROOT).as_posix()} ({kind}): "
            f"{front.get('title', '')}"]
-    if kind == "File" and f"note {out[0].split()[0]}" not in KNOWN:
-        body = text.partition("\n---\n")[2]
-        top = body.partition("\n---\n")[0].strip().splitlines()
-        most = okf_lint.limit(front.get("sources") or [])
+    name = out[0].split()[0]
+    if RANK.get(kind, 2) <= 1 and f"note {name}" not in KNOWN:
+        top, most = top_part(path)
         out += [f"    {one}" for one in top[:most]]
         out += [f"    ... {len(top) - most} more lines; read the "
                 "concept"] if len(top) > most else []
     return out
 
 
+def top_part(path):
+    """(the lines of the top part of a File concept, the cap of the
+    print). The top part is the body up to its first `---` line."""
+    text = path.read_text("utf-8")
+    body = text.partition("\n---\n")[2]
+    front = okf_lint.frontmatter(text)
+    return (body.partition("\n---\n")[0].strip().splitlines(),
+            okf_lint.limit(front.get("sources") or []))
+
+
 def near(rel, bound):
-    """The lines for the partners of one source."""
+    """The lines for the partners of one source. A hook prints one line
+    with the counts and the command that lists them."""
     found = partners(rel, bound)
+    told = sum(len(bound.get(other, [])) for other in found)
+    command = f"python3 .soul/notes_for.py --root . --partners {rel}"
+    return [f"partners of {rel}: {len(found)} source(s), {told} "
+            f"concept(s); after the edit, check them: {command}"] \
+        if "--hook" in sys.argv and found else every(rel, found, bound)
+
+
+def every(rel, found, bound):
+    """The lines that list each partner of one source with its
+    concepts."""
     out = [f"partners of {rel}; after the edit, check that every "
            "sentence of each concept below is still true:"] if found \
         else [f"{rel} has no partner"]
@@ -339,6 +370,24 @@ def untriggered():
             "again.") if late else ""
 
 
+def delegated():
+    """The refusal of an edit of a source by the main session of a
+    project with `orchestrator on`, or ''. The main session plans and
+    reviews, and a subagent writes the code."""
+    name = (PAYLOAD.get("tool_input") or {}).get("file_path", "")
+    rel = relative(name) \
+        if PAYLOAD.get("hook_event_name") == BEFORE \
+        and PAYLOAD.get("tool_name") in EDITS else ""
+    late = bool(rel) and covered(rel) and not PAYLOAD.get("agent_id") \
+        and okfconf.one(okf_lint.CONF, "orchestrator", "off") == "on" \
+        and not (ROOT / "tmp" / "orchestrator-yes").is_file()
+    return (f"orchestrator: the main session does not edit {rel}. "
+            "delegate it to a subagent with the standard brief. Or say "
+            "to Human what the edit here costs in percent of your context, "
+            "and when Human chooses it, write the reason to "
+            "tmp/orchestrator-yes and make the edit again.") if late else ""
+
+
 def owed(bound):
     """The refusal of a `Read` or an edit of a source whose File concept
     this reader did not read whole yet, or ''. A `Read` of a File concept from its
@@ -356,7 +405,8 @@ def owed(bound):
     seen = heard(READER) if rel else set()
     missing = [p.relative_to(ROOT).as_posix() for p in bound.get(rel, [])
                if p.parent.name == "files"
-               and f"note {p.relative_to(ROOT).as_posix()}" not in seen]
+               and f"note {p.relative_to(ROOT).as_posix()}" not in seen
+               and len(top_part(p)[0]) > top_part(p)[1]]
     return (f"notes-first: read {' and '.join(missing)} whole, with the "
             f"Read tool, before {rel}. The File concept holds the "
             "contracts, the invariants and the traps of the source. Then "
@@ -387,12 +437,29 @@ def answered(argv, bound):
              for line in notes(rel, bound, deep, plain)]
     lines += siblings.lone(ROOT, okf_lint.CONF, set(rels)) \
         if "--staged" in argv else []
-    return (fitted(lines, rels[0]) if "--hook" in argv else lines), event
+    kept = fitted(lines, rels[0]) if "--hook" in argv else lines
+    credit(kept, [p for rel in rels for p in bound.get(rel, [])])
+    return kept, event
+
+
+def credit(kept, paths):
+    """Put on record each File concept, Constraint and Rule whose top
+    part this print holds whole. The hook then does not ask for the same
+    text again."""
+    printed = set(kept)
+    for path in paths if READER and "--hook" in sys.argv else []:
+        top, most = top_part(path)
+        kind = okf_lint.frontmatter(path.read_text("utf-8")).get("type")
+        whole = RANK.get(kind, 2) <= 1 and len(top) <= most and \
+            all(f"    {line}" in printed for line in top)
+        if whole:
+            said(READER, f"note {path.relative_to(ROOT).as_posix()}")
 
 
 def main(argv):
     bound = bindings()
-    refusal = owed(bound) or untriggered() if "--hook" in argv else ""
+    refusal = owed(bound) or untriggered() or delegated() \
+        if "--hook" in argv else ""
     lines, event = ([], AFTER) if refusal else answered(argv, bound)
     text = "\n".join(lines)
     if refusal:

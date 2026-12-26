@@ -8,7 +8,7 @@ description: "The context: reading by tier, a function with its reach before
 
 # context-skill
 
-<!-- generated 2026-12-19, origin commit 19219c3 -->
+<!-- generated 2026-12-25, origin commit 949f5bd -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -262,6 +262,10 @@ The watcher writes these lines, and nothing else:
 - `ctx NNNk NN% (watching for 90%)`, once at start, on stderr. The line
   is in the output file of the monitor and makes no event.
 
+- `ctx NNNk NN% -- past 50%` and `past 75%`, once each, with the three
+  largest kinds of the context from `ctx_cost.py share`. A large share of
+  reads of notes or of sources says: give the next work to a subagent.
+
 - `ctx NNNk NN% -- past 90%`, `past 95%`, `past 99%`, once each. The
   95 percent line also says to save the transcript. Each
   mark re-arms after a compaction. Finish the edit in hand, and start
@@ -393,12 +397,14 @@ concept. Read the concept, then make the call again. A project turns
 the refusal off with `notes_first off` in `notes.conf`.
 
 Before a `Read` of a source the hook prints the top part of its `File`
-concept. Then it lists each `Constraint` and each `Rule` that names
-the source, under "MUST read whole". Read each of those whole before
-the source, and the `File` concept whole before an edit. The other
-concepts follow under "may read". Read one of those when its title
-meets the task. By hand,
-`python3 .soul/notes_for.py --root . <source>` prints the same.
+concept.
+
+Then it lists each `Constraint` and each `Rule` that names the source,
+under "MUST read". The hook prints the instruction part of each one, and
+that print counts as the read. Read a cut one whole before the source,
+and the `File` concept whole before an edit. The other concepts follow
+under "may read". Read one of those when its title meets the task. By
+hand, `python3 .soul/notes_for.py --root . <source>` prints the same.
 
 The top part of a `File` concept is its body up to the first `---`
 line. Write there what a reader needs before the source: the

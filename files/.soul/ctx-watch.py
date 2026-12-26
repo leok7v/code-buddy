@@ -22,6 +22,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -90,11 +91,24 @@ def used_tokens(path):
     return out
 
 
+def top_kinds(path):
+    """The three largest kinds of the context, from ctx_cost.py share,
+    as one line, or an empty text."""
+    tool = os.path.join(os.path.dirname(os.path.realpath(__file__)),
+                        "ctx_cost.py")
+    run = subprocess.run([sys.executable, tool, "share", path],
+                         capture_output=True, text=True, errors="replace")
+    rows = run.stdout.split("\n")[1:4] if run.returncode == 0 else []
+    return "; ".join(" ".join(row.split()[0:1] + row.split()[3:])
+                     for row in rows if row.strip())
+
+
 def main():
     where = sys.argv[1]
     window = int(sys.argv[2]) if len(sys.argv) > 2 else 1_000_000
     every = int(sys.argv[4]) if len(sys.argv) > 4 else 30
-    marks = (90, 95, 99)
+    marks = (50, 75, 90, 95, 99)
+    early = (50, 75)
     said = set()
     blind = 0
     live = None
@@ -102,6 +116,7 @@ def main():
     seen = False
     tail = "COMPACTED -- re-read per CLAUDE.md before further work"
     owed = {95: " -- save the transcript now, .soul/transcript_save.py"}
+    shares = " -- what fills it: python3 .soul/ctx_cost.py share"
     while True:
         path = newest(where)
         live = path
@@ -123,8 +138,9 @@ def main():
             for level in marks:
                 if pct >= level and level not in said:
                     said.add(level)
-                    print(f"{head} -- past {level}%{owed.get(level, '')}",
-                          flush=True)
+                    kinds = top_kinds(path) if level in early else ""
+                    print(f"{head} -- past {level}%{owed.get(level, '')}"
+                          + (f": {kinds}" if kinds else shares), flush=True)
             if pct < 10 and said - {0}:
                 print(f"{head} {tail}", flush=True)
                 said = {0}

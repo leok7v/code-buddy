@@ -3,6 +3,15 @@
 
     ctx_cost.py [--root <project>] measure <transcript.jsonl>
     ctx_cost.py [--root <project>] update  <transcript.jsonl>...
+    ctx_cost.py [--root <project>] share   [<transcript.jsonl>] [--all]
+
+`share` prints what filled the context since the last compaction, one
+line a kind, the largest first, with its count. A kind is a read by the
+area of the file, a shell command, its output or a reply. The print of
+one hook is a kind, and so is an attachment of the harness, a brief and
+a report of a subagent. With no transcript it takes the newest one of
+the project.
+`--all` counts the whole transcript. Tokens are characters / SHARE.
 """
 
 from __future__ import annotations
@@ -30,6 +39,9 @@ LINE_PREFIX = 6
 # 2.6); `measure` reports the live figure and `update` refits it.
 DEFAULT_RATIO = 2.5
 MIN_CHARS = 2000
+SHARE = 3.0
+DISCIPLINE = ("AGENT.md", "SOUL.md", "CLAUDE.md", "REVIEW.md", ".soul/",
+              ".claude/skills/", "scripts/skills.md")
 
 def rows(path):
     out = []
@@ -177,6 +189,82 @@ def update(transcripts):
     print(f"{DOC}: {len(measured)} measured, "
           f"ratio {ratio:.2f}, {len(source_files())} files")
 
+def area(path):
+    """The kind of a read: notes, a source, a file of the discipline or
+    another file."""
+    rel = os.path.relpath(path, ROOT) if path else ""
+    covered = pathlib.PurePath(rel).suffix in SOURCE_SUFFIX
+    return "read: notes" if rel.startswith("notes/") \
+        else "read: discipline" if rel.startswith(DISCIPLINE) \
+        else "read: source" if covered else "read: other"
+
+
+def text_of(body):
+    """The text of the content of a block or of a tool result."""
+    return body if isinstance(body, str) else "".join(
+        part if isinstance(part, str) else part.get("text", "")
+        for part in body or [] if isinstance(part, (str, dict)))
+
+
+def kinds(record, uses):
+    """[(kind, characters)] of one record of a transcript. `uses` maps
+    the id of each tool call to its kind, for the result."""
+    out = []
+    message = record.get("message") or {}
+    blocks = message.get("content")
+    attached = record.get("attachment") or {}
+    for part in blocks if isinstance(blocks, list) else []:
+        kind = part.get("type") if isinstance(part, dict) else None
+        name = part.get("name", "") if kind == "tool_use" else ""
+        given = part.get("input") or {} if kind == "tool_use" else {}
+        what = area(given.get("file_path", "")) if name == "Read" \
+            else "shell" if name == "Bash" \
+            else "subagent" if name in ("Agent", "Task") \
+            else f"tool: {name}"
+        if kind == "tool_use":
+            uses[part.get("id")] = what
+            out.append((f"{what}: call" if what in ("shell", "subagent")
+                        else "calls of tools", len(json.dumps(given))))
+        elif kind == "tool_result":
+            seen = uses.get(part.get("tool_use_id"), "tool: ?")
+            out.append((f"{seen}: output" if seen in ("shell", "subagent")
+                        else seen, len(text_of(part.get("content")))))
+        elif kind == "text":
+            out.append(("reply" if record.get("type") == "assistant"
+                        else "Human and the harness",
+                        len(part.get("text", ""))))
+    if isinstance(blocks, str):
+        out.append(("Human and the harness", len(blocks)))
+    if attached.get("type") == "hook_additional_context":
+        out.append((f"hook: {attached.get('hookName', '?')}",
+                    len(text_of(attached.get("content")))))
+    elif attached and attached.get("type") != "hook_success":
+        out.append((f"harness: {attached.get('type')}",
+                    len(json.dumps(attached))))
+    return out
+
+
+def share(argv):
+    """The lines of the share of the context by kind."""
+    import notes_count
+    named = [one for one in argv if one.endswith(".jsonl")]
+    path = pathlib.Path(named[0]) if named else notes_count.newest()
+    found = notes_count.records(path, "--all" not in argv, "") \
+        if path else []
+    total, count, uses = defaultdict(int), defaultdict(int), {}
+    for _, record in found:
+        for kind, chars in kinds(record, uses):
+            total[kind] += chars
+            count[kind] += 1
+    whole = sum(total.values()) or 1
+    out = [f"{path}: about {whole / SHARE / 1000:.0f}K tokens of text "
+           f"{'in all' if '--all' in argv else 'since the last compaction'}"]
+    out += [f"{100 * chars / whole:5.1f}% {chars / SHARE / 1000:7.1f}K "
+            f"{count[kind]:5d}  {kind}"
+            for kind, chars in sorted(total.items(), key=lambda k: -k[1])]
+    return out
+
+
 def main(argv):
     status = 0
     if "--root" in argv:
@@ -189,6 +277,8 @@ def main(argv):
         print(f"ratio {ratio_of(samples):.2f} over {len(samples)} reads")
     elif len(argv) >= 2 and argv[1] == "update":
         update(argv[2:])
+    elif len(argv) >= 2 and argv[1] == "share":
+        print("\n".join(share(argv[2:])))
     else:
         print(__doc__)
         status = 2

@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-19, origin commit 19219c3 -->
+<!-- generated 2026-12-25, origin commit 949f5bd -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -58,7 +58,7 @@ Five built-in skills touch this discipline:
 | `build-skill` | The build: one recorded command, the chain with the test, no pipe on the build, long runs under a log, and dependencies | before you build, and before you run anything against a build |
 | `ci-skill` | Gates and CI: what the hooks run, the secret gate, how a gate is proven, and what to do when a job fails | before you write a gate, a test or a CI job, and when one fails |
 | `transcripts-search-skill` | How to search .transcripts/ for what an earlier session said or decided: summaries, episodes, concepts, then records | before you ask Human what an earlier session said or decided |
-| `work-skill` | Work with Human in full: when to ask, commits, standing orders, bug hunts, advisers, the judge of an unattended run, a second session of one repo, and the brief of a subagent | before you ask Human a question, commit, call a bug fixed, or run unattended |
+| `work-skill` | Work with Human in full: when to ask, commits, standing orders, bug hunts, advisers, the judge of an unattended run, a second session of one repo, the brief of a subagent, and the orchestrator | before you ask Human a question, commit, call a bug fixed, or run unattended |
 | `context-skill` | The context: reading by tier, a function with its reach before an edit, the watcher, notes read with the source, and how to save a transcript | on the first trigger in a repo, and when the watcher writes a mark |
 
 A language with no row takes `code-skill` and a skill that you write
@@ -112,7 +112,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 282 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 772 lines:
+- `notes-skill`, 775 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -162,7 +162,7 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 631 lines:
+- `work-skill`, 666 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"
@@ -178,8 +178,10 @@ Swift skill is nearest for code with types and protocols.
     nothing else"
   - "A subagent starts with the standard brief, because it has no trigger read
     and in a worktree no skills"
+  - "A long session orchestrates, a subagent writes the code, and work in the
+    main session has a price first"
 
-- `context-skill`, 651 lines:
+- `context-skill`, 657 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read what a change reaches, and watch your own context"

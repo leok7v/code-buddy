@@ -2,13 +2,13 @@
 name: work-skill
 description: "Work with Human in full: when to ask, commits, standing orders,
   bug hunts, advisers, the judge of an unattended run, a second session of
-  one repo, and the brief of a subagent. Use before you ask Human a question,
-  commit, call a bug fixed, or run unattended."
+  one repo, the brief of a subagent, and the orchestrator. Use before you ask
+  Human a question, commit, call a bug fixed, or run unattended."
 ---
 
 # work-skill
 
-<!-- generated 2026-12-19, origin commit 19219c3 -->
+<!-- generated 2026-12-25, origin commit 949f5bd -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -553,6 +553,7 @@ You work in <absolute path of your directory>. Do exactly the task
 below, and nothing beside it.
 
 Before any work, read whole, one file per Read:
+- <main checkout>/<the compass that notes.conf names, if any>
 - <main checkout>/AGENT.md
 - <main checkout>/.claude/skills/code-skill/SKILL.md
 - <main checkout>/.claude/skills/<language>-code-skill/SKILL.md
@@ -572,7 +573,7 @@ Four rules of a source, and no exception:
    script that writes a source.
 3. Before the first read of a source, read its File concept whole,
    notes/files/<path of the source with a hyphen for each separator>.md,
-   and each Constraint that the hook lists under "MUST read whole".
+   and each Constraint that the hook lists under "MUST read".
 
 4. Before new code in a file of one family, one platform or one
    backend, ask: does a sibling need this? If yes or not known, stop
@@ -629,3 +630,37 @@ Task: <the task, with the files it names>
 - [ ] Are the skills named by the absolute path of the main checkout?
 - [ ] Does the brief say what this subagent may do in git?
 - [ ] Did you check the report against the source, and run the gates?
+
+## A long session orchestrates, a subagent writes the code, and work in the
+main session has a price first
+
+In a project with `orchestrator on` in `notes.conf`, the main session is
+the orchestrator. It plans, writes each brief, reads each diff, runs the
+gate, commits and talks to Human. A subagent reads the sources and
+writes the code. The hook refuses an `Edit` or a `Write` of a source in
+the main session.
+
+Human can ask for work that changes sources. Then say the price first,
+in one line. The price is the share of your context that the work costs
+here, beside the way with a subagent. Human chooses. When Human chooses
+the main session, write the reason to `tmp/orchestrator-yes`, do the work, and
+delete the file after it.
+
+The hook tells the main session from a subagent by the payload: a
+subagent has an `agent_id`, and the main session has none.
+
+`python3 .soul/ctx_cost.py --root . share` prints what filled the
+context since the last compaction. Read it before you say a price.
+
+**Why:**
+
+- One segment of a main session of 1M tokens took in about 1.1M tokens
+  of text. About two thirds of the spend went to work that the main
+  session did itself. Three subagents did most of the work that passed
+  review, for about 1 percent of the text.
+- Human said "do it here now", and the session did not say the price.
+  A rule in prose alone did not hold, so a hook holds it.
+
+- [ ] Was the price said before work that changes sources?
+- [ ] Does each brief open with the standard opening?
+- [ ] Was `tmp/orchestrator-yes` deleted after the work it allowed?
