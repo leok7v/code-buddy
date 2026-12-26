@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-26, origin commit 06346f2 -->
+<!-- generated 2026-12-26, origin commit 6a1ff1c -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -189,9 +189,9 @@ What you learn about how you work best in this repo goes there. Tell
 Human in the same reply when you change it. What you learn about the
 code goes to `notes/`, not to `SOUL.md`.
 
-The nine cardinal rules of code. They are HARD. They are NOT
+The ten cardinal rules of code. They are HARD. They are NOT
 preferences, NOT "where applicable", NOT "consider this". Apply them on
-every source edit and hold all nine in mind at once. Each line names
+every source edit and hold all ten in mind at once. Each line names
 the skill that holds the rule in full.
 
 Read `code-skill` again when the rules feel unclear in a long
@@ -225,6 +225,10 @@ context. That drift is the failure these rules exist to stop.
 - NEVER copy code and edit the copy. Extract the shared part into one
   function first, then call it from both places. `dup_lint.py` at exit
   0 before any edit is done: `code-skill`.
+
+- A module boundary moves when the code says so: up, down, sideways or
+  by a repack of its parameters. A third special case gets one function
+  above. NO HACKING at a boundary: `code-skill`.
 
 Beside the nine stands the shape of all code: pure functions over
 structs, and an interface before any inheritance. `code-skill`

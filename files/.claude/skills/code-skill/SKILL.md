@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-26, origin commit 06346f2 -->
+<!-- generated 2026-12-26, origin commit 6a1ff1c -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -362,6 +362,49 @@ extraction, and the new function is the second commit.
 - [ ] Was the model converted in its own commit, with its tests before
       and after?
 - [ ] `dup_lint.py` at exit 0, with no copy reworded to pass?
+
+## A boundary between modules is designed, and it moves when the code says so
+
+HARD. A boundary between two modules is a design, not a given. Before
+code crosses one, ask where the code belongs. A boundary can move four
+ways:
+
+- Up: generalize the code into the layer above, and let each module
+  give only its part.
+- Down: push a trivial step into the layer below, so that the boundary
+  carries less.
+- Sideways: move the code to the module that owns its data, or into a
+  dispatch of the family.
+- Repack: change the parameters or the state struct that the functions
+  of the boundary take.
+
+Choose the move that leaves the boundary with the fewest functions and
+parameters, and with no knowledge of the case of one caller.
+
+The rule of three applies to small code that serves a third special
+case. That code gets one function above. The case comes in as a
+parameter or as a step of the family. Two cases may stay apart.
+
+An experiment may copy code under a boundary to try an idea. The copy
+stays out of every commit, or the task list names it as debt with the
+move that will remove it. When the solution settles, make the move.
+
+NO HACKING: a special case at a boundary that makes one caller work is
+a hack. Move or repack the boundary instead. The copy gate and the
+rule on the seam, `above-the-seam`, hold beside this rule.
+
+**Why:** a project with several model families found that each fix
+written for one family under the boundary came back for the next family.
+The cheapest repair each time was a move of the boundary. The moves were
+a step up into the shared engine, a repacked state struct and a trivial
+step pushed down. Human named the four moves and the rule of three after
+a night of such repairs, 2026-12-26.
+
+- [ ] Before code that crosses a boundary, was each of the four moves
+      weighed?
+- [ ] Does the boundary know no case of one caller?
+- [ ] Is a third special case one function above?
+- [ ] Is every experiment copy out of the commit, or named as debt?
 
 ## A capability that a sibling needs goes above the seam, and only a measured
 number stays with one family
