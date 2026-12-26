@@ -25,7 +25,8 @@ shell edit of a covered source.
 
 A line `locked <lock file> <pattern>...` in notes.conf names the heavy
 commands of a project, and `locked.<class>` names one more class with
-its own lock. A command that matches a pattern is refused
+its own lock. A lock of the form `<a>|<b>` passes with either
+file. A command that matches a pattern is refused
 unless its text names the lock file, in the main session and in a
 subagent alike. A pattern is a regular expression.
 """
@@ -93,7 +94,8 @@ def unlocked(text, root):
     for key in sorted(one for one in conf if one.split(".")[0] == "locked"):
         lock, *patterns = conf[key] or [""]
         heavy = [one for one in patterns if re.search(one, text)]
-        named = re.search(rf"(?<![\w/.-]){re.escape(lock)}(?![\w/.-])", text)
+        named = any(re.search(rf"(?<![\w/.-]){re.escape(one)}(?![\w/.-])",
+                              text) for one in lock.split("|"))
         out += [UNLOCKED.format(lock=lock, pattern=heavy[0])] \
             if heavy and not named else []
     return out

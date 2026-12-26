@@ -124,7 +124,7 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `.soul/`, `.githooks/`, `core.hooksPath` | the gates and the two hooks in a project, `pre-commit` and `commit-msg`, and the git config key that points git at them |
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
 | `orchestrator` | the key of `notes.conf` that, with the value `on`, refuses an edit of a source in the main session; `tmp/orchestrator-yes` lets one through |
-| `locked` | the key of `notes.conf` that names a lock file and the patterns of the commands that run only under it; a pattern holds no space, so write `\s`; `locked.<class>` names a second class with its own lock |
+| `locked` | the key of `notes.conf` that names a lock file and the patterns of the commands that run only under it; a pattern holds no space, so write `\s`; `locked.<class>` names a second class with its own lock; a lock `<a>|<b>` passes with either |
 | `compass` | the key of `notes.conf` that names the one concept a session and each subagent read first |
 | `notes/tasks-closed.md` | the closed tasks of the task list, one row each; searched, not read on the trigger |
 | `notes_first` | the key of `notes.conf` that turns off the refusal of a source read before its `File` concept, with the value `off` |
