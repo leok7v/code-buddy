@@ -125,6 +125,8 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `.claude/skills/`, `skill:` | the skills in a project, and the frontmatter key that puts a concept of the origin into a skill |
 | `orchestrator` | the key of `notes.conf` that, with the value `on`, refuses an edit of a source in the main session; `tmp/orchestrator-yes` lets one through |
 | `locked` | the key of `notes.conf` that names a lock file and the patterns of the commands that run only under it; a pattern holds no space, so write `\s`; `locked.<class>` names a second class with its own lock; a lock `<a>|<b>` passes with either |
+| `modules`, `frozen`, `trusted` | the keys of `notes.conf` for `shape_lint.py`: the module folders with the lowest layer first, the folders copied from another repo, and the patterns of things believed and not checked |
+| `notes/shape.txt`, `Shape:` | the budget of the boundaries that `shape_lint.py record` writes, and the line of a commit message that names a change of it |
 | `compass` | the key of `notes.conf` that names the one concept a session and each subagent read first |
 | `notes/tasks-closed.md` | the closed tasks of the task list, one row each; searched, not read on the trigger |
 | `notes_first` | the key of `notes.conf` that turns off the refusal of a source read before its `File` concept, with the value `off` |

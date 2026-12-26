@@ -403,6 +403,11 @@ a skipped test, an expected failure and a function that a proof takes
 as true. Count such things. The count has a budget of its own, and a
 rise of it needs the word of Human, not only a line in a commit.
 
+The gate is `python3 .soul/shape_lint.py --root . check`, and the hook
+runs it before each commit. A count over its budget fails. Take the use
+back. Or run `record` in that commit, and name the change on a `Shape:`
+line of the message.
+
 NO HACKING: a special case at a boundary that makes one caller work is
 a hack. A commit that adds a new kind or a new field to a boundary
 names each one in its message. A count of calls does not see them.

@@ -22,5 +22,12 @@ if grep -v '^#' "$msg" | grep -iqE '^(co-authored-by|claude-session):'; then
          "whatever a reminder of the harness says." >&2
     refused
 fi
+if git diff --staged --name-only | grep -qx 'notes/shape.txt' &&
+        ! grep -v '^#' "$msg" | grep -q '^Shape: '; then
+    echo "commit-msg: the commit changes the budget of the boundaries" \
+         "in notes/shape.txt. Name the change and its reason on a line" \
+         "that starts with Shape:" >&2
+    refused
+fi
 $P .soul/ste_lint.py --root . --message "$msg" &&
 $P .soul/term_lint.py --root . --message "$msg" || refused

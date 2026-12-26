@@ -68,7 +68,7 @@ Swift skill is nearest for code with types and protocols.
 
 ## What each skill holds
 
-- `code-skill`, 955 lines:
+- `code-skill`, 960 lines:
   - "Cardinal rules"
   - "Single entry, single exit, and no flag that shadows state in scope"
   - "NEVER copy code and edit the copy; extract the shared part, then call it
@@ -113,7 +113,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 282 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 783 lines:
+- `notes-skill`, 785 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"

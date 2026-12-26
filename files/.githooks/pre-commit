@@ -42,6 +42,9 @@ if [ -n "$(git diff --staged --name-only --diff-filter=DR)" ]; then
         refused
     fi
 fi
+if [ -f .soul/shape_lint.py ]; then
+    $P .soul/shape_lint.py --root . check || refused
+fi
 if [ -f .soul/secret_lint.py ]; then
     $P .soul/secret_lint.py --root . --staged || refused
 fi
