@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-26, origin commit 6a1ff1c -->
+<!-- generated 2026-12-26, origin commit 98288b1 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and

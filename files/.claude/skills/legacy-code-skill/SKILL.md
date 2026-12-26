@@ -7,7 +7,7 @@ description: "The eight steps that convert a function with early exits or
 
 # legacy-code-skill
 
-<!-- generated 2026-12-26, origin commit 6a1ff1c -->
+<!-- generated 2026-12-26, origin commit 98288b1 -->
 
 Read this file whole before you convert a function that has an early exit or a
 flag. The file is one skill of the discipline in `AGENT.md`. The file is

@@ -6,7 +6,7 @@ description: "C++: free functions and structs, a pure interface before any
 
 # cpp-code-skill
 
-<!-- generated 2026-12-26, origin commit 6a1ff1c -->
+<!-- generated 2026-12-26, origin commit 98288b1 -->
 
 Read this file whole before you write or edit C++. The file is one skill of the
 discipline in `AGENT.md`. The file is generated, and its home is

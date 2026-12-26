@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-26, origin commit 6a1ff1c -->
+<!-- generated 2026-12-26, origin commit 98288b1 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -226,9 +226,9 @@ context. That drift is the failure these rules exist to stop.
   function first, then call it from both places. `dup_lint.py` at exit
   0 before any edit is done: `code-skill`.
 
-- A module boundary moves when the code says so: up, down, sideways or
-  by a repack of its parameters. A third special case gets one function
-  above. NO HACKING at a boundary: `code-skill`.
+- Shape the boundary before you add to it. Move the seam, pack the
+  values again, and make the third special case one general part. NO
+  HACKING: `code-skill`.
 
 Beside the nine stands the shape of all code: pure functions over
 structs, and an interface before any inheritance. `code-skill`

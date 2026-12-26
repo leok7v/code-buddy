@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-26, origin commit 6a1ff1c -->
+<!-- generated 2026-12-26, origin commit 98288b1 -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -363,48 +363,59 @@ extraction, and the new function is the second commit.
       and after?
 - [ ] `dup_lint.py` at exit 0, with no copy reworded to pass?
 
-## A boundary between modules is designed, and it moves when the code says so
+## Shape the boundary of a module before you add to it
 
-HARD. A boundary between two modules is a design, not a given. Before
-code crosses one, ask where the code belongs. A boundary can move four
-ways:
+HARD. Shape the boundary before you add to it. Move the seam, pack the
+values again, and make the third special case one general part. The
+rule has four parts.
 
-- Up: generalize the code into the layer above, and let each module
-  give only its part.
-- Down: push a trivial step into the layer below, so that the boundary
-  carries less.
-- Sideways: move the code to the module that owns its data, or into a
-  dispatch of the family.
-- Repack: change the parameters or the state struct that the functions
-  of the boundary take.
+1. A seam can move up, down or across. Code can go to the upper layer,
+   to the lower layer, or to another module of the same dispatch. Move
+   it when the boundary gets smaller or its callers get simpler, and at
+   no other time.
+2. The values that cross can be packed again. Three packs serve well:
+   - a new kind of value in a call that exists
+   - a struct in place of five parameters
+   - one ordered stream in place of several callbacks.
+3. An experiment can hold a copy under a boundary, in its own worktree.
+   The commit that settles the idea lifts the shared part. A near copy
+   that lands before that gets a line in the task list, with the step
+   that removes it.
+4. The third special case of a small piece of code is the sign to
+   change the boundary. Put one general part above, with one arm for
+   each case.
 
-Choose the move that leaves the boundary with the fewest functions and
-parameters, and with no knowledge of the case of one caller.
-
-The rule of three applies to small code that serves a third special
-case. That code gets one function above. The case comes in as a
-parameter or as a step of the family. Two cases may stay apart.
-
-An experiment may copy code under a boundary to try an idea. The copy
-stays out of every commit, or the task list names it as debt with the
-move that will remove it. When the solution settles, make the move.
+Part 4 does not change the rule of the second copy. That rule counts a
+copied body, and its trigger stays the second copy. A capability that a
+sibling needs still goes above the seam at its second use. Part 4
+counts special cases in an interface: a parameter, a flag or a call for
+one case alone. When both apply, extract the copied body first. Then
+count the cases that are left.
 
 NO HACKING: a special case at a boundary that makes one caller work is
-a hack. Move or repack the boundary instead. The copy gate and the
-rule on the seam, `above-the-seam`, hold beside this rule.
+a hack. A commit that adds a new kind or a new field to a boundary
+names each one in its message. A count of calls does not see them.
 
-**Why:** a project with several model families found that each fix
-written for one family under the boundary came back for the next family.
-The cheapest repair each time was a move of the boundary. The moves were
-a step up into the shared engine, a repacked state struct and a trivial
-step pushed down. Human named the four moves and the rule of three after
-a night of such repairs, 2026-12-26.
+**Why:** the evidence is one night of work in one project.
 
-- [ ] Before code that crosses a boundary, was each of the four moves
-      weighed?
-- [ ] Does the boundary know no case of one caller?
-- [ ] Is a third special case one function above?
-- [ ] Is every experiment copy out of the commit, or named as debt?
+- Tests reached into the pools of an engine. One read call with kinds
+  took their place, and two later questions added no call.
+- A source stood one folder too low. Its move up removed 8 uses that
+  went up.
+- A protocol was made of the storage of three engines. A split into a
+  general part and a storage part let a fourth engine conform.
+- Seven callbacks of a turn became one ordered stream of typed events.
+- A stop flag had 15 places that cleared it. The stop became a value
+  that a call carries, and no place clears it.
+
+The rule is Human's, from a list of 2026-12-26. The wording and the
+evidence came from the session of that project.
+
+- [ ] Before code that crosses a boundary, was each move weighed?
+- [ ] Do the values that cross need a new pack?
+- [ ] Is a third special case one general part above?
+- [ ] Is each experiment copy lifted, or named in the task list?
+- [ ] Does the commit message name each new kind and each new field?
 
 ## A capability that a sibling needs goes above the seam, and only a measured
 number stays with one family

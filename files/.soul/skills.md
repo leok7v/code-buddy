@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-26, origin commit 6a1ff1c -->
+<!-- generated 2026-12-26, origin commit 98288b1 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -68,13 +68,12 @@ Swift skill is nearest for code with types and protocols.
 
 ## What each skill holds
 
-- `code-skill`, 928 lines:
+- `code-skill`, 939 lines:
   - "Cardinal rules"
   - "Single entry, single exit, and no flag that shadows state in scope"
   - "NEVER copy code and edit the copy; extract the shared part, then call it
     from both places"
-  - "A boundary between modules is designed, and it moves when the code says
-    so"
+  - "Shape the boundary of a module before you add to it"
   - "A capability that a sibling needs goes above the seam, and only a measured
     number stays with one family"
   - "Pure functions over structs, and an interface before any inheritance"
