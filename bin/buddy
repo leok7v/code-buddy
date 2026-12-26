@@ -336,6 +336,11 @@ def pack(target):
 
 def main(argv):
     verb = argv[1] if len(argv) > 1 else ""
+    if not (TREE / "MANIFEST").is_file():
+        print(f"buddy: {TREE} is no public tree, it has no MANIFEST. Run "
+              "the buddy of the Homebrew formula, the bin/buddy of a clone "
+              "of github.com/leok7v/code-buddy, or bin/apply in the origin")
+        verb = "absent"
     named = pathlib.Path(argv[2]).resolve() if len(argv) > 2 else None
     here = pathlib.Path.cwd()
     if verb in ("install", "refresh"):
@@ -344,6 +349,8 @@ def main(argv):
         status = 1 if check(named or here.parent) else 0
     elif verb == "pack":
         status = pack(named or here / PACKED)
+    elif verb == "absent":
+        status = 2
     elif verb == "--version":
         print((TREE / "VERSION").read_text("utf-8").strip())
         status = 0

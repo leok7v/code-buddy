@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-26, origin commit eb65682 -->
+<!-- generated 2026-12-26, origin commit 0642588 -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -591,7 +591,8 @@ Git: <what this subagent may do: nothing | commit in its worktree | ...>.
 
 Files you own: <each file this subagent may change>. Change no other
 file. Run only the tests that the brief names, under the lock of the
-project when it has one.
+project when it has one. Do not end your turn while a run of yours is
+queued or running: wait for its end, then report.
 
 Report, at the end, in at most <N> lines: each function you read with
 its reach, each file

@@ -12,6 +12,9 @@ one hook is a kind, and so is an attachment of the harness, a brief and
 a report of a subagent. With no transcript it takes the newest one of
 the project.
 `--all` counts the whole transcript. Tokens are characters / SHARE.
+
+The count is the text that came in. The harness can clear an old tool
+result from the window, so the window can hold less.
 """
 
 from __future__ import annotations
@@ -40,6 +43,7 @@ LINE_PREFIX = 6
 DEFAULT_RATIO = 2.5
 MIN_CHARS = 2000
 SHARE = 3.0
+RECORDS = ("hook_success", "prompt_snapshot", "deferred_tools_record")
 DISCIPLINE = ("AGENT.md", "SOUL.md", "CLAUDE.md", "REVIEW.md", ".soul/",
               ".claude/skills/", "scripts/skills.md")
 
@@ -238,7 +242,7 @@ def kinds(record, uses):
     if attached.get("type") == "hook_additional_context":
         out.append((f"hook: {attached.get('hookName', '?')}",
                     len(text_of(attached.get("content")))))
-    elif attached and attached.get("type") != "hook_success":
+    elif attached and attached.get("type") not in RECORDS:
         out.append((f"harness: {attached.get('type')}",
                     len(json.dumps(attached))))
     return out
@@ -257,7 +261,7 @@ def share(argv):
             total[kind] += chars
             count[kind] += 1
     whole = sum(total.values()) or 1
-    out = [f"{path}: about {whole / SHARE / 1000:.0f}K tokens of text "
+    out = [f"{path}: about {whole / SHARE / 1000:.0f}K tokens of text came "
            f"{'in all' if '--all' in argv else 'since the last compaction'}"]
     out += [f"{100 * chars / whole:5.1f}% {chars / SHARE / 1000:7.1f}K "
             f"{count[kind]:5d}  {kind}"

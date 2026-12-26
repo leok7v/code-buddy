@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-26, origin commit eb65682 -->
+<!-- generated 2026-12-26, origin commit 0642588 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -98,9 +98,10 @@ A subagent skips this section. Its brief says what it reads.
    names. On the first trigger in a repo, read `context-skill`
    first.
 
-4. Read `notes/tasks.md` whole. Do not read `notes/tasks-closed.md`
-   on the trigger: search it. Read `tmp/STATE.md` whole when it exists.
-   Read the newest `summary.md` under `.transcripts/` whole when one
+4. Read `notes/tasks.md` whole. Do not read `notes/tasks-closed.md` on
+   the trigger: search it. Read the last 100 lines of `tmp/STATE.md` when
+   it exists. Keep the file under 200 lines: move what is done to the task
+   list. Read the newest `summary.md` under `.transcripts/` whole when one
    exists, and no older one. An older summary is for a search.
 
 5. Load the Task tools once per session, with

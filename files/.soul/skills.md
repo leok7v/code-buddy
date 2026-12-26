@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-26, origin commit eb65682 -->
+<!-- generated 2026-12-26, origin commit 0642588 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -162,7 +162,7 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 674 lines:
+- `work-skill`, 675 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"

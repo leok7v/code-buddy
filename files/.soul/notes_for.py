@@ -51,8 +51,9 @@ the session does not pay for the same text twice. In a project with
 session is refused. A subagent passes, and so does the main session
 while tmp/orchestrator-yes exists.
 
-After an edit the partners are one line with their count and the
-command that lists them.
+After an edit and at a commit the partners are one line with their
+count and the command that lists them. A commit prints the notes of its
+covered sources only, and not of a config that a concept names.
 
 The root is CLAUDE_PROJECT_DIR, else the cwd. The script prints nothing
 for a file that is not a source, and the exit status is 0 in every
@@ -202,7 +203,8 @@ def near(rel, bound):
     command = f"python3 .soul/notes_for.py --root . --partners {rel}"
     return [f"partners of {rel}: {len(found)} source(s), {told} "
             f"concept(s); after the edit, check them: {command}"] \
-        if "--hook" in sys.argv and found else every(rel, found, bound)
+        if "--partners" not in sys.argv and found \
+        else every(rel, found, bound)
 
 
 def every(rel, found, bound):
@@ -441,7 +443,8 @@ def answered(argv, bound):
     else:
         rels = [relative(a) for a in argv[1:] if not a.startswith("--")
                 and argv[argv.index(a) - 1] != "--root"]
-    lines = [line for rel in rels if source(rel, bound)
+    lines = [line for rel in rels
+             if (covered(rel) if "--staged" in argv else source(rel, bound))
              for line in notes(rel, bound, deep, plain)]
     lines += siblings.lone(ROOT, okf_lint.CONF, set(rels)) \
         if "--staged" in argv else []
