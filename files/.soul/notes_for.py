@@ -313,10 +313,18 @@ def hooked():
     return "" if again and not whole else rel, plain, deep, event
 
 
+def record(session):
+    """The file of the record of one reader. The record lives in the
+    project of the session, so a worktree and its checkout share it."""
+    home = os.environ.get("CLAUDE_PROJECT_DIR")
+    return (pathlib.Path(home) if home else ROOT) / "tmp" / "notes_said" \
+        / (session or "none")
+
+
 def heard(session):
     """The keys on record for one reader: the prints it got and the
     File concepts it read."""
-    held = ROOT / "tmp" / "notes_said" / (session or "none")
+    held = record(session)
     try:
         out = set(held.read_text("utf-8").splitlines()) \
             if held.is_file() else set()
@@ -330,7 +338,7 @@ def said(session, key):
     A session gets the notes of a file once, and again with each
     whole-file `Read`. The record is under `./tmp`, and a session with
     no id gets every print."""
-    held = ROOT / "tmp" / "notes_said" / (session or "none")
+    held = record(session)
     seen = heard(session)
     try:
         if session and key not in seen:

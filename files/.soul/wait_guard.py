@@ -22,10 +22,17 @@ start, so the word in a commit message is not refused.
 
 The same hook asks `source_guard.py`, which refuses a shell read and a
 shell edit of a covered source.
+
+A line `locked <lock file> <pattern>...` in notes.conf names the heavy
+commands of a project. A command that matches a pattern is refused
+unless its text names the lock file, in the main session and in a
+subagent alike. A pattern is a regular expression.
 """
 
 from __future__ import annotations
 
+import os
+import pathlib
 import re
 import sys
 
@@ -43,6 +50,11 @@ SLEEP_LOOP = (
     "marker with the Monitor tool, or start the command with "
     "run_in_background and take the completion notice. Read "
     "shell-skill.")
+UNLOCKED = (
+    "wait-guard: a command that matches `{pattern}` runs only under the "
+    "lock {lock} of this project, so that two heavy jobs never share the "
+    "machine. Run it the way the CLAUDE.md of the project names, with the "
+    "lock in the command.")
 SELF_MATCH = (
     "wait-guard: `pgrep -f {pattern}` matches the shell that runs this "
     "command, because the whole command is in the command line of that "
@@ -64,10 +76,20 @@ def self_matches(text):
     return out
 
 
-def faults(text):
+def unlocked(text, root):
+    """The reason to refuse a heavy command that runs without the lock
+    of the project, as a list of one line or none."""
+    lock, *patterns = okfconf.many(okfconf.read(root), "locked") or [""]
+    heavy = [one for one in patterns if re.search(one, text)]
+    return [UNLOCKED.format(lock=lock, pattern=heavy[0])] \
+        if heavy and lock not in text else []
+
+
+def faults(text, root="."):
     """The reasons to refuse a command, as lines."""
     out = [SLEEP_LOOP] if LOOP.search(text) else []
-    return out + [SELF_MATCH.format(pattern=p) for p in self_matches(text)]
+    return out + [SELF_MATCH.format(pattern=p) for p in self_matches(text)] \
+        + unlocked(text, pathlib.Path(root))
 
 
 def command(argv):
@@ -83,7 +105,8 @@ def command(argv):
 
 def main(argv):
     text, base = command(argv)
-    found = faults(text) + source_guard.faults(text, base)
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or "."
+    found = faults(text, root) + source_guard.faults(text, base)
     for line in found:
         print(line, file=sys.stderr)
     return 2 if found else 0

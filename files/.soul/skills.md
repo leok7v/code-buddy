@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-25, origin commit 949f5bd -->
+<!-- generated 2026-12-26, origin commit eb65682 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -112,7 +112,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 282 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 775 lines:
+- `notes-skill`, 776 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -152,7 +152,7 @@ Swift skill is nearest for code with types and protocols.
     loop"
   - "No new dependency without a report to Human first"
 
-- `ci-skill`, 215 lines:
+- `ci-skill`, 222 lines:
   - "A CI job runs the gates of the hook, sees only the tree, and is never made
     to pass"
   - "A gate that cannot fail has not passed"
@@ -162,7 +162,7 @@ Swift skill is nearest for code with types and protocols.
 - `transcripts-search-skill`, 107 lines:
   - "Search the saved transcripts before you ask Human what was said"
 
-- `work-skill`, 666 lines:
+- `work-skill`, 674 lines:
   - "Who Human is, how to find the name, and the register that matches"
   - "Decide and report, and ask only for a goal change, an irreversible act or
     a spend"

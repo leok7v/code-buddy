@@ -7,7 +7,7 @@ description: "Gates and CI: what the hooks run, the secret gate, how a gate
 
 # ci-skill
 
-<!-- generated 2026-12-25, origin commit 949f5bd -->
+<!-- generated 2026-12-26, origin commit eb65682 -->
 
 Read this file whole before you write a gate, a test or a CI job, and when one
 fails. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -49,6 +49,13 @@ the commit. NEVER keep a gate script in `./tmp`. Scratch does not reach
 a second checkout, and the next session then writes a smaller gate.
 When you change a gate, write what it covers and what it no longer
 covers into that section in the same commit.
+
+A gate runs its cheapest checks first: a recorded hash, a baseline and a
+test with no model before any test that loads a model. A failure then
+shows in minutes. The `## Gate` section maps each area of paths to the
+tier that a change there needs, so the tier is no judgment call. A
+heavy command that needs the machine alone is a `locked` line of
+`notes.conf`, and the hook refuses it without its lock.
 
 Prove a new gate before you trust it. Break it once on purpose and
 watch the job fail. Read the skip count before the pass count.

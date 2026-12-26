@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-25, origin commit 949f5bd -->
+<!-- generated 2026-12-26, origin commit eb65682 -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -537,6 +537,9 @@ come before its `Read`, and the guard refuses a shell read. Do not
 rest on that: a hook can be absent, and a rule in the brief costs one
 line.
 
+Name in the brief the files the subagent owns. While it works, the
+orchestrator changes none of them, so two hands never meet in one file.
+
 Say in the brief what the subagent may do in git. You decide it for
 each subagent, unless a standing order of Human says otherwise. With
 no git line, the subagent makes no commit, no branch, no merge and no
@@ -586,7 +589,12 @@ copy code and edit the copy.
 
 Git: <what this subagent may do: nothing | commit in its worktree | ...>.
 
-Report, at the end: each function you read with its reach, each file
+Files you own: <each file this subagent may change>. Change no other
+file. Run only the tests that the brief names, under the lock of the
+project when it has one.
+
+Report, at the end, in at most <N> lines: each function you read with
+its reach, each file
 you changed,
 each gate you ran with its exit status, and what you did not do.
 
