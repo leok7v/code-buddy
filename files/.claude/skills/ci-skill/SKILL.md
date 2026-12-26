@@ -7,7 +7,7 @@ description: "Gates and CI: what the hooks run, the secret gate, how a gate
 
 # ci-skill
 
-<!-- generated 2026-12-26, origin commit a955626 -->
+<!-- generated 2026-12-26, origin commit 3ee3062 -->
 
 Read this file whole before you write a gate, a test or a CI job, and when one
 fails. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -55,7 +55,8 @@ test with no model before any test that loads a model. A failure then
 shows in minutes. The `## Gate` section maps each area of paths to the
 tier that a change there needs, so the tier is no judgment call. A
 heavy command that needs the machine alone is a `locked` line of
-`notes.conf`, and the hook refuses it without its lock.
+`notes.conf`, and the hook refuses it without its lock. Tests that write
+a folder that two worktrees share need a lock class of their own.
 
 Prove a new gate before you trust it. Break it once on purpose and
 watch the job fail. Read the skip count before the pass count.
@@ -143,6 +144,10 @@ that skips a step the product performs reports a fault the product
 cannot produce. Before you trust a defect a harness found, check that
 the harness performs every step of the product, in the same order.
 
+Plant one fault for each class of fault that the test is there to
+catch, not one fault in all. A test that falls for one class can pass
+for the rest.
+
 1. MUTATE THE GATE FIRST. Perturb the thing it guards and watch it fail.
    The first geometry gate for a 2,000-line layout engine perturbed a
    dead fallback and moved nothing. The second mutation, one unit of
@@ -192,6 +197,11 @@ the harness performs every step of the product, in the same order.
 **Why:** each item is a session that trusted a passed line and released
 the defect behind it. The common shape is a check that answers a
 question nobody asked it.
+
+- Two behaviour tests of a context shift passed with the values one row
+  off, with keys not turned, and with a position 64 rows wrong. Only a
+  fault in one other state made them fall. An exact compare of the rows
+  was the real guard.
 
 ## A long command runs under a pty with a log and a monitor, never a sleep loop
 

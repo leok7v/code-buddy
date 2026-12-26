@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-26, origin commit a955626 -->
+<!-- generated 2026-12-26, origin commit 3ee3062 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -64,6 +64,10 @@ concept is done.
 Change a concept that an edit made false, and delete one that an edit
 made empty. A concept that is wrong costs more than no concept,
 because the next session obeys it.
+
+A document for Human outside the repo, such as a report, is written
+from the bundle after its concept exists, and names that concept. The
+bundle holds each design first.
 
 ## What the code cannot say
 
@@ -139,6 +143,9 @@ title that states the claim, with its number, lets most readers go on.
 **Why:** a concept is prose an agent obeys with no chance to ask. The
 standard serves that reader, and the gates hold the prose to it. The
 fixed types keep one search from three spellings of one idea.
+
+- Three reports for Human held designs that no concept held. One stale
+  report said "not started" for work that was in the tree.
 
 - [ ] Does the concept say only what the code cannot say?
 - [ ] Type and area match the table? Title states the claim?

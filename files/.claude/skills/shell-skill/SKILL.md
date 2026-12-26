@@ -8,7 +8,7 @@ description: "Shell scripts and command lines: the exit status behind a pipe,
 
 # shell-skill
 
-<!-- generated 2026-12-26, origin commit a955626 -->
+<!-- generated 2026-12-26, origin commit 3ee3062 -->
 
 Read this file whole before you write a shell script, a pipeline or a wait, or
 clone a repo. The file is one skill of the discipline in `AGENT.md`. The file
@@ -71,6 +71,9 @@ machines that lack it.
 When a tool is absent, do the work with what the machine has, and give
 Human the install line for the platform. Install it yourself only when
 Human says so. For `lizard`, ask: a cardinal rule needs it.
+
+Read the clock with `date` before you write a time. A time from memory
+drifts.
 
 ## The wait that finds itself
 
@@ -164,6 +167,9 @@ first failure stops the hook. A hook prints the remedy with the fault.
 
 **Why:**
 
+- A session wrote guessed times into its resume thread for five hours.
+  The times ran three hours ahead, and it gave Human times of arrival
+  from them.
 - `swift build -c release | tail -3 && ./binary --gate` ran the gate
   against a stale binary, because `tail` returned 0.
 

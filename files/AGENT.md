@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-26, origin commit a955626 -->
+<!-- generated 2026-12-26, origin commit 3ee3062 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -312,6 +312,10 @@ routes and for what must be written, never for patches.
 Check its claims against the source before you act. An adviser asked "is this
 right?" agrees. One asked "what is cheapest and what must be written?"
 audits.
+
+Before a design is called final, give it to a reader of another kind.
+Such a reader has another gate: a prover, or a reviewer of another
+repo. Ask what the reader cannot state about the design.
 
 In a project with `orchestrator on` in `notes.conf`, the main session is
 the orchestrator. It plans, writes each brief, reads each diff, runs the

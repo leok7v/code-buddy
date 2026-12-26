@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-26, origin commit a955626 -->
+<!-- generated 2026-12-26, origin commit 3ee3062 -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -338,6 +338,8 @@ in the same ways. It cannot tell a deliberate cost from an accident.
 
 **Why:**
 
+- A session that proves code asked three questions in one hour that a
+  day of tests did not ask.
 - On a graft of a drafter into a 27B model file, an adviser given the
   checked facts reached the same route. The route stopped being one
   session's guess. It caught a defect: the plan assumed the base file
@@ -548,6 +550,9 @@ push. You commit its work after you read it.
 Read the report of a subagent as a claim. Check each fact you act on
 against the source, and run the gates yourself before a commit.
 
+A helper that audits checks the claims of its brief too, and names each
+false one. The orchestrator is a writer like any other.
+
 ## The standard opening
 
 ```
@@ -620,6 +625,9 @@ Task: <the task, with the files it names>
 
 **Why:**
 
+- An audit helper corrected three sentences of the orchestrator against
+  the record. One said that a lint caught growth "several times", and
+  the record held one time.
 - A session started about 20 subagents, most of them in git worktrees.
   Their logs held 40 shell reads of a source, and 21 reads of a part
   among 61 reads. No File concept was opened before its source, for

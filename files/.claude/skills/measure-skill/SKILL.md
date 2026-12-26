@@ -7,7 +7,7 @@ description: "The nine rules a number passes before it is cited: Release
 
 # measure-skill
 
-<!-- generated 2026-12-26, origin commit a955626 -->
+<!-- generated 2026-12-26, origin commit 3ee3062 -->
 
 Read this file whole before you cite, compare or record a number. The file is
 one skill of the discipline in `AGENT.md`. The file is generated, and its home
@@ -73,12 +73,24 @@ A gain smaller than the spread of two runs of one arm is not a gain.
 Write "no difference measured", and do not write the two numbers as a
 win.
 
+Two checks stand beside the nine. Before two arms are compared, compare
+their first prompt byte for byte. A difference that equals one step of
+the storage type, such as 2^-7 for a half float, is a rounding. Measure
+it after N repeats, because a rounding that repeats adds up.
+
 **Why:** the findings of one performance engine carry seven retractions
 in five weeks, through 2026-09-12, and each traces to one rule above. A
 Debug binary was read as a hang. A 2.5x gap was a recorded column
 against a live one. A kernel win was an uncooled pass. In a performance
 engine the measurement is the product, and a wrong one costs a week in
 the wrong kernel.
+
+- A chat template wrote the wall clock into the prompt. Two arms
+  differed at turn 2, before the thing under test happened, and a model
+  stayed off for six hours on that.
+- A difference of 0.0078 was one step of a half float. Its error grew in
+  a straight line with the repeats, and only a peer session saw it from
+  the number.
 
 A session started a Release build while its own timing arms ran on the
 GPU, and the load of the build moved the arms. The same session cited
