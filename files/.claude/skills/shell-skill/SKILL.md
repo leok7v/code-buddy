@@ -8,7 +8,7 @@ description: "Shell scripts and command lines: the exit status behind a pipe,
 
 # shell-skill
 
-<!-- generated 2026-12-26, origin commit 2f08228 -->
+<!-- generated 2026-12-26, origin commit b17144f -->
 
 Read this file whole before you write a shell script, a pipeline or a wait, or
 clone a repo. The file is one skill of the discipline in `AGENT.md`. The file
@@ -71,6 +71,10 @@ machines that lack it.
 When a tool is absent, do the work with what the machine has, and give
 Human the install line for the platform. Install it yourself only when
 Human says so. For `lizard`, ask: a cardinal rule needs it.
+
+Write the path of an `rm` as literal text, with no shell variable. Run
+the `rm` in a command of its own. The harness stops for
+Human at an `rm` with a variable in its path, in every permission mode.
 
 Read the clock with `date` before you write a time. A time from memory
 drifts.
@@ -166,6 +170,10 @@ machine and runs the gates. Each gate is one line, chained, so the
 first failure stops the hook. A hook prints the remedy with the fault.
 
 **Why:**
+
+- A helper ran one chain of a note edit, three lints, a diff and an
+  `rm -rf` of paths built from a variable. The harness asked Human
+  about a dangerous `rm`, and the helper waited, in bypass mode too.
 
 - A session wrote guessed times into its resume thread for five hours.
   The times ran three hours ahead, and it gave Human times of arrival

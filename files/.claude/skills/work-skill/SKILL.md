@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-26, origin commit 2f08228 -->
+<!-- generated 2026-12-26, origin commit b17144f -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -588,7 +588,8 @@ Four rules of a source, and no exception:
    and report. The code goes above the seam, and that is not your task
    unless the brief says so.
 
-Also: NEVER wait with a sleep loop or with pgrep -f. All scratch goes
+Also: NEVER wait with a sleep loop or with pgrep -f. Delete only under
+./tmp, with the literal path, in a command of its own. All scratch goes
 under ./tmp of your directory. Add no comment line to a source. Do not
 copy code and edit the copy.
 
