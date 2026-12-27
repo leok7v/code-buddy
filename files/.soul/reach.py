@@ -54,8 +54,8 @@ TYPE = re.compile(r"\b(?:(?:struct|class|extension|protocol|interface|"
 CONSTANTS = re.compile(r"\s*(?:typedef\s+)?enum\b")
 C_LIKE = (".c", ".h", ".m", ".mm", ".cc", ".cpp", ".hpp", ".metal")
 DECLARES = re.compile(r"\(\s*\*\s*(\w+)\s*\)|(\w+)\s*\(")
-BROUGHT = re.compile(r"\s*(?:#\s*(?:include|import|pragma)|@?import|using|"
-                     r"package|from|use)\b")
+BROUGHT = re.compile(r"\s*(?:pub(?:\([^)]*\))?\s+)?(?:#\s*(?:include|"
+                     r"import|pragma)|@?import|using|package|from|use)\b")
 LINE_COMMENT = re.compile(r"(?<!:)//[^\n]*")
 QUOTED = re.compile(r'"""(?:.*?)"""|"((?:\\.|[^"\\\n])*)"', re.S)
 CODED = re.compile(r"[\w.:/-]+|.*(?:\\\(|\{).*", re.S)

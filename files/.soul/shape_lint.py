@@ -64,10 +64,12 @@ def owners(tree, modules):
 
 
 def counts(root, conf):
-    """{key: count} of the tree, with a key such as `reach|A|B`."""
+    """({key: count} of the tree, with a key such as `reach|A|B`, and a
+    line for each trusted pattern that matches nothing). A pattern reads
+    each line on its own, so `^` starts a line."""
     modules = okfconf.many(conf, "modules")
     frozen = tuple(okfconf.many(conf, "frozen"))
-    marks = [re.compile(one) for one in okfconf.many(conf, "trusted")]
+    marks = [re.compile(one, re.M) for one in okfconf.many(conf, "trusted")]
     text = {path: lines for path, lines in reach.sources(root).items()
             if not path.startswith(frozen) and module_of(path, modules)}
     tree = reach.tree_of(text, okfconf.lizard())
@@ -85,11 +87,14 @@ def counts(root, conf):
                 used[other].add(word)
                 if modules.index(other) > modules.index(mine):
                     out[f"up|{mine}|{other}"] += 1
-        out["trusted"] += sum(len(mark.findall("\n".join(lines)))
-                              for mark in marks)
+        for mark in marks:
+            out[f"mark|{mark.pattern}"] += len(mark.findall("\n".join(lines)))
     for module, names in used.items():
         out[f"api|{module}"] = len(names)
-    return out
+    out["trusted"] = sum(out.pop(f"mark|{mark.pattern}", 0) for mark in marks)
+    return out, [f"shape: the trusted pattern {mark.pattern} matches nothing"
+                 for mark in marks if not any(
+                     mark.search("\n".join(lines)) for lines in text.values())]
 
 
 def recorded(root):
@@ -132,9 +137,10 @@ def main(argv):
                 "check")
     status = 0
     if okfconf.many(conf, "modules") and okfconf.lizard():
-        now = counts(root, conf)
+        now, unmatched = counts(root, conf)
         lines = written(root, now) if verb == "record" \
             else faults(now, recorded(root))
+        lines = unmatched + lines
         status = 1 if verb == "check" and lines else 0
         lines += ["shape: a count is over its budget. Take the use back, or "
                   "run shape_lint.py record in this commit and name the "
