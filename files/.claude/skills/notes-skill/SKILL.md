@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-26, origin commit b17144f -->
+<!-- generated 2026-12-27, origin commit b4c1400 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -297,6 +297,7 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | the token count at which the harness compacts on its own |
 | `isCompactSummary` | the transcript field that marks a compaction |
 | `transcript_path`, `context_window` | fields of the status line payload |
+| `statusLine`, `.claude/settings.local.json` | the settings key that names the status line command, and the settings file of one person, which wins over the file of the project |
 | `claude -p` | a one-shot session, the adviser |
 | `lizard` | the complexity tool the cardinal rules run over a change |
 | `notes/constraints/`, `notes/decisions/`, `notes/feedback/`, `notes/files/`, `notes/findings/`, `notes/procedures/`, `notes/references/`, `notes/rules/` | the areas of a project's bundle |

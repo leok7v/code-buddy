@@ -4,6 +4,11 @@
     "pr": "",
     "sessionUrl": false
   },
+  "statusLine": {
+    "type": "command",
+    "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/statusline.py'",
+    "padding": 0
+  },
   "permissions": {
     "allow": [
       "Bash(python3 .soul/okf_lint.py *)",

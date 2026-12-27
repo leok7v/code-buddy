@@ -158,6 +158,13 @@ The clone path works on Windows too, with the same result:
   lexicon, the type table and the read-by-tier procedure. The bundle
   grows from there, in the same commit as the code it describes.
 - `notes.conf`, the values the gates read, and `tmp/` in `.gitignore`.
+- A status line, `.soul/statusline.py`: the model, the directory, the
+  branch, the context and the rate limits. Its second line holds the
+  statistics of the talk. They are the rates at which you read and write,
+  the rate of the agent, and the count of the turns. The log is
+  `tmp/talkstats.tsv` and stays on your disk. Empty the file
+  `tmp/talkstats.start` to turn the second line off. A `statusLine` of
+  your own in `.claude/settings.local.json` wins over this one.
 - `.transcripts/`, once a session is long. Near the end of its context
   the agent saves what was said: a slim transcript, a summary, the
   episodes and the concepts they touched. A later session searches
