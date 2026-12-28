@@ -52,6 +52,11 @@ KEYWORDS = set("""
     float double guard async await new and or not is as with yield lambda
     match impl pub mut""".split())
 MODES = (("same text", SAME), ("same shape, new names", SHAPE))
+FIELD = re.compile(r"^(?:(?:public|private|internal|fileprivate|static|"
+                   r"final|weak|lazy)\s+)*(?:var|let|val)\s+\w+\s*:\s*"
+                   r"[\w.<>\[\]?, ]+$|^(?!(?:return|goto|break|continue|"
+                   r"case|delete|throw)\b)\w+(?:\s+\w+)*(?:\s*\*+\s*|\s+)"
+                   r"\w+(?:\[\w*\])?;$")
 
 
 def shaped(text):
@@ -63,14 +68,16 @@ def shaped(text):
 def counted(lines):
     """{mode: [(lineno, key)]} for each line that counts in each mode. A
     line that ends in a comma is an item of a list, and its shape alone
-    says nothing."""
+    says nothing. A bare field, `var name: Type` or `type name;`, is data
+    in the same way."""
     texts = [(number, SPACE.sub(" ", line.strip()))
              for number, line in enumerate(lines, 1)]
     code = [(number, text) for number, text in texts
             if WORDY.search(text) and not text.startswith(NOT_CODE)]
     return {MODES[0][0]: code,
             MODES[1][0]: [(number, shaped(text)) for number, text in code
-                          if not text.endswith(",")]}
+                          if not text.endswith(",")
+                          and not FIELD.match(text)]}
 
 
 def runs(rows, size):

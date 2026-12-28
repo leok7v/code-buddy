@@ -29,5 +29,19 @@ if git diff --staged --name-only | grep -qx 'notes/shape.txt' &&
          "that starts with Shape:" >&2
     refused
 fi
+if git diff --staged --name-only | grep -qx 'notes/size.txt' &&
+        ! grep -v '^#' "$msg" | grep -q '^Size: '; then
+    echo "commit-msg: the commit changes the budget of the large functions" \
+         "in notes/size.txt. Name the function and the reason on a line" \
+         "that starts with Size:" >&2
+    refused
+fi
+if git diff --staged --name-only | grep -qx 'notes/size.txt' &&
+        ! grep -v '^#' "$msg" | grep -q '^Size: '; then
+    echo "commit-msg: the commit changes the budget of the large functions" \
+         "in notes/size.txt. Name the function and the reason on a line" \
+         "that starts with Size:" >&2
+    refused
+fi
 $P .soul/ste_lint.py --root . --message "$msg" &&
 $P .soul/term_lint.py --root . --message "$msg" || refused

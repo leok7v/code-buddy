@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-27, origin commit b4c1400 -->
+<!-- generated 2026-12-27, origin commit 5049df9 -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -220,7 +220,9 @@ context. That drift is the failure these rules exist to stop.
 
 - Run `lizard` over what you changed. Read its warnings and the 5
   functions with the highest count as signs, not limits. Split a
-  function that has several responsibilities: `code-skill`.
+  function that has several responsibilities. Do not add a branch or a
+  local to a function past the signs: extract first, in its own commit.
+  `size_lint.py` holds the budget: `code-skill`, `legacy-code-skill`.
 
 - NEVER copy code and edit the copy. Extract the shared part into one
   function first, then call it from both places. `dup_lint.py` at exit

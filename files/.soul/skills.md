@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-27, origin commit b4c1400 -->
+<!-- generated 2026-12-27, origin commit 5049df9 -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -68,7 +68,7 @@ Swift skill is nearest for code with types and protocols.
 
 ## What each skill holds
 
-- `code-skill`, 960 lines:
+- `code-skill`, 962 lines:
   - "Cardinal rules"
   - "Single entry, single exit, and no flag that shadows state in scope"
   - "NEVER copy code and edit the copy; extract the shared part, then call it
@@ -113,7 +113,7 @@ Swift skill is nearest for code with types and protocols.
 - `comment-skill`, 282 lines:
   - "Delete the comment, or move it to the bundle, and comment_lint decides"
 
-- `notes-skill`, 786 lines:
+- `notes-skill`, 787 lines:
   - "A note is one typed concept, bound to its source, written in Simplified
     Technical English"
   - "One term, one meaning, in the lexicon every file here uses"
@@ -129,8 +129,10 @@ Swift skill is nearest for code with types and protocols.
   - "Hunt the copies of a whole tree, sort them, and extract one block per
     commit"
 
-- `legacy-code-skill`, 238 lines:
+- `legacy-code-skill`, 310 lines:
   - "Converting legacy code to the discipline without a change in behaviour"
+  - "Take a long function apart by its state first, then one pure function a
+    commit"
 
 - `shell-skill`, 395 lines:
   - "A shell command keeps its exit status, its output and its end in view"
@@ -182,7 +184,7 @@ Swift skill is nearest for code with types and protocols.
   - "A long session orchestrates, a subagent writes the code, and work in the
     main session has a price first"
 
-- `context-skill`, 657 lines:
+- `context-skill`, 659 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read what a change reaches, and watch your own context"

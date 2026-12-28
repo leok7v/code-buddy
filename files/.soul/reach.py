@@ -112,10 +112,9 @@ def sources(root):
             for one in held if (root / one).is_file()}
 
 
-def spans_of(text, tool):
-    """{(path, name, first): (first, last)} from lizard. A language that
+def rows_of(text, tool):
+    """[(path, csv row)] of lizard over the sources. A language that
     lizard does not know goes in under the suffix of its nearest one."""
-    out = {}
     with tempfile.TemporaryDirectory() as scratch:
         named = {}
         for number, (path, lines) in enumerate(text.items()):
@@ -127,11 +126,14 @@ def spans_of(text, tool):
         run = subprocess.run(tool + ["--csv", "."], cwd=scratch,
                              capture_output=True, encoding="utf-8",
                              errors="replace")
-    for row in csv.reader(io.StringIO(run.stdout)):
-        name = re.split(r"::|\.", row[7])[-1]
-        path = named[pathlib.PurePath(row[6]).name]
-        out[(path, name, int(row[9]))] = (int(row[9]), int(row[10]))
-    return out
+    return [(named[pathlib.PurePath(row[6]).name], row)
+            for row in csv.reader(io.StringIO(run.stdout))]
+
+
+def spans_of(text, tool):
+    """{(path, name, first): (first, last)} from lizard."""
+    return {(path, re.split(r"::|\.", row[7])[-1], int(row[9])):
+            (int(row[9]), int(row[10])) for path, row in rows_of(text, tool)}
 
 
 def code(lines, numbers):

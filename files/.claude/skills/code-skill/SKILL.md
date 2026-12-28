@@ -8,7 +8,7 @@ description: "The cardinal rules of code in full: single exit, no
 
 # code-skill
 
-<!-- generated 2026-12-27, origin commit b4c1400 -->
+<!-- generated 2026-12-27, origin commit 5049df9 -->
 
 Read this file whole before the first source edit of a session, in any
 language. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -903,6 +903,8 @@ The signs, each a reason to look and not a limit to meet:
 - the result variable mutated in branches that share no variables
 - a loop body that does two things gated by a condition
 - a name with "and" in it
+- a local that one part of the body writes and a part three parts later
+  reads
 - a pull toward `break`, `continue` or an early exit because the shape
   is unwieldy.
 

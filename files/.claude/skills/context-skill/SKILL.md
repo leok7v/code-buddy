@@ -8,7 +8,7 @@ description: "The context: reading by tier, a function with its reach before
 
 # context-skill
 
-<!-- generated 2026-12-27, origin commit b4c1400 -->
+<!-- generated 2026-12-27, origin commit 5049df9 -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -220,7 +220,9 @@ things stay unseen:
   kernel.
 
 The `File` concept and the constraints hold those. So the notes come
-before the reach.
+before the reach. A call can go through a protocol, a trait or a
+pointer. Then ask the `LSP` tool of the harness for the implementations
+and the incoming calls, where the project has a language server.
 
 In Swift and in Kotlin the type of a value can be inferred. The script
 then cannot say which type a field belongs to, and lists the field with

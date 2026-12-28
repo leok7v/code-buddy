@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-27, origin commit b4c1400 -->
+<!-- generated 2026-12-27, origin commit 5049df9 -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -273,6 +273,7 @@ Names the harness and the tools use, spelled as the harness spells them:
 | `locked` | the key of `notes.conf` that names a lock file and the patterns of the commands that run only under it; a pattern holds no space, so write `\s`; `locked.<class>` names a second class with its own lock; a lock `<a>|<b>` passes with either |
 | `modules`, `frozen`, `trusted` | the keys of `notes.conf` for `shape_lint.py`: the module folders with the lowest layer first, the folders copied from another repo, and the patterns of things believed and not checked |
 | `notes/shape.txt`, `Shape:` | the budget of the boundaries that `shape_lint.py record` writes, and the line of a commit message that names a change of it |
+| `size_limit`, `size_exempt`, `notes/size.txt`, `Size:` | the limit of `size_lint.py` in count and lines, the functions it leaves out, its budget of the functions past the limit, and the line of a commit message that moves that budget |
 | `compass` | the key of `notes.conf` that names the one concept a session and each subagent read first |
 | `notes/tasks-closed.md` | the closed tasks of the task list, one row each; searched, not read on the trigger |
 | `notes_first` | the key of `notes.conf` that turns off the refusal of a source read before its `File` concept, with the value `off` |

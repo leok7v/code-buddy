@@ -7,7 +7,7 @@ description: "The eight steps that convert a function with early exits or
 
 # legacy-code-skill
 
-<!-- generated 2026-12-27, origin commit b4c1400 -->
+<!-- generated 2026-12-27, origin commit 5049df9 -->
 
 Read this file whole before you convert a function that has an early exit or a
 flag. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -236,3 +236,75 @@ cannot be reviewed or reverted.
 - [ ] A/B identical on the baseline, pinned as a test where feasible
 - [ ] One bug found means the whole refactor hunted for its shape
 - [ ] Under RIGOROUS: per-function commits, gate between each, proof written
+
+## Take a long function apart by its state first, then one pure function a
+commit
+
+These steps apply to a function far past the signs. Each commit builds
+and passes the gate.
+
+1. Map it first, in `./tmp`. Cut the body into segments. For each
+   local, list the segments that write it and the segments that read
+   it. Mark each wait, and list each path that no test names.
+2. Write a test for each such path before any move. The tests are a
+   commit of their own, green on the old code. Plant a fault for each
+   class of fault,
+   and see each test fail.
+3. Give each name one meaning. Then group ALL the locals, constants
+   too, into plain structs by the segments that use them. Move no
+   function in this step.
+4. Move one pure function per commit, the most gain for the least risk
+   first. The function takes the structs as parameters and returns a
+   result, and a table test reaches it with no session.
+5. Read the small functions together. Merge two that are one. Rename
+   one whose name says how and not what.
+
+The rules of step 4:
+
+- Leave each wait, the clock, a lock and the log in the long function.
+- Pass a struct that grows as `inout`. A copy per item is quadratic.
+- Build nothing per item that is the same for every item.
+- More than five parameters means a struct is missing. Make it in its
+  own commit.
+- A chain after a loop that computes again what the loop knew: let the
+  loop keep the answer as a value.
+- After three failed tries at purity, leave the part and say so.
+
+Leave four kinds of function alone:
+
+- a flat dispatch
+- a table of data
+- a function that a planned step deletes
+- a function whose test needs a model.
+
+The proofs, before the refactor counts:
+
+- A gate that runs THROUGH the function. Ask which gate does.
+- A rate check of a hot loop, as interleaved pairs, not one run.
+- A planted fault through the `Edit` tool, restored from git.
+
+A report gives the lines and the count before and after, and each part
+that stayed with its reason. A note that the code contradicts is a
+finding, reported apart from the move.
+
+**Why:** one function of 494 lines with a count of 173 went to 156
+lines and 46. That took about 45 commits, and its tests of parts went
+from 3 to 43. Four
+more functions shrank by half or more, and the behaviour stayed.
+
+- Two locals shadowed two others of the same name. A moved line read
+  the wrong one, and the compiler said nothing.
+- The first gate named for the proof never ran the function.
+- One extraction built a list for each token, and the loop got 8
+  percent slower. Rate pairs found it. After the repair the loop was 6
+  percent faster than before.
+- The first structs missed a group of eight constants, so a struct came
+  in the middle of step 4.
+- 9 planted faults made 12 tests fail, and one plant passed. A check
+  was missing, and only the plant showed it.
+
+- [ ] Was the map made, with every local grouped?
+- [ ] Did each path get a test before the first move?
+- [ ] Did each commit build and pass, with one pure function each?
+- [ ] Did a gate run through the function, with a rate pair for a hot
+      loop?
