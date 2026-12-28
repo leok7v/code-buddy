@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-27, origin commit 947cf81 -->
+<!-- generated 2026-12-27, origin commit 955f10e -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
@@ -155,7 +155,7 @@ Swift skill is nearest for code with types and protocols.
     loop"
   - "No new dependency without a report to Human first"
 
-- `ci-skill`, 236 lines:
+- `ci-skill`, 240 lines:
   - "A CI job runs the gates of the hook, sees only the tree, and is never made
     to pass"
   - "A gate that cannot fail has not passed"
@@ -184,7 +184,7 @@ Swift skill is nearest for code with types and protocols.
   - "A long session orchestrates, a subagent writes the code, and work in the
     main session has a price first"
 
-- `context-skill`, 659 lines:
+- `context-skill`, 672 lines:
   - "What a session does on the trigger, and what the hook prints"
   - "Read by tier on the trigger, against a tokens-per-file table"
   - "Read what a change reaches, and watch your own context"

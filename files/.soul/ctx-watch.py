@@ -27,6 +27,11 @@ import sys
 import time
 
 TAIL = 32 << 20
+HOOK_TAIL = 1 << 20
+MARKS = (50, 75, 90, 95, 99)
+EARLY = (50, 75)
+OWED = {95: " -- save the transcript now, .soul/transcript_save.py"}
+SHARES = " -- what fills it: python3 .soul/ctx_cost.py share"
 
 
 def newest(where):
@@ -67,12 +72,12 @@ def compact_mark(path):
     return out
 
 
-def used_tokens(path):
+def used_tokens(path, tail=TAIL):
     out = None
     try:
         size = os.path.getsize(path)
         with open(path, "rb") as f:
-            f.seek(max(0, size - TAIL))
+            f.seek(max(0, size - tail))
             blob = f.read().decode("utf-8", "ignore")
         for line in blob.splitlines():
             if '"usage"' not in line:
@@ -103,20 +108,72 @@ def top_kinds(path):
                      for row in rows if row.strip())
 
 
+def passed(used, window, said, path):
+    """(the lines of the marks past the count and not in said, the marks
+    at or under the count)."""
+    pct = used * 100 // max(window, 1)
+    head = f"ctx {used // 1000}k {pct}%"
+    owed = [level for level in MARKS if level <= pct and level not in said]
+    kinds = {level: top_kinds(path) if level in EARLY else ""
+             for level in owed}
+    lines = [f"{head} -- past {level}%{OWED.get(level, '')}"
+             + (f": {kinds[level]}" if kinds[level] else SHARES)
+             for level in owed]
+    return lines, {level for level in MARKS if level <= pct}
+
+
+def record_of(payload):
+    """The file of the marks one session said, under tmp/ctx-marks."""
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or "."
+    name = "".join(ch for ch in str(payload.get("session_id") or "session")
+                   if ch.isalnum() or ch in "-_")
+    return os.path.join(root, "tmp", "ctx-marks", name)
+
+
+def said_in(record):
+    """The marks in the record of a session, or none."""
+    out = set()
+    try:
+        with open(record) as f:
+            out = {int(one) for one in f.read().split()}
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def hooked(window):
+    """One pass as the PostToolUse hook: the owed mark lines go to the
+    context as additionalContext. The record keeps the marks at or under
+    the count, so a mark re-arms when the count falls below it."""
+    raw = "" if sys.stdin.isatty() else sys.stdin.read()
+    payload = json.loads(raw or "{}")
+    path = payload.get("transcript_path") or ""
+    used = used_tokens(path, HOOK_TAIL) if path else None
+    record = record_of(payload)
+    said = said_in(record)
+    lines, under = passed(used, window, said, path) if used else ([], said)
+    if under != said:
+        os.makedirs(os.path.dirname(record), exist_ok=True)
+        with open(record, "w") as f:
+            f.write(" ".join(str(one) for one in sorted(under)))
+    if lines:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": "\n".join(lines)}}))
+    return 0
+
+
 def main():
     where = sys.argv[1]
     window = int(sys.argv[2]) if len(sys.argv) > 2 else 1_000_000
     every = int(sys.argv[4]) if len(sys.argv) > 4 else 30
-    marks = (50, 75, 90, 95, 99)
-    early = (50, 75)
+    marks = MARKS
     said = set()
     blind = 0
     live = None
     mark = None
     seen = False
     tail = "COMPACTED -- re-read per CLAUDE.md before further work"
-    owed = {95: " -- save the transcript now, .soul/transcript_save.py"}
-    shares = " -- what fills it: python3 .soul/ctx_cost.py share"
     while True:
         path = newest(where)
         live = path
@@ -135,12 +192,10 @@ def main():
                 print(f"{head} (watching for {marks[0]}%)",
                       file=sys.stderr, flush=True)
                 said.add(0)
-            for level in marks:
-                if pct >= level and level not in said:
-                    said.add(level)
-                    kinds = top_kinds(path) if level in early else ""
-                    print(f"{head} -- past {level}%{owed.get(level, '')}"
-                          + (f": {kinds}" if kinds else shares), flush=True)
+            lines, under = passed(used, window, said, path)
+            said |= under
+            for line in lines:
+                print(line, flush=True)
             if pct < 10 and said - {0}:
                 print(f"{head} {tail}", flush=True)
                 said = {0}
@@ -151,4 +206,6 @@ def main():
         time.sleep(every)
 
 
+if "--hook" in sys.argv:
+    sys.exit(hooked(int(sys.argv[2]) if len(sys.argv) > 2 else 1_000_000))
 main()

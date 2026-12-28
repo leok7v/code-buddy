@@ -8,7 +8,7 @@ description: "The context: reading by tier, a function with its reach before
 
 # context-skill
 
-<!-- generated 2026-12-27, origin commit 947cf81 -->
+<!-- generated 2026-12-27, origin commit 955f10e -->
 
 Read this file whole on the first trigger in a repo, and when the watcher
 writes a mark. The file is one skill of the discipline in `AGENT.md`. The file
@@ -19,8 +19,10 @@ file here.
 
 ## The watcher's lines
 
-The watcher writes a line once each past 90, 95 and 99 percent, and
-once on a compaction, which it reads from `isCompactSummary`. A line
+The watcher writes a line once each past 50, 75, 90, 95 and 99
+percent, and once on a compaction, which it reads from
+`isCompactSummary`. The hook writes the same mark lines, and the
+SessionStart hook speaks for the compaction. A line
 with nothing to do gets no prose. The harness compacts on its own near
 967K of a 1M window. The 95 percent mark is the last chance to choose
 what to read.
@@ -77,6 +79,11 @@ half an hour. Its watcher was a `Monitor`, and the run could not end
 while the watcher ran. A session in a fresh install found that the
 tool has no option that keeps a monitor for good. The watcher ends at
 its timeout and needs a new start.
+
+The harness ends a monitor at 30 minutes at the most. An orchestrator
+started its watcher again about 20 times a day, each a turn of noise.
+The hook needs no start and costs 24 ms a call, measured 2026-12-27
+on a 1M transcript of 130K tokens.
 
 A `/clear` emptied 32 tasks that lived only in one machine's
 session store, and the bundle named them by number and nothing else.
@@ -248,8 +255,14 @@ read-by-tier.
 
 ## Watch your own context
 
-Before task work, check that the watcher runs. The command that starts
-it is step 1 of the trigger in `AGENT.md`.
+Before task work, check that the marks reach you. In a project the
+PostToolUse hook `ctx-watch.py --hook` writes them, and no watcher is
+started. Elsewhere the watcher writes them, and the command that
+starts it is step 1 of the trigger in `AGENT.md`.
+
+The hook keeps the marks it wrote in `tmp/ctx-marks/<session>`. The record
+keeps only the marks at or under the count, so a mark re-arms when a
+compaction drops the count below it.
 
 The transcript path is `~/.claude/projects/<cwd>/<session>.jsonl`. In
 `<cwd>` each character that is no letter and no digit is a `-`. The

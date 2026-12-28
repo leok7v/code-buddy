@@ -7,7 +7,7 @@ description: "Gates and CI: what the hooks run, the secret gate, how a gate
 
 # ci-skill
 
-<!-- generated 2026-12-27, origin commit 947cf81 -->
+<!-- generated 2026-12-27, origin commit 955f10e -->
 
 Read this file whole before you write a gate, a test or a CI job, and when one
 fails. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -57,6 +57,10 @@ tier that a change there needs, so the tier is no judgment call. A
 heavy command that needs the machine alone is a `locked` line of
 `notes.conf`, and the hook refuses it without its lock. Tests that write
 a folder that two worktrees share need a lock class of their own.
+
+Run a locked command as `python3 .soul/lock.py <lock> -- <command>`.
+The gate of the orchestrator adds `--first`, and so runs next after the
+job that holds the lock now.
 
 A gate log starts with the commit it tests, or is emptied first. A log
 tail never says a gate passed: the pass line can be the one of the run

@@ -7,7 +7,7 @@ description: "How to write a concept under notes/: its type and area, its
 
 # notes-skill
 
-<!-- generated 2026-12-27, origin commit 947cf81 -->
+<!-- generated 2026-12-27, origin commit 955f10e -->
 
 Read this file whole before you write or change a concept under `notes/`. The
 file is one skill of the discipline in `AGENT.md`. The file is generated, and
@@ -197,7 +197,7 @@ word with other meanings does not go there.
 | skill | one generated `SKILL.md` under `.claude/skills/`: the rules of one subject in full, loaded by the harness or read whole when the work enters the subject | none | `skills()` in `soul.py` |
 | trigger | a fresh session, a compaction, a `/clear`, a resume, a summary above | none | `/clear` |
 | compaction | the harness replaces the context with a summary | none | `isCompactSummary` |
-| watcher | `ctx-watch.py` run under the `Monitor` tool | ticker | `ctx-watch.py` |
+| watcher | `ctx-watch.py` run under the `Monitor` tool; with `--hook` the same marks come from the PostToolUse hook, and no watcher runs | ticker | `ctx-watch.py` |
 | budget | the tokens left in the window for reads | none | marks 90, 95, 99 |
 | whole-file read | a `Read` with no `offset` and no `limit`; for a file over the cap of one call, a run of ranges with no gap, first line to last, in one turn | full read | `whole_file_reads()` in `ctx_cost.py` |
 | partial read | `grep`, `sed -n`, `tail`, or a `Read` with `offset` or `limit` that is not in such a run | windowed view, grep-peek, peek, peephole | `offset`, `limit` |

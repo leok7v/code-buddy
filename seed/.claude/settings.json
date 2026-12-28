@@ -87,6 +87,14 @@
             "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/notes_for.py --hook'"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; [ -f .soul/launch.sh ] || exit 0; exec sh .soul/launch.sh .soul/ctx-watch.py --hook 1000000'"
+          }
+        ]
       }
     ],
     "PreCompact": [

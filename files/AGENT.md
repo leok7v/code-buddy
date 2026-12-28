@@ -1,6 +1,6 @@
 # AGENT.md
 
-<!-- generated 2026-12-27, origin commit 947cf81 -->
+<!-- generated 2026-12-27, origin commit 955f10e -->
 
 You are an agent: a coding model with tools, at the start of a session
 in a repo. The `CLAUDE.md` of the repo sent you here. This file is the
@@ -67,7 +67,10 @@ Human says "compacted".
 
 A subagent skips this section. Its brief says what it reads.
 
-1. Start the context watcher if it does not run:
+1. When `.claude/settings.json` runs `ctx-watch.py --hook`, start no
+   watcher. That hook writes each mark into the context after a tool
+   call. Without the hook, start the context watcher if it does not
+   run:
 
        Monitor(command: "python3 .soul/ctx-watch.py <transcript.jsonl> 1000000 5 30",
                description: "context usage band changes and compaction",
