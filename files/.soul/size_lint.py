@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stop the growth of the functions that are already past the signs.
 
-    size_lint.py [--root <project>] check [--staged]
+    size_lint.py [--root <project>] check [--staged | --since <rev>]
     size_lint.py [--root <project>] record
 
 The budget in notes/size.txt lists each function over the limit today,
@@ -11,6 +11,11 @@ limit for the first time. A function that shrinks is no fault. A
 project with no budget yet passes, and the check says to record one. With
 `--staged` the check reads the staged sources only, so a commit pays
 for the files it touches.
+
+With `--since <rev>` it reads the files that
+changed since that commit, for a series that `git am` brought in with
+no hook. A listed function that shrank gets one line that asks for
+`record`, so its budget does not stay high.
 
 `size_limit <count> <lines>` in notes.conf sets the limit, default 15
 and 60. `size_exempt` names paths, or `<path>:<function>`, that stay
@@ -66,6 +71,9 @@ def faults(now, budget, limit, exempt):
         held = budget.get(key)
         free = key[0] in exempt or f"{key[0]}:{key[1]}" in exempt
         grew = held and (size[0] > held[0] or size[1] > held[1])
+        out += [f"size: {key[0]}:{key[1]} shrank to count {size[0]} and "
+                f"{size[1]} lines; run record so the budget follows"] \
+            if held and size < held and not grew else []
         fresh = not held and over(size, limit)
         out += [f"size: {key[0]}:{key[1]} has count {size[0]} and "
                 f"{size[1]} lines, budget "
@@ -86,12 +94,16 @@ def written(root, now, limit):
     return [f"size: {len(rows)} function(s) past the limit recorded"]
 
 
-def staged(root):
-    """The staged paths."""
-    run = subprocess.run(["git", "diff", "--staged", "--name-only",
-                          "--diff-filter=ACMR"], cwd=root,
-                         capture_output=True, encoding="utf-8")
-    return set(run.stdout.split())
+def changed(root, argv):
+    """The paths a check reads: the staged ones, the ones changed since a
+    commit, or None for the whole tree."""
+    since = argv[argv.index("--since") + 1] if "--since" in argv else ""
+    cmd = ["git", "diff", "--name-only", "--diff-filter=ACMR"] + \
+        (["--staged"] if "--staged" in argv else [f"{since}..HEAD"])
+    run = subprocess.run(cmd, cwd=root, capture_output=True,
+                         encoding="utf-8") if since or "--staged" in argv \
+        else None
+    return set(run.stdout.split()) if run else None
 
 
 def main(argv):
@@ -100,9 +112,10 @@ def main(argv):
     numbers = okfconf.many(conf, "size_limit", ("15", "60"))
     limit = (int(numbers[0]), int(numbers[1]))
     exempt = set(okfconf.many(conf, "size_exempt"))
-    paths = sorted(reach.sources(root))
-    paths = [one for one in paths if one in staged(root)] \
-        if "--staged" in argv else paths
+    picked = changed(root, argv)
+    paths = sorted(one for one in reach.sources(root)
+                   if picked is None or one in picked) \
+        if picked is None or picked else []
     now = measured(root, paths)
     record = "record" in argv
     begun = (root / BUDGET).is_file()
@@ -111,7 +124,8 @@ def main(argv):
         else ["size: no budget yet; run size_lint.py record one time and "
               "commit notes/size.txt with a Size: line"]
     record = record or not begun
-    status = 1 if lines and not record else 0
+    status = 1 if any("budget" in line for line in lines) and not record \
+        else 0
     lines += ["size: extract first, in a commit of its own. Or run "
               "size_lint.py record in this commit and name the reason on a "
               "Size: line of the message"] if status else []

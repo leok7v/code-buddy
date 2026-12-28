@@ -7,7 +7,7 @@ description: "The eight steps that convert a function with early exits or
 
 # legacy-code-skill
 
-<!-- generated 2026-12-27, origin commit 5049df9 -->
+<!-- generated 2026-12-27, origin commit 947cf81 -->
 
 Read this file whole before you convert a function that has an early exit or a
 flag. The file is one skill of the discipline in `AGENT.md`. The file is
@@ -258,10 +258,13 @@ and passes the gate.
    result, and a table test reaches it with no session.
 5. Read the small functions together. Merge two that are one. Rename
    one whose name says how and not what.
+6. Expect a second pass. Once the structs stand, more parts show, and
+   the second pass costs less than the first.
 
 The rules of step 4:
 
 - Leave each wait, the clock, a lock and the log in the long function.
+  A small function gives back the value that the log line prints.
 - Pass a struct that grows as `inout`. A copy per item is quadratic.
 - Build nothing per item that is the same for every item.
 - More than five parameters means a struct is missing. Make it in its
@@ -283,6 +286,9 @@ The proofs, before the refactor counts:
 - A rate check of a hot loop, as interleaved pairs, not one run.
 - A planted fault through the `Edit` tool, restored from git.
 
+Give one function to a helper per brief. Start a fresh helper after
+about two functions, because the context of the first one fills.
+
 A report gives the lines and the count before and after, and each part
 that stayed with its reason. A note that the code contradicts is a
 finding, reported apart from the move.
@@ -300,6 +306,8 @@ more functions shrank by half or more, and the behaviour stayed.
   percent faster than before.
 - The first structs missed a group of eight constants, so a struct came
   in the middle of step 4.
+- The first pass took the function from 494 to 212 lines. Only then
+  did seven more parts show, and a second pass took it to 156.
 - 9 planted faults made 12 tests fail, and one plant passed. A check
   was missing, and only the plant showed it.
 

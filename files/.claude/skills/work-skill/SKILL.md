@@ -8,7 +8,7 @@ description: "Work with Human in full: when to ask, commits, standing orders,
 
 # work-skill
 
-<!-- generated 2026-12-27, origin commit 5049df9 -->
+<!-- generated 2026-12-27, origin commit 947cf81 -->
 
 Read this file whole before you ask Human a question, commit, call a bug fixed,
 or run unattended. The file is one skill of the discipline in `AGENT.md`. The
@@ -596,13 +596,19 @@ copy code and edit the copy.
 Git: <what this subagent may do: nothing | commit in its worktree | ...>.
 
 Files you own: <each file this subagent may change>. Change no other
-file. Run only the tests that the brief names, under the lock of the
+file. Leave notes/tasks.md and notes/log.md out: give a paragraph for
+the task list as text in your report. Save a patch file of your work
+under ./tmp at each point where the build and the tests pass. Run only the tests that the brief names, under the lock of the
 project when it has one. Do not end your turn while a run of yours is
 queued or running: wait for its end, then report.
 
 Send a short message to the main session before a change of plan,
 after 20 minutes of work, and when an item is done. Send no note that
 only says you wait.
+
+If you take over the worktree of another agent, compare each dirty file
+with the main branch first. Save what differs as a patch under ./tmp,
+then make the checkout clean.
 
 Report, at the end, in at most <N> lines: each function you read with
 its reach, each file
