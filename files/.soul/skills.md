@@ -1,6 +1,6 @@
 # skills.md
 
-<!-- generated 2026-12-27, origin commit 955f10e -->
+<!-- generated 2026-12-27, origin commit b73183d -->
 
 A skill holds the rules of one subject in full, with the examples and
 the incidents. `AGENT.md` names each rule in one line. This file is
