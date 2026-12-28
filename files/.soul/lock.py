@@ -9,9 +9,15 @@ Only the waiter with the first ticket of the queue takes the lock. A
 gate with `--first` then runs after the job that holds the lock now.
 
 A waiter holds a lock on its own ticket. The next waiter that finds a
-ticket with no holder removes it. The lock is the lock of `flock`, so
-a job under `lockf` or `flock` of the same file waits for this one.
-The exit status is the status of the command, and 2 for a usage fault.
+ticket with no holder removes it, because its waiter died. The lock is
+the lock of `flock`, so a job under `lockf` or `flock` of the same file
+waits for this one.
+A job under plain `lockf` has no ticket, so it can take the lock before
+a waiter with `--first`. The exit status is the status of the command,
+and 2 for a usage fault.
+
+The lock is resolved through every symlink first. Each path to one lock
+file, from any worktree, then shares one queue.
 """
 
 from __future__ import annotations
@@ -28,7 +34,10 @@ except ImportError:
     import msvcrt
 
 POLL = 0.5
-USAGE = "usage: lock.py <lock file> [--first] -- <command>..."
+USAGE = ("usage: lock.py <lock file> [--first] -- <command>...\n"
+         "  a queue beside the real path of the lock orders the waiters, and\n"
+         "  --first goes before every other ticket. The ticket of a dead\n"
+         "  waiter is removed. A job under plain lockf does not queue.")
 
 
 def grab(handle):
@@ -75,6 +84,7 @@ def enter(queue, name):
 
 def turn(lock, first):
     """Wait for the turn of this waiter, and return the lock file held."""
+    lock = os.path.realpath(lock)
     queue = lock + ".queue"
     os.makedirs(queue, exist_ok=True)
     name = f"{0 if first else 1}-{time.time_ns():020d}-{os.getpid()}"
