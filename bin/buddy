@@ -55,7 +55,7 @@ TAKEN = ["notes", "okf"]
 PACKED = "STANDALONE-INSTALL.md"
 IGNORED = ["tmp/", "__pycache__/", ".transcripts/"]
 ATTRIBUTES = [".githooks/* text eol=lf", ".soul/* text eol=lf"]
-SOUL_SCRIPT = re.compile(r"\.soul/(\w+)\.py")
+SOUL_SCRIPT = re.compile(r"\.soul/([\w-]+)\.py")
 
 
 def manifest():

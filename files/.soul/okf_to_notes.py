@@ -22,8 +22,9 @@ the install replaces it. A later run changes no name, because SOUL.md
 is then the persona.
 
 Three things stay. The format keeps its name in okf_lint.py and in
-`okf_version`. The URL of the OKF spec keeps its
-path. AGENT.md, SOUL.md, INSTALL.md and log.md are not rewritten. The
+`okf_version`. A URL keeps its path, unless it starts with the
+`code_url` of notes.conf. A link into another repo then stays.
+AGENT.md, SOUL.md, INSTALL.md and log.md are not rewritten. The
 origin owns the first, the agent the second, and the hook writes the
 last.
 
@@ -59,9 +60,8 @@ NAMES = [(OLD_CONF, CONF), ("SOUL-INSTALL.md", "INSTALL.md"),
          ("github.com/leok7v/agentic.soul", "github.com/leok7v/code-buddy")]
 BLOCK = re.compile(r"<!-- soul -->\n.*?<!-- /soul -->\n", re.S)
 SECTION = re.compile(r"AGENT\.md`?,? section \d+")
-SPEC = "knowledge-catalog/blob/main/okf/"
-HELD = "\0spec\0"
 PATH = re.compile(r"(?<![\w-])okf/")
+URL_OR_PATH = re.compile(r"https?://[^\s)\]\"'<>]+|(?<![\w-])okf/")
 PROSE = re.compile(r"^prose\s.*$", re.M)
 BARE = re.compile(r"(?<![\w/.-])okf(?![\w/.-])")
 FIXED = [CONF, "CLAUDE.md", "CLAUDE.local.md", ".gitignore",
@@ -78,18 +78,38 @@ def renamed(text):
     return out
 
 
+def step(hit, own):
+    """One match of `URL_OR_PATH` after the move. A path is renamed. A
+    URL changes only when it starts with `own`, the code_url of the
+    project."""
+    url = hit.startswith("http")
+    mine = url and bool(own) and hit.startswith(own)
+    return PATH.sub(f"{NEW}/", hit) if mine else hit if url else f"{NEW}/"
+
+
+def pathed(text, own):
+    """The text with each bundle path renamed, and each URL into another
+    repo kept."""
+    return URL_OR_PATH.sub(lambda found: step(found.group(0), own), text)
+
+
+def own_url():
+    """The code_url of the project, or an empty text."""
+    return okfconf.one(okfconf.read(ROOT), "code_url") or ""
+
+
 def moved(text, conf, names):
     """The text with every bundle path renamed. In notes.conf the bare
     word is a path too, and the `prose` key names AGENT.md where it
     named the generated SOUL.md. With `names`, the names of the old
     layout change too."""
     out = renamed(text) if names else text
-    out = PATH.sub(f"{NEW}/", out.replace(SPEC, HELD))
+    out = pathed(out, own_url())
     out = BARE.sub(NEW, out) if conf else out
     out = PROSE.sub(lambda line: line.group(0).replace("SOUL.md",
                                                        "AGENT.md"), out) \
         if conf else out
-    return out.replace(HELD, SPEC)
+    return out
 
 
 def targets():
@@ -125,9 +145,10 @@ def left():
                           *(f":(exclude){one}" for one in vendored),
                           ":!.soul", ":!.githooks", ":!.claude/skills"],
                          cwd=ROOT, capture_output=True, encoding="utf-8")
-    return [one for one in run.stdout.split()
-            if PATH.search((ROOT / one).read_text("utf-8", "replace")
-                           .replace(SPEC, ""))]
+    own = own_url()
+    texts = {one: (ROOT / one).read_text("utf-8", "replace")
+             for one in run.stdout.split()}
+    return [one for one, text in texts.items() if pathed(text, own) != text]
 
 
 CLOSED = "## Closed"

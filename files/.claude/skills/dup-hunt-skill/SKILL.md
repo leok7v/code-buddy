@@ -7,7 +7,7 @@ description: "The hunt for copies over a whole tree and its history: run it,
 
 # dup-hunt-skill
 
-<!-- generated 2026-12-27, origin commit b73183d -->
+<!-- generated 2026-12-27, origin commit 1ccc0d2 -->
 
 Read this file whole before you hunt the copies of a whole tree. The file is
 one skill of the discipline in `AGENT.md`. The file is generated, and its home
