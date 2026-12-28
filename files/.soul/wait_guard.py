@@ -3,6 +3,7 @@
 
     wait_guard.py --hook          the PreToolUse hook of the harness
     wait_guard.py <command text>  check one command by hand
+    wait_guard.py --file <path>   check the command in a file
 
 The hook reads the payload of a `Bash` call on stdin. A refused command
 exits 2 with the reason on stderr. The harness then does not run the
@@ -29,6 +30,13 @@ its own lock. A lock of the form `<a>|<b>` passes with either
 file. A command that matches a pattern is refused
 unless its text names the lock file, in the main session and in a
 subagent alike. A pattern is a regular expression.
+
+A `{N}` in the lock file is group N of the pattern that matched. So
+`locked.phone tmp/gate/{1}.lock --device\\s+(\\S+)` asks for the lock
+of each device by its name.
+
+A rule is tested with `--file`, because a command line that holds the
+text of a pattern is itself checked by the hook.
 """
 
 from __future__ import annotations
@@ -84,21 +92,30 @@ def self_matches(text):
     return out
 
 
+def filled(lock, found):
+    """The lock with each `{N}` replaced by group N of the match."""
+    return re.sub(r"\{(\d+)\}",
+                  lambda one: found.group(int(one.group(1))) or "", lock)
+
+
 def unlocked(text, root):
     """The reason to refuse a command that runs without its lock, one
     line for each class of `locked` keys that it breaks. A lock counts
     as the end of a path. In a worktree the absolute path of the lock of
     the main checkout counts. A second lock that holds the first as a
-    prefix is not the first."""
+    prefix is not the first. A `{N}` in the lock is group N of the first
+    pattern that matches, so one class holds one lock per device."""
     conf = okfconf.read(root)
     out = []
     for key in sorted(one for one in conf if one.split(".")[0] == "locked"):
         lock, *patterns = conf[key] or [""]
-        heavy = [one for one in patterns if re.search(one, text)]
+        found = next(filter(None, (re.search(one, text)
+                                   for one in patterns)), None)
+        wanted = filled(lock, found) if found else lock
         named = any(re.search(rf"(?<![\w.-]){re.escape(one)}(?![\w/.-])",
-                              text) for one in lock.split("|"))
-        out += [UNLOCKED.format(lock=lock, pattern=heavy[0])] \
-            if heavy and not named else []
+                              text) for one in wanted.split("|"))
+        out += [UNLOCKED.format(lock=wanted, pattern=found.re.pattern)] \
+            if found and not named else []
     return out
 
 
@@ -114,6 +131,8 @@ def command(argv):
     """(command text, its directory): from the hook payload on stdin, or
     from argv and the cwd."""
     out = " ".join(argv[1:]), "."
+    if argv[1:2] == ["--file"]:
+        out = pathlib.Path(argv[2]).read_text("utf-8"), "."
     if "--hook" in argv:
         payload = okfconf.payload()
         tool = payload.get("tool_input") or {}

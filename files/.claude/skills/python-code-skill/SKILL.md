@@ -6,7 +6,7 @@ description: "Python: module functions and frozen dataclasses, a Protocol
 
 # python-code-skill
 
-<!-- generated 2026-12-27, origin commit 1ccc0d2 -->
+<!-- generated 2026-12-27, origin commit 902037e -->
 
 Read this file whole before you write or edit Python. The file is one skill of
 the discipline in `AGENT.md`. The file is generated, and its home is
